@@ -301,9 +301,14 @@ function AppsScreen:buildContent()
     local all = scanApps(self.launcher.path)
     local apps = filterAndSort(all, self.filter, self.query, prefs.sort)
 
-    -- Cabecera: título y contador a la izquierda, buscar y ajustes a la derecha.
+    -- Cabecera: título y contador a la izquierda; añadir, buscar y ajustes a la derecha.
     local icon_sz = Screen:scaleBySize(34)
     local actions = HorizontalGroup:new{
+        IconButton:new{
+            icon = "plus", width = icon_sz, height = icon_sz,
+            padding = Size.padding.default,
+            callback = function() self.launcher:openStore(self) end,
+        },
         IconButton:new{
             icon = "appbar.search", width = icon_sz, height = icon_sz,
             padding = Size.padding.default,
@@ -573,6 +578,12 @@ function KApps:registerWithSimpleUI()
             active_action_id = ACTION_ID,
             is_pageable = false,
         }
+        UI.BarInjection.register{
+            id = "kapps_store",
+            widget_name = "kapps_store_screen",
+            active_action_id = ACTION_ID,
+            is_pageable = false,
+        }
         self.with_bars = true
     end
 end
@@ -591,6 +602,15 @@ function KApps:onKAppsOpen()
     self.screen = AppsScreen:new{ launcher = self }
     UIManager:show(self.screen)
     return true
+end
+
+function KApps:openStore(screen)
+    local StoreScreen = require("kapps_store")
+    UIManager:show(StoreScreen:new{
+        launcher = self,
+        scan = function() return scanApps(self.path) end,
+        on_close = function() screen:refresh() end,
+    })
 end
 
 function KApps:openApp(app)

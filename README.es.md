@@ -8,7 +8,7 @@ Hecho y probado en un Kindle de 8.ª generación (600×800) con jailbreak, KORea
 
 | Plugin | Qué hace |
 |---|---|
-| `kapps.koplugin` | Lanzador **Apps**. Cuadrícula con todas las apps instaladas, búsqueda, filtros (todas, fijadas, nuevas), orden, fijar arriba y ficha de cada app (versión, autor, fecha de instalación, borrar). |
+| `kapps.koplugin` | Lanzador **Apps**. Cuadrícula con todas las apps instaladas, búsqueda, filtros (todas, fijadas, nuevas), orden, fijar arriba y ficha de cada app (versión, autor, fecha de instalación, borrar). Su botón **+** abre **Añadir apps**, que instala y actualiza las apps de este repositorio. |
 | `kapphoy.koplugin` | **Hoy**. Hora, batería, lo que estás leyendo y cuánto has leído hoy. |
 | `kappprensa.koplugin` | **Kiosco**. 16 periódicos y revistas españoles. Léelos en línea o descarga la edición de hoy como EPUB con imágenes para leer sin conexión. Tu favorito se descarga solo una vez al día cuando hay wifi. |
 | `kappreposo.koplugin` | **Reposo**. Elige qué se ve al apagar la pantalla: portada del libro, progreso de lectura, una página de información (hora, libro actual, lectura de hoy, batería y espacio), una imagen de internet, una imagen al azar de una carpeta o nada. |
@@ -20,6 +20,10 @@ Hecho y probado en un Kindle de 8.ª generación (600×800) con jailbreak, KORea
 3. Abre la cuadrícula desde el menú de herramientas → **Apps**.
 
 Con SimpleUI, el lanzador registra además una acción **Apps**: añádela a la barra inferior en los ajustes de SimpleUI y las apps se abren dentro de la interfaz, con la barra visible. Sin SimpleUI se abren a pantalla completa.
+
+### Instalar más apps desde el lector
+
+Con el lanzador instalado, toca **+** arriba en la cuadrícula de **Apps**. Verás todas las apps de este repositorio con su versión y si ya la tienes o hay una actualización. Toca **Instalar** o **Actualizar** y reinicia KOReader. Necesita wifi y solo se conecta cuando abres esa pantalla. Las apps se descargan de GitHub a una carpeta temporal, se comprueban y solo entonces se mueven a `koreader/plugins/`.
 
 Para quitar una app, mantenla pulsada en la cuadrícula → **Borrar**, o borra su carpeta.
 
@@ -48,7 +52,7 @@ function MiApp:onKAppLaunch()
 end
 ```
 
-Añade `kapp_name_en` y `kapp_description_en` con el nombre y la descripción en inglés, y traduce todos los textos visibles (mira [CONTRIBUTING](CONTRIBUTING.md#traducciones)). No pongas una clave `name` en `_meta.lua`: rompe el cargador de plugins. Para que la pantalla se vea dentro de SimpleUI con sus barras, regístrala con `require("infra/sui_core").BarInjection.register{ ... }` (mira cualquiera de estas apps).
+Para que tu app salga en la tienda **+**, regenera `apps.json` con `python tools/build_index.py` (mira [CONTRIBUTING](CONTRIBUTING.md#contribuir-español)). Añade `kapp_name_en` y `kapp_description_en` con el nombre y la descripción en inglés, y traduce todos los textos visibles (mira [CONTRIBUTING](CONTRIBUTING.md#traducciones)). No pongas una clave `name` en `_meta.lua`: rompe el cargador de plugins. Para que la pantalla se vea dentro de SimpleUI con sus barras, regístrala con `require("infra/sui_core").BarInjection.register{ ... }` (mira cualquiera de estas apps).
 
 ## Colaborar
 

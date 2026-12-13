@@ -18,13 +18,19 @@ New apps, fixes and translations are welcome. Everything goes through a fork and
    - `icon.svg`: 24×24, black strokes/fills set on every element, no background.
    - `k<appname>_en.lua` with the English strings (see *Translations* below).
 3. **Test it on a real device or the KOReader emulator**: copy the folder into `koreader/plugins/`, restart KOReader, open it from **Apps**. Check it in English and Spanish (Apps → settings → language), in night mode, and that KOReader's `crash.log` has no new errors.
-4. **Commit and push** to your fork:
+4. **Update the store index** so the app shows in **Apps** → **+**: stage your files and regenerate `apps.json` (needs Python 3):
    ```sh
    git add k<appname>.koplugin
+   python tools/build_index.py
+   ```
+   Do this again after any change to an app's files, and bump `kapp_version` when you change an existing app.
+5. **Commit and push** to your fork:
+   ```sh
+   git add k<appname>.koplugin apps.json
    git commit -m "Add <App name> app"
    git push -u origin app/<app-name>
    ```
-5. **Open a PR** from your branch to `main` of this repository. In the description say what the app does, the device and KOReader version you tested on, and add a screenshot.
+6. **Open a PR** from your branch to `main` of this repository. In the description say what the app does, the device and KOReader version you tested on, and add a screenshot.
 
 One app per PR. Fixes to an existing app go in their own PR too.
 
@@ -63,13 +69,19 @@ Se aceptan apps nuevas, correcciones y traducciones. Todo entra con un fork y un
    - `icon.svg`: 24×24, con trazo y relleno negros en cada elemento y sin fondo.
    - `k<nombre>_en.lua` con los textos en inglés (mira *Traducciones*).
 3. **Pruébala en un dispositivo o en el emulador de KOReader**: copia la carpeta en `koreader/plugins/`, reinicia KOReader y ábrela desde **Apps**. Compruébala en inglés y en español (Apps → ajustes → idioma), en modo oscuro, y que el `crash.log` de KOReader no tenga errores nuevos.
-4. **Haz commit y súbela** a tu fork:
+4. **Actualiza el índice de la tienda** para que la app salga en **Apps** → **+**: añade tus archivos y regenera `apps.json` (hace falta Python 3):
    ```sh
    git add k<nombre>.koplugin
+   python tools/build_index.py
+   ```
+   Repítelo tras cualquier cambio en los archivos de una app, y sube `kapp_version` cuando cambies una app existente.
+5. **Haz commit y súbela** a tu fork:
+   ```sh
+   git add k<nombre>.koplugin apps.json
    git commit -m "Add <Nombre> app"
    git push -u origin app/<nombre-de-la-app>
    ```
-5. **Abre un PR** desde tu rama hacia `main` de este repositorio. En la descripción cuenta qué hace la app, en qué dispositivo y versión de KOReader la probaste, y añade una captura.
+6. **Abre un PR** desde tu rama hacia `main` de este repositorio. En la descripción cuenta qué hace la app, en qué dispositivo y versión de KOReader la probaste, y añade una captura.
 
 Una app por PR. Las correcciones de una app existente van también en su propio PR.
 

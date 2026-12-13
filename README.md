@@ -8,7 +8,7 @@ Built and tested on a jailbroken Kindle (8th gen, 600×800) running KOReader 202
 
 | Plugin | What it does |
 |---|---|
-| `kapps.koplugin` | **Apps** launcher. A grid of every installed app, with search, filters (all, pinned, new), sorting, pin to top, and a detail sheet (version, author, install date, delete). |
+| `kapps.koplugin` | **Apps** launcher. A grid of every installed app, with search, filters (all, pinned, new), sorting, pin to top, and a detail sheet (version, author, install date, delete). Its **+** button opens **Add apps**, which installs and updates the apps of this repository. |
 | `kapphoy.koplugin` | **Hoy** ("Today"). Time, battery, the book you are reading and how much you have read today. |
 | `kappprensa.koplugin` | **Kiosco** ("Newsstand"). 16 Spanish newspapers and magazines. Read them online, or download today's edition as an EPUB with images to read offline. Your favorite downloads itself once a day when there is Wi-Fi. |
 | `kappreposo.koplugin` | **Reposo** ("Sleep screen"). Choose what the screen shows when the reader sleeps: book cover, reading progress, an info page (time, current book, today's reading, battery, storage), an image from a URL, a random image from a folder, or nothing. |
@@ -20,6 +20,10 @@ Built and tested on a jailbroken Kindle (8th gen, 600×800) running KOReader 202
 3. Open the grid from the tools menu → **Apps**.
 
 With SimpleUI installed, the launcher also registers an **Apps** action: add it to the bottom bar in SimpleUI's settings and every app opens inside the interface, with the bar visible. Without SimpleUI the apps open full screen.
+
+### Install more apps from the reader
+
+Once the launcher is installed, tap **+** at the top of the **Apps** grid. It lists every app in this repository with its version and whether it is installed or has an update. Tap **Install** or **Update**, then restart KOReader. It needs Wi-Fi and only connects when you open that screen. Apps are downloaded from GitHub into a temporary folder, checked, and only then moved to `koreader/plugins/`.
 
 To remove an app, long-press it in the grid → **Borrar** (delete), or delete its folder.
 
@@ -48,7 +52,7 @@ function MyApp:onKAppLaunch()
 end
 ```
 
-Add `kapp_name_en` and `kapp_description_en` for the English name and description, and keep every visible string translated (see [CONTRIBUTING](CONTRIBUTING.md#translations)). Use `_meta.lua` keys only. A `name` key in `_meta.lua` breaks the plugin loader. To show the screen inside SimpleUI with its bars, register it with `require("infra/sui_core").BarInjection.register{ ... }` (see any app here).
+To list your app in the **+** store, regenerate `apps.json` with `python tools/build_index.py` (see [CONTRIBUTING](CONTRIBUTING.md)). Add `kapp_name_en` and `kapp_description_en` for the English name and description, and keep every visible string translated (see [CONTRIBUTING](CONTRIBUTING.md#translations)). Use `_meta.lua` keys only. A `name` key in `_meta.lua` breaks the plugin loader. To show the screen inside SimpleUI with its bars, register it with `require("infra/sui_core").BarInjection.register{ ... }` (see any app here).
 
 ## Contributing
 
