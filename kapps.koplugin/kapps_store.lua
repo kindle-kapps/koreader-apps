@@ -127,6 +127,7 @@ local function safePath(p)
 end
 
 local function validEntry(app)
+    if app == nil then return false end
     local ok = type(app) == "table" and type(app.id) == "string" and app.id:match("^[%w_]+$")
         and type(app.files) == "table" and #app.files > 0
     if ok then
