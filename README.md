@@ -1,0 +1,61 @@
+# KOReader Apps
+
+**English** · [Español](README.es.md)
+
+A small app system for [KOReader](https://github.com/koreader/koreader) on e-ink readers, plus the first three apps built for it. Each app is a regular KOReader plugin: copy its folder in and it appears in the **Apps** grid.
+
+Built and tested on a jailbroken Kindle (8th gen, 600×800) running KOReader 2026.07 with [SimpleUI](https://github.com/doctorhetfield-cmd/simpleui.koplugin). The app interfaces are in Spanish.
+
+| Plugin | What it does |
+|---|---|
+| `kapps.koplugin` | **Apps** launcher. A grid of every installed app, with search, filters (all, pinned, new), sorting, pin to top, and a detail sheet (version, author, install date, delete). |
+| `kapphoy.koplugin` | **Hoy** ("Today"). Time, battery, the book you are reading and how much you have read today. |
+| `kappprensa.koplugin` | **Kiosco** ("Newsstand"). 16 Spanish newspapers and magazines. Read them online, or download today's edition as an EPUB with images to read offline. Your favorite downloads itself once a day when there is Wi-Fi. |
+| `kappreposo.koplugin` | **Reposo** ("Sleep screen"). Choose what the screen shows when the reader sleeps: book cover, reading progress, an info page (time, current book, today's reading, battery, storage), an image from a URL, a random image from a folder, or nothing. |
+
+## Install
+
+1. Copy the `.koplugin` folders you want into `koreader/plugins/`. `kapps.koplugin` is needed to see the grid; every other app needs it.
+2. Restart KOReader.
+3. Open the grid from the tools menu → **Apps**.
+
+With SimpleUI installed, the launcher also registers an **Apps** action: add it to the bottom bar in SimpleUI's settings and every app opens inside the interface, with the bar visible. Without SimpleUI the apps open full screen.
+
+To remove an app, long-press it in the grid → **Borrar** (delete), or delete its folder.
+
+## Make your own app
+
+An app is a KOReader plugin with a few extra keys in `_meta.lua`:
+
+```lua
+return {
+    fullname = "My app",          -- name in the grid
+    description = [[What it does.]],
+    kapp = true,                  -- marks the plugin as an app
+    kapp_order = 50,              -- lower comes first
+    kapp_version = "1.0",
+    kapp_author = "you",
+    kapp_icon = "icon.svg",       -- inside the plugin folder (svg or png)
+}
+```
+
+In `main.lua`, implement `onKAppLaunch()`; the launcher calls it when the app is tapped.
+
+```lua
+function MyApp:onKAppLaunch()
+    UIManager:show(MyScreen:new{})
+    return true
+end
+```
+
+Use `_meta.lua` keys only. A `name` key in `_meta.lua` breaks the plugin loader. To show the screen inside SimpleUI with its bars, register it with `require("infra/sui_core").BarInjection.register{ ... }` (see any app here).
+
+## Notes
+
+- **Kiosco** reads each site's public RSS feed and, when the feed only has a summary, the article page. Some sites block the article page; those editions keep the summary and say so. The news belongs to its publishers: this is a reader for personal use. Feeds change; if a source stops working, open an issue.
+- **Night mode.** Kiosco can turn night mode off while you read news so photos are not shown in negative. Reposo keeps images in their real colors.
+- The apps only touch KOReader's own settings and their files under `koreader/` and `documents/`. They need no root access.
+
+## License
+
+[MIT](LICENSE)
