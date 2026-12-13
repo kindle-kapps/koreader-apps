@@ -26,9 +26,25 @@ local lfs = require("libs/libkoreader-lfs")
 local logger = require("logger")
 local Screen = Device.screen
 
+local EN = require("kapphoy_en")
+local function isSpanish()
+    local pref = G_reader_settings:readSetting("kapps_language") or "auto"
+    if pref == "es" or pref == "en" then return pref == "es" end
+    local lang = G_reader_settings:readSetting("language") or "en"
+    return lang:sub(1, 2) == "es"
+end
+-- Translate a Spanish source string; unknown strings are returned as they are.
+local function _(s)
+    if isSpanish() then return s end
+    return EN[s] or s
+end
+
 local DAYS = { "domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado" }
 local MONTHS = { "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
     "agosto", "septiembre", "octubre", "noviembre", "diciembre" }
+local DAYS_EN = { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" }
+local MONTHS_EN = { "January", "February", "March", "April", "May", "June", "July",
+    "August", "September", "October", "November", "December" }
 
 local function todayStats()
     local db = DataStorage:getSettingsDir() .. "/statistics.sqlite3"
@@ -101,12 +117,14 @@ function TodayScreen:init()
     end
 
     add(TextWidget:new{ text = os.date("%H:%M"), face = Font:getFace("cfont", 72), bold = true })
-    line(string.format("%s, %d de %s", DAYS[t.wday], t.day, MONTHS[t.month]), 22)
+    local days, months = DAYS, MONTHS
+    if not isSpanish() then days, months = DAYS_EN, MONTHS_EN end
+    line(string.format(_("%s, %d de %s"), days[t.wday], t.day, months[t.month]), 22)
     gap(36)
 
     local book = currentBook(self.ui)
     if book then
-        line("LEYENDO", 14)
+        line(_("LEYENDO"), 14)
         gap(6)
         line(book.title, 26, true)
         if book.authors and book.authors ~= "" then line(book.authors, 18) end
@@ -117,32 +135,32 @@ function TodayScreen:init()
                 percentage = book.percent, ticks = nil,
             })
             gap(6)
-            line(string.format("%d %% leído", math.floor(book.percent * 100 + 0.5)), 18)
+            line(string.format(_("%d %% leído"), math.floor(book.percent * 100 + 0.5)), 18)
         end
     else
-        line("Todavía no has abierto ningún libro.", 20)
+        line(_("Todavía no has abierto ningún libro."), 20)
     end
     gap(36)
 
     local seconds, pages = todayStats()
     if seconds == nil then
-        line("Activa el plugin de estadísticas para ver cuánto lees cada día.", 18)
+        line(_("Activa el plugin de estadísticas para ver cuánto lees cada día."), 18)
     elseif seconds == 0 then
-        line("Hoy aún no has leído. ¡Buen momento para empezar!", 20)
+        line(_("Hoy aún no has leído. ¡Buen momento para empezar!"), 20)
     else
-        line("HOY HAS LEÍDO", 14)
+        line(_("HOY HAS LEÍDO"), 14)
         gap(6)
-        line(duration(seconds) .. "  ·  " .. pages .. (pages == 1 and " página" or " páginas"), 26, true)
+        line(string.format(pages == 1 and _("%s  ·  %d página") or _("%s  ·  %d páginas"), duration(seconds), pages), 26, true)
     end
     gap(28)
 
     local power = Device:getPowerDevice()
     local battery = power and power:getCapacity()
     if battery then
-        line("Batería " .. battery .. " %" .. (power:isCharging() and " · cargando" or ""), 18)
+        line(string.format(power:isCharging() and _("Batería %d %% · cargando") or _("Batería %d %%"), battery), 18)
     end
     gap(40)
-    line("Toca para cerrar", 14)
+    line(_("Toca para cerrar"), 14)
 
     self[1] = FrameContainer:new{
         width = w, height = h, padding = 0, bordersize = 0,
@@ -163,7 +181,7 @@ local Hoy = WidgetContainer:extend{
 
 function Hoy:init()
     Dispatcher:registerAction("kapphoy_open", {
-        category = "none", event = "KAppLaunchHoy", title = "Hoy", general = true,
+        category = "none", event = "KAppLaunchHoy", title = _("Hoy"), general = true,
     })
 end
 

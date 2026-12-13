@@ -42,6 +42,19 @@ local lfs = require("libs/libkoreader-lfs")
 local logger = require("logger")
 local Screen = Device.screen
 
+local EN = require("kappreposo_en")
+local function isSpanish()
+    local pref = G_reader_settings:readSetting("kapps_language") or "auto"
+    if pref == "es" or pref == "en" then return pref == "es" end
+    local lang = G_reader_settings:readSetting("language") or "en"
+    return lang:sub(1, 2) == "es"
+end
+-- Translate a Spanish source string; unknown strings are returned as they are.
+local function _(s)
+    if isSpanish() then return s end
+    return EN[s] or s
+end
+
 local SCREEN_NAME = "kappreposo_screen"
 local DIR = DataStorage:getDataDir() .. "/reposo"
 local OUT_PNG = DIR .. "/pantalla.png"    -- la que se muestra
@@ -50,6 +63,9 @@ local URL_PNG = DIR .. "/url.png"         -- la imagen de internet ya ajustada
 local DAYS = { "domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado" }
 local MONTHS = { "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
     "agosto", "septiembre", "octubre", "noviembre", "diciembre" }
+local DAYS_EN = { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" }
+local MONTHS_EN = { "January", "February", "March", "April", "May", "June", "July",
+    "August", "September", "October", "November", "December" }
 
 local function folderDir()
     return (G_reader_settings:readSetting("home_dir") or "/mnt/us/documents") .. "/Reposo"
@@ -98,7 +114,7 @@ local function currentBook(ui)
             -- El último archivo puede haberse movido o borrado: el más reciente del historial.
             file = nil
             local ok, hist = pcall(function() return require("readhistory").hist end)
-            for _, e in ipairs(ok and hist or {}) do
+            for _k, e in ipairs(ok and hist or {}) do
                 if e.file and lfs.attributes(e.file, "mode") == "file" then file = e.file; break end
             end
             if not file then return nil end
@@ -146,7 +162,9 @@ end
 local function freeSpace()
     local ok, usage = pcall(function() return require("util").diskUsage("/mnt/us") end)
     if ok and usage and usage.available then
-        return string.format("%.1f GB libres", usage.available / 1024 / 1024 / 1024):gsub("%.", ",")
+        local txt = string.format(_("%.1f GB libres"), usage.available / 1024 / 1024 / 1024)
+        if isSpanish() then txt = txt:gsub("%.", ",") end
+        return txt
     end
 end
 
@@ -194,13 +212,15 @@ local function renderInfo()
     local inner = W - 2 * side
     local t = os.date("*t")
     local gray = Blitbuffer.COLOR_DARK_GRAY
+    local days, months = DAYS, MONTHS
+    if not isSpanish() then days, months = DAYS_EN, MONTHS_EN end
 
     local content = VerticalGroup:new{ align = "left" }
     local function add(w) content[#content + 1] = w end
     add(VerticalSpan:new{ width = Screen:scaleBySize(40) })
     add(TextWidget:new{ text = os.date("%H:%M"), face = Font:getFace("cfont", 64), bold = true })
     add(TextWidget:new{
-        text = string.format("%s, %d de %s", DAYS[t.wday], t.day, MONTHS[t.month]),
+        text = string.format(_("%s, %d de %s"), days[t.wday], t.day, months[t.month]),
         face = Font:getFace("cfont", 22), fgcolor = gray,
     })
     add(VerticalSpan:new{ width = Screen:scaleBySize(36) })
@@ -215,7 +235,7 @@ local function renderInfo()
         local cover = coverOf(ui, book)
         local info = VerticalGroup:new{
             align = "left",
-            TextWidget:new{ text = "LEYENDO", face = Font:getFace("cfont", 14), bold = true, fgcolor = gray },
+            TextWidget:new{ text = _("LEYENDO"), face = Font:getFace("cfont", 14), bold = true, fgcolor = gray },
             VerticalSpan:new{ width = Screen:scaleBySize(6) },
             TextBoxWidget:new{
                 text = book.title, face = Font:getFace("cfont", 24), bold = true, width = text_w,
@@ -235,7 +255,7 @@ local function renderInfo()
             }
             info[#info + 1] = VerticalSpan:new{ width = Screen:scaleBySize(6) }
             info[#info + 1] = TextWidget:new{
-                text = math.floor(book.percent * 100 + 0.5) .. " % leído", face = Font:getFace("cfont", 18),
+                text = string.format(_("%d %% leído"), math.floor(book.percent * 100 + 0.5)), face = Font:getFace("cfont", 18),
             }
         end
         local row = HorizontalGroup:new{ align = "top" }
@@ -254,24 +274,24 @@ local function renderInfo()
         row[#row + 1] = info
         add(row)
     else
-        add(TextWidget:new{ text = "Ningún libro abierto todavía", face = Font:getFace("cfont", 22) })
+        add(TextWidget:new{ text = _("Ningún libro abierto todavía"), face = Font:getFace("cfont", 22) })
     end
 
     add(VerticalSpan:new{ width = Screen:scaleBySize(30) })
     local seconds, pages = todayStats()
     if seconds and seconds > 0 then
         add(TextWidget:new{
-            text = "Hoy: " .. duration(seconds) .. " · " .. pages .. (pages == 1 and " página" or " páginas"),
+            text = string.format(pages == 1 and _("Hoy: %s · %d página") or _("Hoy: %s · %d páginas"), duration(seconds), pages),
             face = Font:getFace("cfont", 22),
         })
     else
-        add(TextWidget:new{ text = "Hoy todavía no has leído", face = Font:getFace("cfont", 22), fgcolor = gray })
+        add(TextWidget:new{ text = _("Hoy todavía no has leído"), face = Font:getFace("cfont", 22), fgcolor = gray })
     end
 
     local power = Device:getPowerDevice()
     local battery = power and power:getCapacity()
     local footer = { "Kindle" }
-    if battery then footer[#footer + 1] = "batería " .. battery .. " %" end
+    if battery then footer[#footer + 1] = string.format(_("batería %d %%"), battery) end
     local free = freeSpace()
     if free then footer[#footer + 1] = free end
     local foot = TextWidget:new{ text = table.concat(footer, " · "), face = Font:getFace("cfont", 18), fgcolor = gray }
@@ -321,15 +341,15 @@ end
 -- Descarga la imagen y la guarda ajustada (sin invertir) en URL_PNG.
 local function downloadUrl(url)
     local data, err = fetch(url)
-    if not data then return false, "No se pudo descargar (" .. tostring(err) .. ")" end
+    if not data then return false, string.format(_("No se pudo descargar (%s)"), tostring(err)) end
     local RenderImage = require("ui/renderimage")
     local ok, bb = pcall(RenderImage.renderImageData, RenderImage, data, #data, false)
-    if not ok or not bb then return false, "La dirección no es una imagen que se pueda abrir" end
+    if not ok or not bb then return false, _("La dirección no es una imagen que se pueda abrir") end
     lfs.mkdir(DIR)
     local canvas = fitOnCanvas(bb, Blitbuffer.COLOR_BLACK)
     local saved = pcall(canvas.writePNG, canvas, URL_PNG)
     canvas:free()
-    if not saved then return false, "No se pudo guardar la imagen" end
+    if not saved then return false, _("No se pudo guardar la imagen") end
     return true
 end
 
@@ -402,7 +422,7 @@ local MODES = {
 }
 
 local function modeById(id)
-    for _, m in ipairs(MODES) do if m.id == id then return m end end
+    for _k, m in ipairs(MODES) do if m.id == id then return m end end
     return MODES[1]
 end
 
@@ -438,12 +458,12 @@ function Tile:init()
                 VerticalGroup:new{
                     align = "left",
                     TextWidget:new{
-                        text = self.mode.title, face = Font:getFace("cfont", 20),
+                        text = _(self.mode.title), face = Font:getFace("cfont", 20),
                         bold = true, max_width = text_w,
                     },
                     VerticalSpan:new{ width = Screen:scaleBySize(2) },
                     TextWidget:new{
-                        text = self.sub, face = Font:getFace("cfont", 14),
+                        text = _(self.sub), face = Font:getFace("cfont", 14),
                         fgcolor = Blitbuffer.COLOR_DARK_GRAY, max_width = text_w,
                     },
                 },
@@ -505,24 +525,24 @@ local function host(url)
 end
 
 function ReposoScreen:shortText(m, state)
-    if m.id == "url" then return host(state.url) or m.short end
+    if m.id == "url" then return host(state.url) or _(m.short) end
     if m.id == "folder" then
         local n = folderCount()
-        if n > 0 then return n .. (n == 1 and " imagen" or " imágenes") end
+        if n > 0 then return string.format(n == 1 and _("%d imagen") or _("%d imágenes"), n) end
     end
-    return m.short
+    return _(m.short)
 end
 
 function ReposoScreen:longText(m, state)
     if m.id == "url" then
-        if state.url then return "Imagen de " .. host(state.url) .. ", ajustada a la pantalla." end
-        return "Pega la dirección de una imagen y se guarda en el Kindle."
+        if state.url then return string.format(_("Imagen de %s, ajustada a la pantalla."), host(state.url)) end
+        return _("Pega la dirección de una imagen y se guarda en el Kindle.")
     elseif m.id == "folder" then
         local n = folderCount()
-        if n == 0 then return "Copia tus imágenes por USB en documents/Reposo; sale una al azar." end
-        return "Una al azar de documents/Reposo cada vez que apagas la pantalla."
+        if n == 0 then return _("Copia tus imágenes por USB en documents/Reposo; sale una al azar.") end
+        return _("Una al azar de documents/Reposo cada vez que apagas la pantalla.")
     end
-    return m.long
+    return m.long and _(m.long)
 end
 
 -- Miniatura de lo que se verá: la imagen real si el modo la genera, o su icono.
@@ -560,8 +580,8 @@ function ReposoScreen:build()
     local header = VerticalGroup:new{
         align = "left",
         VerticalSpan:new{ width = Screen:scaleBySize(8) },
-        TextWidget:new{ text = "Reposo", face = Font:getFace("cfont", 28), bold = true },
-        TextWidget:new{ text = "Lo que verás al apagar la pantalla", face = Font:getFace("cfont", 15), fgcolor = gray },
+        TextWidget:new{ text = _("Reposo"), face = Font:getFace("cfont", 28), bold = true },
+        TextWidget:new{ text = _("Lo que verás al apagar la pantalla"), face = Font:getFace("cfont", 15), fgcolor = gray },
         VerticalSpan:new{ width = Screen:scaleBySize(14) },
     }
 
@@ -572,7 +592,7 @@ function ReposoScreen:build()
     local actions = VerticalGroup:new{
         align = "left",
         Button:new{
-            text = "Ver a pantalla completa", width = detail_w, radius = Size.radius.button,
+            text = _("Ver a pantalla completa"), width = detail_w, radius = Size.radius.button,
             bordersize = Size.border.thin, text_font_size = 15,
             enabled = RENDER[state.mode] ~= nil,
             callback = function() self:preview() end,
@@ -581,16 +601,16 @@ function ReposoScreen:build()
     if state.mode == "url" then
         actions[#actions + 1] = VerticalSpan:new{ width = Screen:scaleBySize(8) }
         actions[#actions + 1] = Button:new{
-            text = "Cambiar imagen", width = detail_w, radius = Size.radius.button,
+            text = _("Cambiar imagen"), width = detail_w, radius = Size.radius.button,
             bordersize = Size.border.thin, text_font_size = 15,
             callback = function() self:askUrl() end,
         }
     end
     local detail = VerticalGroup:new{
         align = "left",
-        TextWidget:new{ text = "AHORA", face = Font:getFace("cfont", 13), bold = true, fgcolor = gray },
+        TextWidget:new{ text = _("AHORA"), face = Font:getFace("cfont", 13), bold = true, fgcolor = gray },
         VerticalSpan:new{ width = Screen:scaleBySize(4) },
-        TextWidget:new{ text = current.title, face = Font:getFace("cfont", 26), bold = true, max_width = detail_w },
+        TextWidget:new{ text = _(current.title), face = Font:getFace("cfont", 26), bold = true, max_width = detail_w },
         VerticalSpan:new{ width = Screen:scaleBySize(6) },
         TextBoxWidget:new{
             text = self:longText(current, state), face = Font:getFace("cfont", 16), width = detail_w,
@@ -613,7 +633,7 @@ function ReposoScreen:build()
 
     -- Tarjetas de los modos, en dos columnas.
     local gap = Screen:scaleBySize(10)
-    local label = TextWidget:new{ text = "ELIGE", face = Font:getFace("cfont", 13), bold = true, fgcolor = gray }
+    local label = TextWidget:new{ text = _("ELIGE"), face = Font:getFace("cfont", 13), bold = true, fgcolor = gray }
     local used = header:getSize().h + now:getSize().h + Screen:scaleBySize(22) + label:getSize().h + Screen:scaleBySize(8)
     local rows_n = math.ceil(#MODES / 2)
     local tile_w = math.floor((inner - gap) / 2)
@@ -667,7 +687,7 @@ function ReposoScreen:choose(id)
         lfs.mkdir(folderDir())
         if folderCount() == 0 then
             UIManager:show(InfoMessage:new{
-                text = "Copia tus imágenes (JPG o PNG) en la carpeta documents/Reposo. Mientras esté vacía se verá el logo de KOReader.",
+                text = _("Copia tus imágenes (JPG o PNG) en la carpeta documents/Reposo. Mientras esté vacía se verá el logo de KOReader."),
             })
         end
     end
@@ -677,17 +697,17 @@ end
 function ReposoScreen:askUrl()
     local dialog
     dialog = InputDialog:new{
-        title = "Imagen de internet",
+        title = _("Imagen de internet"),
         input = getState().url or "https://",
         input_hint = "https://…/imagen.jpg",
-        description = "Pega la dirección de una imagen (JPG, PNG, WebP o GIF). Se ajusta a la pantalla y se guarda en el Kindle.",
+        description = _("Pega la dirección de una imagen (JPG, PNG, WebP o GIF). Se ajusta a la pantalla y se guarda en el Kindle."),
         buttons = { {
-            { text = "Cancelar", id = "close", callback = function() UIManager:close(dialog) end },
-            { text = "Descargar", is_enter_default = true, callback = function()
+            { text = _("Cancelar"), id = "close", callback = function() UIManager:close(dialog) end },
+            { text = _("Descargar"), is_enter_default = true, callback = function()
                 local url = dialog:getInputText():gsub("^%s+", ""):gsub("%s+$", "")
                 UIManager:close(dialog)
                 if not url:find("^https?://.+") then
-                    UIManager:show(InfoMessage:new{ text = "La dirección debe empezar por http:// o https://" })
+                    UIManager:show(InfoMessage:new{ text = _("La dirección debe empezar por http:// o https://") })
                     return
                 end
                 NetworkMgr:runWhenOnline(function() self:downloadUrl(url) end)
@@ -699,13 +719,13 @@ function ReposoScreen:askUrl()
 end
 
 function ReposoScreen:downloadUrl(url)
-    local msg = InfoMessage:new{ text = "Descargando la imagen…" }
+    local msg = InfoMessage:new{ text = _("Descargando la imagen…") }
     UIManager:show(msg)
     UIManager:forceRePaint()
     local ok, done, err = pcall(downloadUrl, url)
     UIManager:close(msg)
     if not ok or not done then
-        UIManager:show(InfoMessage:new{ text = "No se pudo usar esa imagen.\n\n" .. tostring(ok and err or done) })
+        UIManager:show(InfoMessage:new{ text = string.format(_("No se pudo usar esa imagen.\n\n%s"), tostring(ok and err or done)) })
         return
     end
     local s = getState()
@@ -718,12 +738,12 @@ end
 function ReposoScreen:preview()
     local mode = getState().mode
     if not RENDER[mode] then
-        UIManager:show(InfoMessage:new{ text = "Este modo no tiene vista previa: lo verás al apagar la pantalla." })
+        UIManager:show(InfoMessage:new{ text = _("Este modo no tiene vista previa: lo verás al apagar la pantalla.") })
         return
     end
     local ok, done = pcall(RENDER[mode])
     if not (ok and done) then
-        UIManager:show(InfoMessage:new{ text = "No se pudo preparar la imagen." })
+        UIManager:show(InfoMessage:new{ text = _("No se pudo preparar la imagen.") })
         return
     end
     UIManager:show(Preview:new{ file = OUT_PNG }, "full")

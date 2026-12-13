@@ -16,6 +16,19 @@ local socketutil = require("socketutil")
 
 local M = {}
 
+local EN = require("kappprensa_en")
+local function isSpanish()
+    local pref = G_reader_settings:readSetting("kapps_language") or "auto"
+    if pref == "es" or pref == "en" then return pref == "es" end
+    local lang = G_reader_settings:readSetting("language") or "en"
+    return lang:sub(1, 2) == "es"
+end
+-- Translate a Spanish source string; unknown strings are returned as they are.
+local function _(s)
+    if isSpanish() then return s end
+    return EN[s] or s
+end
+
 M.CATEGORIES = { "Periódicos", "Videojuegos", "Corazón y moda", "Tecnología", "Ciencia", "Motor", "Cocina" }
 
 M.PAPERS = {
@@ -38,7 +51,7 @@ M.PAPERS = {
 }
 
 function M.paper(id)
-    for _, p in ipairs(M.PAPERS) do
+    for _k, p in ipairs(M.PAPERS) do
         if p.id == id then return p end
     end
 end
@@ -52,6 +65,9 @@ local MIN_PARAGRAPH = 60
 local DAYS = { "domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado" }
 local MONTHS = { "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
     "agosto", "septiembre", "octubre", "noviembre", "diciembre" }
+local DAYS_EN = { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" }
+local MONTHS_EN = { "January", "February", "March", "April", "May", "June", "July",
+    "August", "September", "October", "November", "December" }
 
 local SECTION_NAMES = {
     espana = "España", nacional = "Nacional", internacional = "Internacional",
@@ -146,7 +162,7 @@ end
 -- Devuelve los párrafos de un trozo de HTML (o el texto entero si no hay <p>).
 -- URL real de una etiqueta <img> (las webs suelen cargarla tarde con data-src).
 local function imgSrc(tag_html)
-    for _, attr in ipairs{ "data%-src", "data%-original", "data%-lazy%-src", "src" } do
+    for _k, attr in ipairs{ "data%-src", "data%-original", "data%-lazy%-src", "src" } do
         local v = tag_html:match("%s" .. attr .. '%s*=%s*"([^"]+)"') or tag_html:match("%s" .. attr .. "%s*=%s*'([^']+)'")
         if v and not v:find("^data:") then return decodeEntities(v) end
     end
@@ -193,7 +209,7 @@ local function paragraphs(html, min_len, base)
         end
     end
     local has_text = false
-    for _, b in ipairs(out) do if not isImage(b) then has_text = true break end end
+    for _k, b in ipairs(out) do if not isImage(b) then has_text = true break end end
     if not has_text then
         local t = stripTags(html)
         if #t > 0 then out[#out + 1] = t end
@@ -205,13 +221,13 @@ M.escape = escape
 
 local function textCount(list)
     local n = 0
-    for _, b in ipairs(list) do if not isImage(b) then n = n + 1 end end
+    for _k, b in ipairs(list) do if not isImage(b) then n = n + 1 end end
     return n
 end
 
 local function totalLength(list)
     local n = 0
-    for _, p in ipairs(list) do if not isImage(p) then n = n + #p end end
+    for _k, p in ipairs(list) do if not isImage(p) then n = n + #p end end
     return n
 end
 
@@ -283,8 +299,8 @@ local function sectionOf(url, category)
         part = part:lower()
         if not SKIP_SEGMENTS[part] and not part:match("^%d") then seg = part; break end
     end
-    if not seg then return "Portada" end
-    if SECTION_NAMES[seg] then return SECTION_NAMES[seg] end
+    if not seg then return _("Portada") end
+    if SECTION_NAMES[seg] then return _(SECTION_NAMES[seg]) end
     seg = seg:gsub("-", " ")
     return (seg:gsub("^%l", string.upper))
 end
@@ -306,7 +322,7 @@ li { margin-bottom: 0.4em; }
 
 local function xhtml(title, body)
     return '<?xml version="1.0" encoding="utf-8"?>\n'
-        .. '<!DOCTYPE html>\n<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es"><head>'
+        .. '<!DOCTYPE html>\n<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="' .. (isSpanish() and "es" or "en") .. '"><head>'
         .. '<meta charset="utf-8"/><title>' .. escape(title) .. '</title>'
         .. '<link rel="stylesheet" type="text/css" href="style.css"/></head><body>'
         .. body .. '</body></html>'
@@ -314,6 +330,9 @@ end
 
 function M.longDate(t)
     t = t or os.date("*t")
+    if not isSpanish() then
+        return string.format("%s, %d %s %d", DAYS_EN[t.wday], t.day, MONTHS_EN[t.month], t.year)
+    end
     return string.format("%s, %d de %s de %d", DAYS[t.wday], t.day, MONTHS[t.month], t.year)
 end
 
@@ -321,7 +340,7 @@ local function writeEpub(path, paper, articles, sections)
     local Archiver = require("ffi/archiver")
     local epub = Archiver.Writer:new{}
     local tmp = path .. ".tmp"
-    if not epub:open(tmp, "epub") then return false, "no se pudo crear el archivo" end
+    if not epub:open(tmp, "epub") then return false, _("no se pudo crear el archivo") end
     local mtime = os.time()
     local title = paper.name .. " · " .. M.longDate()
 
@@ -336,10 +355,10 @@ local function writeEpub(path, paper, articles, sections)
 
     -- Portada con el índice por secciones.
     local index = { "<h1>" .. escape(paper.name) .. "</h1>",
-        '<p class="meta">' .. escape(M.longDate()) .. " · " .. #articles .. " noticias</p>" }
-    for _, sec in ipairs(sections) do
+        '<p class="meta">' .. escape(M.longDate()) .. " · " .. string.format(_("%d noticias"), #articles) .. "</p>" }
+    for _k, sec in ipairs(sections) do
         index[#index + 1] = "<h2>" .. escape(sec.name) .. "</h2><ul>"
-        for _, a in ipairs(sec.articles) do
+        for _k, a in ipairs(sec.articles) do
             index[#index + 1] = '<li><a href="' .. a.file .. '">' .. escape(a.title) .. "</a></li>"
         end
         index[#index + 1] = "</ul>"
@@ -347,10 +366,10 @@ local function writeEpub(path, paper, articles, sections)
     epub:addFileFromMemory("OEBPS/index.xhtml", xhtml(title, table.concat(index)), mtime)
 
     local manifest, spine = {}, {}
-    for _, a in ipairs(articles) do
+    for _k, a in ipairs(articles) do
         local body = { "<h1>" .. escape(a.title) .. "</h1>",
             '<p class="meta">' .. escape(a.section) .. "</p>" }
-        for _, p in ipairs(a.paragraphs) do
+        for _k, p in ipairs(a.paragraphs) do
             if type(p) == "string" then
                 body[#body + 1] = "<p>" .. escape(p) .. "</p>"
             elseif p and p.data then
@@ -362,7 +381,7 @@ local function writeEpub(path, paper, articles, sections)
             end
         end
         if a.partial then
-            body[#body + 1] = '<p class="meta">Solo está disponible el resumen de esta noticia.</p>'
+            body[#body + 1] = '<p class="meta">' .. _("Solo está disponible el resumen de esta noticia.") .. '</p>'
         end
         body[#body + 1] = '<p class="source">' .. escape(a.link) .. "</p>"
         epub:addFileFromMemory("OEBPS/" .. a.file, xhtml(a.title, table.concat(body)), mtime)
@@ -375,7 +394,7 @@ local function writeEpub(path, paper, articles, sections)
   <metadata>
     <dc:title>%s</dc:title>
     <dc:creator>%s</dc:creator>
-    <dc:language>es</dc:language>
+    <dc:language>%s</dc:language>
     <dc:identifier id="bookid">prensa-%s-%s</dc:identifier>
     <dc:date>%s</dc:date>
   </metadata>
@@ -389,7 +408,7 @@ local function writeEpub(path, paper, articles, sections)
     <itemref idref="index"/>
     %s
   </spine>
-</package>]], escape(title), escape(paper.name), paper.id, os.date("%Y%m%d"), os.date("%Y-%m-%d"),
+</package>]], escape(title), escape(paper.name), isSpanish() and "es" or "en", paper.id, os.date("%Y%m%d"), os.date("%Y-%m-%d"),
         table.concat(manifest, "\n    "), table.concat(spine, "\n    ")), mtime)
 
     -- Tabla de contenidos: Portada, y cada sección con sus noticias.
@@ -399,12 +418,12 @@ local function writeEpub(path, paper, articles, sections)
         return string.format('<navPoint id="n%d" playOrder="%d"><navLabel><text>%s</text></navLabel><content src="%s"/>%s</navPoint>',
             order, order, escape(label), src, inner or "")
     end
-    nav[#nav + 1] = point("Portada", "index.xhtml")
-    for _, sec in ipairs(sections) do
+    nav[#nav + 1] = point(_("Portada"), "index.xhtml")
+    for _k, sec in ipairs(sections) do
         order = order + 1
         local sec_order = order
         local children = {}
-        for _, a in ipairs(sec.articles) do children[#children + 1] = point(a.title, a.file) end
+        for _k, a in ipairs(sec.articles) do children[#children + 1] = point(a.title, a.file) end
         nav[#nav + 1] = string.format('<navPoint id="n%d" playOrder="%d"><navLabel><text>%s</text></navLabel><content src="%s"/>%s</navPoint>',
             sec_order, sec_order, escape(sec.name), sec.articles[1].file, table.concat(children))
     end
@@ -434,9 +453,9 @@ end
 -- Devuelve la lista o nil y un mensaje de error.
 function M.headlines(paper, max)
     local xml, err = fetch(paper.feed)
-    if not xml then return nil, "No se pudo descargar la portada (" .. tostring(err) .. ")" end
+    if not xml then return nil, string.format(_("No se pudo descargar la portada (%s)"), tostring(err)) end
     local out, seen = {}, {}
-    for _, it in ipairs(parseFeed(xml)) do
+    for _k, it in ipairs(parseFeed(xml)) do
         if max and #out >= max then break end
         if not seen[it.link] then
             seen[it.link] = true
@@ -444,7 +463,7 @@ function M.headlines(paper, max)
             out[#out + 1] = it
         end
     end
-    if #out == 0 then return nil, "La portada no trae noticias" end
+    if #out == 0 then return nil, _("La portada no trae noticias") end
     return out
 end
 
@@ -476,7 +495,7 @@ function M.article(it, with_images)
         lead = absolute(lead, it.link)
         if lead then out[1] = { img = lead }; seen[key(lead)] = true; n = 1 end
     end
-    for _, b in ipairs(paras) do
+    for _k, b in ipairs(paras) do
         if isImage(b) then
             if with_images and n < MAX_IMAGES and not seen[key(b.img)] then
                 seen[key(b.img)] = true; n = n + 1
@@ -563,10 +582,10 @@ function M.build(paper, dir, max_articles, progress, with_images)
         end
     end
     lfs.rmdir(tmpdir)
-    if #articles == 0 then return false, "No se pudo leer ninguna noticia" end
+    if #articles == 0 then return false, _("No se pudo leer ninguna noticia") end
 
     local sections, by_name = {}, {}
-    for _, a in ipairs(articles) do
+    for _k, a in ipairs(articles) do
         local sec = by_name[a.section]
         if not sec then
             sec = { name = a.section, articles = {} }
@@ -578,7 +597,7 @@ function M.build(paper, dir, max_articles, progress, with_images)
 
     local path = M.editionPath(dir, paper)
     local ok, werr = writeEpub(path, paper, articles, sections)
-    if not ok then return false, "No se pudo guardar la edición (" .. tostring(werr) .. ")" end
+    if not ok then return false, string.format(_("No se pudo guardar la edición (%s)"), tostring(werr)) end
     logger.info("prensa: edición creada", path, #articles)
     return true, path, #articles
 end

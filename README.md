@@ -4,7 +4,7 @@
 
 A small app system for [KOReader](https://github.com/koreader/koreader) on e-ink readers, plus the first three apps built for it. Each app is a regular KOReader plugin: copy its folder in and it appears in the **Apps** grid.
 
-Built and tested on a jailbroken Kindle (8th gen, 600×800) running KOReader 2026.07 with [SimpleUI](https://github.com/doctorhetfield-cmd/simpleui.koplugin). The app interfaces are in Spanish.
+Built and tested on a jailbroken Kindle (8th gen, 600×800) running KOReader 2026.07 with [SimpleUI](https://github.com/doctorhetfield-cmd/simpleui.koplugin). Every app is in English and Spanish: by default they follow KOReader's language, and you can pick one in **Apps** → settings → language.
 
 | Plugin | What it does |
 |---|---|
@@ -48,7 +48,11 @@ function MyApp:onKAppLaunch()
 end
 ```
 
-Use `_meta.lua` keys only. A `name` key in `_meta.lua` breaks the plugin loader. To show the screen inside SimpleUI with its bars, register it with `require("infra/sui_core").BarInjection.register{ ... }` (see any app here).
+Add `kapp_name_en` and `kapp_description_en` for the English name and description, and keep every visible string translated (see [CONTRIBUTING](CONTRIBUTING.md#translations)). Use `_meta.lua` keys only. A `name` key in `_meta.lua` breaks the plugin loader. To show the screen inside SimpleUI with its bars, register it with `require("infra/sui_core").BarInjection.register{ ... }` (see any app here).
+
+## Contributing
+
+Want to add an app or fix one? Fork the repository, work on a branch and open a pull request. The full steps, the rules apps must follow and how translations work are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Notes
 

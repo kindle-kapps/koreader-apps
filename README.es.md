@@ -4,7 +4,7 @@
 
 Un sistema de apps para [KOReader](https://github.com/koreader/koreader) en lectores de tinta electrónica, con las tres primeras apps. Cada app es un plugin normal de KOReader: copias su carpeta y aparece en la cuadrícula de **Apps**.
 
-Hecho y probado en un Kindle de 8.ª generación (600×800) con jailbreak, KOReader 2026.07 y [SimpleUI](https://github.com/doctorhetfield-cmd/simpleui.koplugin). Las apps están en español.
+Hecho y probado en un Kindle de 8.ª generación (600×800) con jailbreak, KOReader 2026.07 y [SimpleUI](https://github.com/doctorhetfield-cmd/simpleui.koplugin). Todas las apps están en inglés y en español: por defecto siguen el idioma de KOReader, y puedes elegir uno en **Apps** → ajustes → idioma.
 
 | Plugin | Qué hace |
 |---|---|
@@ -48,7 +48,11 @@ function MiApp:onKAppLaunch()
 end
 ```
 
-No pongas una clave `name` en `_meta.lua`: rompe el cargador de plugins. Para que la pantalla se vea dentro de SimpleUI con sus barras, regístrala con `require("infra/sui_core").BarInjection.register{ ... }` (mira cualquiera de estas apps).
+Añade `kapp_name_en` y `kapp_description_en` con el nombre y la descripción en inglés, y traduce todos los textos visibles (mira [CONTRIBUTING](CONTRIBUTING.md#traducciones)). No pongas una clave `name` en `_meta.lua`: rompe el cargador de plugins. Para que la pantalla se vea dentro de SimpleUI con sus barras, regístrala con `require("infra/sui_core").BarInjection.register{ ... }` (mira cualquiera de estas apps).
+
+## Colaborar
+
+¿Quieres añadir una app o corregir una? Haz un fork del repositorio, trabaja en una rama y abre un pull request. Los pasos completos, las normas que deben cumplir las apps y cómo funcionan las traducciones están en [CONTRIBUTING.md](CONTRIBUTING.md#contribuir-español).
 
 ## Notas
 

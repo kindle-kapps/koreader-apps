@@ -1,0 +1,89 @@
+# Contributing
+
+**English** · [Español](#contribuir-español)
+
+New apps, fixes and translations are welcome. Everything goes through a fork and a pull request (PR).
+
+## Add a new app
+
+1. **Fork** this repository on GitHub (button *Fork*, top right) and clone your fork:
+   ```sh
+   git clone https://github.com/<your-user>/koreader-apps.git
+   cd koreader-apps
+   git checkout -b app/<app-name>
+   ```
+2. **Create the plugin folder** `k<appname>.koplugin/` with at least:
+   - `_meta.lua` with the app keys (see [README](README.md#make-your-own-app)): `fullname`, `description`, `kapp = true`, `kapp_order`, `kapp_version`, `kapp_author`, `kapp_icon`, and the English keys `kapp_name_en` / `kapp_description_en`.
+   - `main.lua` implementing `onKAppLaunch()`.
+   - `icon.svg`: 24×24, black strokes/fills set on every element, no background.
+   - `k<appname>_en.lua` with the English strings (see *Translations* below).
+3. **Test it on a real device or the KOReader emulator**: copy the folder into `koreader/plugins/`, restart KOReader, open it from **Apps**. Check it in English and Spanish (Apps → settings → language), in night mode, and that KOReader's `crash.log` has no new errors.
+4. **Commit and push** to your fork:
+   ```sh
+   git add k<appname>.koplugin
+   git commit -m "Add <App name> app"
+   git push -u origin app/<app-name>
+   ```
+5. **Open a PR** from your branch to `main` of this repository. In the description say what the app does, the device and KOReader version you tested on, and add a screenshot.
+
+One app per PR. Fixes to an existing app go in their own PR too.
+
+## Rules for apps
+
+- Folder and module names must be unique: prefix files you `require` with the app name (`kmyapp_utils.lua`, not `utils.lua`), because KOReader shares the module cache between plugins.
+- Never put a `name` key in `_meta.lua`: it breaks KOReader's plugin loader.
+- Only write inside `koreader/` (settings, your own data folder) and `documents/`. No root access, no system files.
+- Network access only when the user asks for it or after they turn on an automatic feature. No tracking, no analytics.
+- Do not include content you have no right to redistribute, and do not scrape sites that forbid it or sit behind a paywall.
+- Keep it light: the target is a 512 MB e-ink reader. Free image buffers you create.
+
+## Translations
+
+Every user-visible string must exist in English and Spanish. Source strings are written in Spanish and wrapped in `_()`; the English text lives in `k<appname>_en.lua`, keyed by the Spanish string. The language follows the **Apps** setting (automatic, Español, English); automatic follows KOReader's language. See any app in this repo for the ten-line helper.
+
+To add another language, open an issue first so the helper can be extended for all apps at once.
+
+---
+
+## Contribuir (español)
+
+Se aceptan apps nuevas, correcciones y traducciones. Todo entra con un fork y un pull request (PR).
+
+### Añadir una app nueva
+
+1. **Haz un fork** de este repositorio en GitHub (botón *Fork*, arriba a la derecha) y clónalo:
+   ```sh
+   git clone https://github.com/<tu-usuario>/koreader-apps.git
+   cd koreader-apps
+   git checkout -b app/<nombre-de-la-app>
+   ```
+2. **Crea la carpeta del plugin** `k<nombre>.koplugin/` con, como mínimo:
+   - `_meta.lua` con las claves de app (mira el [README](README.es.md#crear-tu-propia-app)): `fullname`, `description`, `kapp = true`, `kapp_order`, `kapp_version`, `kapp_author`, `kapp_icon`, y las claves en inglés `kapp_name_en` / `kapp_description_en`.
+   - `main.lua` con la función `onKAppLaunch()`.
+   - `icon.svg`: 24×24, con trazo y relleno negros en cada elemento y sin fondo.
+   - `k<nombre>_en.lua` con los textos en inglés (mira *Traducciones*).
+3. **Pruébala en un dispositivo o en el emulador de KOReader**: copia la carpeta en `koreader/plugins/`, reinicia KOReader y ábrela desde **Apps**. Compruébala en inglés y en español (Apps → ajustes → idioma), en modo oscuro, y que el `crash.log` de KOReader no tenga errores nuevos.
+4. **Haz commit y súbela** a tu fork:
+   ```sh
+   git add k<nombre>.koplugin
+   git commit -m "Add <Nombre> app"
+   git push -u origin app/<nombre-de-la-app>
+   ```
+5. **Abre un PR** desde tu rama hacia `main` de este repositorio. En la descripción cuenta qué hace la app, en qué dispositivo y versión de KOReader la probaste, y añade una captura.
+
+Una app por PR. Las correcciones de una app existente van también en su propio PR.
+
+### Normas para las apps
+
+- Nombres de carpeta y de módulos únicos: pon el nombre de la app delante de los archivos que cargues con `require` (`kmiapp_utils.lua`, no `utils.lua`), porque KOReader comparte la caché de módulos entre plugins.
+- Nunca pongas una clave `name` en `_meta.lua`: rompe el cargador de plugins de KOReader.
+- Escribe solo dentro de `koreader/` (ajustes, tu carpeta de datos) y `documents/`. Sin root y sin tocar archivos del sistema.
+- Acceso a la red solo cuando el usuario lo pida o tras activar él una función automática. Nada de rastreo ni analíticas.
+- No incluyas contenido que no puedas redistribuir ni extraigas datos de webs que lo prohíban o tengan muro de pago.
+- Que sea ligera: el objetivo es un lector de tinta con 512 MB. Libera los búferes de imagen que crees.
+
+### Traducciones
+
+Todos los textos visibles deben existir en inglés y en español. Los textos se escriben en español dentro de `_()`; el inglés va en `k<nombre>_en.lua`, con el texto en español como clave. El idioma sigue el ajuste de **Apps** (automático, Español, English); en automático sigue el idioma de KOReader. Cualquier app de este repositorio trae el pequeño ayudante de diez líneas.
+
+Para añadir otro idioma, abre primero un issue y así se amplía el ayudante para todas las apps a la vez.

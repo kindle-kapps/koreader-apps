@@ -1,0 +1,106 @@
+-- English translations. Keys are the Spanish source strings.
+return {
+    -- Categories (display only; the Spanish values remain the data keys)
+    ["Periódicos"] = "News",
+    ["Videojuegos"] = "Gaming",
+    ["Corazón y moda"] = "Celebrity & fashion",
+    ["Corazón"] = "Celebrity",
+    ["Tecnología"] = "Tech",
+    ["Ciencia"] = "Science",
+    ["Motor"] = "Motoring",
+    ["Cocina"] = "Cooking",
+
+    -- Sections
+    ["Portada"] = "Front page",
+    ["España"] = "Spain",
+    ["Nacional"] = "National",
+    ["Internacional"] = "International",
+    ["Economía"] = "Economy",
+    ["Opinión"] = "Opinion",
+    ["Deportes"] = "Sports",
+    ["Cultura"] = "Culture",
+    ["Sociedad"] = "Society",
+    ["Salud"] = "Health",
+    ["Televisión"] = "TV",
+    ["Gente"] = "People",
+    ["Local"] = "Local",
+    ["Política"] = "Politics",
+    ["Vida"] = "Life",
+    ["Estilo"] = "Style",
+    ["Cataluña"] = "Catalonia",
+    ["Crónica"] = "Chronicle",
+    ["Mundo"] = "World",
+
+    -- Main screen
+    ["Kiosco"] = "Newsstand",
+    ["%d periódicos y revistas"] = "%d newspapers and magazines",
+    ["Todo"] = "All",
+    ["★ TU FAVORITO"] = "★ YOUR FAVORITE",
+    ["En línea"] = "Online",
+    ["Leer guardada"] = "Read saved",
+    ["Descargar"] = "Download",
+    ["Mantén pulsada una fuente para más opciones"] = "Long-press a source for more options",
+    ["Mantén pulsada una fuente para hacerla favorita"] = "Long-press a source to make it your favorite",
+    ["Descargando la edición de hoy…"] = "Downloading today's edition…",
+    ["Guardada hoy: %d noticias"] = "Saved today: %d stories",
+    ["Edición de hoy guardada"] = "Today's edition saved",
+    ["Última guardada: %s"] = "Last saved: %s",
+    ["Sin edición guardada"] = "No saved edition",
+
+    -- Online reading
+    ["‹ Volver"] = "‹ Back",
+    ["%s · en línea"] = "%s · online",
+    ["%d noticias · actualizado a las %s"] = "%d stories · updated at %s",
+    ["Cargando noticia…"] = "Loading story…",
+    ["No se pudo cargar esta noticia."] = "Could not load this story.",
+    ["Cargando la portada de %s…"] = "Loading the front page of %s…",
+    ["No se pudo cargar %s.\n\n%s"] = "Could not load %s.\n\n%s",
+    ["Error inesperado"] = "Unexpected error",
+    ["Solo está disponible el resumen de esta noticia."] = "Only the summary of this story is available.",
+
+    -- Downloads
+    ["La descarga se interrumpió"] = "The download was interrupted",
+    ["Kiosco: %s de hoy lista (%d noticias)"] = "Newsstand: today's %s is ready (%d stories)",
+    ["Kiosco: %s lista (%d noticias)"] = "Newsstand: %s is ready (%d stories)",
+    ["Ya se está descargando %s. Espera a que termine."] = "%s is already downloading. Wait for it to finish.",
+    ["No se pudo descargar %s.\n\n%s"] = "Could not download %s.\n\n%s",
+    ["%s de hoy está lista: %d noticias.\n\n¿Leerla ahora?"] = "Today's %s is ready: %d stories.\n\nRead it now?",
+    ["Leer"] = "Read",
+    ["Más tarde"] = "Later",
+    ["Descargando %s…\n\nTarda alrededor de un minuto. Puedes seguir usando el Kindle mientras tanto."] = "Downloading %s…\n\nIt takes about a minute. You can keep using the Kindle meanwhile.",
+
+    -- Paper menu
+    ["Leer en línea (noticias de ahora)"] = "Read online (latest news)",
+    ["Leer la edición guardada de hoy"] = "Read today's saved edition",
+    ["Volver a descargar la de hoy"] = "Download today's again",
+    ["Descargar la edición de hoy"] = "Download today's edition",
+    ["Quitar de favorito"] = "Remove from favorites",
+    ["Hacer favorito (descarga diaria)"] = "Make favorite (daily download)",
+    ["%s es tu favorito. Cada día se descargará solo la primera vez que el Kindle tenga wifi."] = "%s is your favorite. It will download by itself every day the first time the Kindle has wifi.",
+    ["Leer edición del %s"] = "Read edition of %s",
+
+    -- Settings
+    ["Ajustes de Kiosco"] = "Newsstand settings",
+    ["20 noticias"] = "20 stories",
+    ["30 noticias"] = "30 stories",
+    ["50 noticias"] = "50 stories",
+    ["Guardar 3 días"] = "Keep 3 days",
+    ["7 días"] = "7 days",
+    ["14 días"] = "14 days",
+    ["Con imágenes"] = "With images",
+    ["Sin imágenes"] = "No images",
+    ["Leer sin modo oscuro"] = "Read without night mode",
+    ["Respetar modo oscuro"] = "Respect night mode",
+
+    -- Short months (shortDate)
+    ["ene"] = "Jan", ["feb"] = "Feb", ["mar"] = "Mar", ["abr"] = "Apr", ["may"] = "May", ["jun"] = "Jun",
+    ["jul"] = "Jul", ["ago"] = "Aug", ["sep"] = "Sep", ["oct"] = "Oct", ["nov"] = "Nov", ["dic"] = "Dec",
+
+    -- Edition (EPUB) and errors
+    ["no se pudo crear el archivo"] = "could not create the file",
+    ["%d noticias"] = "%d stories",
+    ["No se pudo descargar la portada (%s)"] = "Could not download the front page (%s)",
+    ["La portada no trae noticias"] = "The front page has no stories",
+    ["No se pudo leer ninguna noticia"] = "Could not read any story",
+    ["No se pudo guardar la edición (%s)"] = "Could not save the edition (%s)",
+}
