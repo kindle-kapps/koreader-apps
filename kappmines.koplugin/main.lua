@@ -236,11 +236,21 @@ function MinesScreen:save(flush)
 end
 
 function MinesScreen:scheduleClock()
-    if self.clock_label and self.started_at then UIManager:scheduleIn(1, self.tick) end
+    if self.clock_label and (self.started_at or self.covered) then UIManager:scheduleIn(1, self.tick) end
 end
 
 function MinesScreen:updateClock()
-    if self.clock_label and self.started_at and UIManager:getTopmostVisibleWidget() == self then
+    -- Time does not count while a dialog or another screen covers the game.
+    local covered = UIManager:getTopmostVisibleWidget() ~= self
+    if covered and self.started_at then
+        self.settings.elapsed = self:elapsed()
+        self.started_at = nil
+        self.covered = true
+    elseif not covered and self.covered then
+        self.covered = nil
+        if self.board.status == "active" then self.started_at = time.now() end
+    end
+    if self.clock_label and self.started_at and not covered then
         local text = formatTime(self:elapsed())
         if text ~= self.clock_label[1].text then
             self.clock_label[1]:setText(text)
@@ -263,6 +273,7 @@ function MinesScreen:pauseClock()
     UIManager:unschedule(self.tick)
     self.settings.elapsed = self:elapsed()
     self.started_at = nil
+    self.covered = nil
 end
 
 function MinesScreen:onSuspend()
@@ -317,7 +328,12 @@ function MinesScreen:play(index, held)
     end
     self:resumeClock()
     self:save()
-    for _k, region in ipairs(self.grid:updateCells(changed)) do UIManager:setDirty(self, "ui", region) end
+    local regions = self.grid:updateCells(changed)
+    if #regions > 3 then
+        UIManager:setDirty(self, "ui", self.grid.dimen)
+    else
+        for _k, region in ipairs(regions) do UIManager:setDirty(self, "ui", region) end
+    end
     if previous_flags ~= self.board.flags then
         self.mines_label[1]:setText(self:minesLeft())
         UIManager:setDirty(self, "ui", self.mines_label.dimen)
@@ -346,6 +362,7 @@ end
 
 function MinesScreen:requestGame(difficulty, rows, columns, mines)
     local function start()
+        if self.plugin.screen ~= self then return end
         self:newGame(difficulty or self.settings.difficulty, rows or self.board.rows,
             columns or self.board.columns, mines or self.board.mines)
     end
@@ -508,12 +525,27 @@ function Mines:init()
     end
 end
 
+-- A saved board from an older version or a damaged settings file must not stop the app from opening.
+local STATUSES = { ready = true, active = true, won = true, lost = true }
+local function validBoard(board)
+    if type(board) ~= "table" or not STATUSES[board.status] then return false end
+    if type(board.rows) ~= "number" or type(board.columns) ~= "number" or type(board.mines) ~= "number" then return false end
+    if type(board.flags) ~= "number" or type(board.remaining) ~= "number" then return false end
+    if type(board.cells) ~= "table" or #board.cells ~= board.rows * board.columns then return false end
+    if board.status ~= "ready" and (type(board.values) ~= "table" or #board.values ~= #board.cells) then return false end
+    return true
+end
+
 function Mines:onKAppLaunch()
     if self.screen then return true end
     self.settings = G_reader_settings:readSetting(SETTINGS_KEY) or {
         difficulty = "easy", elapsed = 0, tap_flags = false, chord = true, questions = false,
         show_timer = true, best = {},
     }
+    local settings = self.settings
+    if type(settings.elapsed) ~= "number" then settings.elapsed = 0 end
+    if type(settings.best) ~= "table" then settings.best = {} end
+    if not validBoard(settings.board) then settings.board = nil; settings.elapsed = 0 end
     local new_game = self.settings.board == nil
     if new_game then
         local preset = PRESETS[1]
