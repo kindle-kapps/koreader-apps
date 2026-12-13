@@ -1,7 +1,7 @@
 --[[--
-Hoy: pantalla de resumen del día para el lanzador Apps.
-Datos: reloj, batería, último libro (DocSettings) y tiempo leído hoy
-(statistics.sqlite3 del plugin de estadísticas, solo lectura).
+Today: daily summary screen for the Apps launcher.
+Data: clock, battery, last book (DocSettings) and time read today
+(statistics.sqlite3 from the statistics plugin, read-only).
 --]]--
 
 local Blitbuffer = require("ffi/blitbuffer")
@@ -26,17 +26,17 @@ local lfs = require("libs/libkoreader-lfs")
 local logger = require("logger")
 local Screen = Device.screen
 
-local EN = require("kapphoy_en")
+local ES = require("kapphoy_es")
 local function isSpanish()
     local pref = G_reader_settings:readSetting("kapps_language") or "auto"
     if pref == "es" or pref == "en" then return pref == "es" end
     local lang = G_reader_settings:readSetting("language") or "en"
     return lang:sub(1, 2) == "es"
 end
--- Translate a Spanish source string; unknown strings are returned as they are.
+-- Translate an English source string; unknown strings are returned as they are.
 local function _(s)
-    if isSpanish() then return s end
-    return EN[s] or s
+    if isSpanish() then return ES[s] or s end
+    return s
 end
 
 local DAYS = { "domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado" }
@@ -61,7 +61,7 @@ local function todayStats()
         return tonumber(s) or 0, tonumber(p) or 0
     end)
     if not ok then
-        logger.warn("kapphoy: estadísticas no disponibles", seconds)
+        logger.warn("kapphoy: statistics not available", seconds)
         return nil
     end
     return seconds, pages
@@ -119,12 +119,12 @@ function TodayScreen:init()
     add(TextWidget:new{ text = os.date("%H:%M"), face = Font:getFace("cfont", 72), bold = true })
     local days, months = DAYS, MONTHS
     if not isSpanish() then days, months = DAYS_EN, MONTHS_EN end
-    line(string.format(_("%s, %d de %s"), days[t.wday], t.day, months[t.month]), 22)
+    line(string.format(_("%s, %d %s"), days[t.wday], t.day, months[t.month]), 22)
     gap(36)
 
     local book = currentBook(self.ui)
     if book then
-        line(_("LEYENDO"), 14)
+        line(_("READING"), 14)
         gap(6)
         line(book.title, 26, true)
         if book.authors and book.authors ~= "" then line(book.authors, 18) end
@@ -135,32 +135,32 @@ function TodayScreen:init()
                 percentage = book.percent, ticks = nil,
             })
             gap(6)
-            line(string.format(_("%d %% leído"), math.floor(book.percent * 100 + 0.5)), 18)
+            line(string.format(_("%d %% read"), math.floor(book.percent * 100 + 0.5)), 18)
         end
     else
-        line(_("Todavía no has abierto ningún libro."), 20)
+        line(_("You haven't opened any book yet."), 20)
     end
     gap(36)
 
     local seconds, pages = todayStats()
     if seconds == nil then
-        line(_("Activa el plugin de estadísticas para ver cuánto lees cada día."), 18)
+        line(_("Enable the statistics plugin to see how much you read each day."), 18)
     elseif seconds == 0 then
-        line(_("Hoy aún no has leído. ¡Buen momento para empezar!"), 20)
+        line(_("You haven't read today yet. Good time to start!"), 20)
     else
-        line(_("HOY HAS LEÍDO"), 14)
+        line(_("READ TODAY"), 14)
         gap(6)
-        line(string.format(pages == 1 and _("%s  ·  %d página") or _("%s  ·  %d páginas"), duration(seconds), pages), 26, true)
+        line(string.format(pages == 1 and _("%s  ·  %d page") or _("%s  ·  %d pages"), duration(seconds), pages), 26, true)
     end
     gap(28)
 
     local power = Device:getPowerDevice()
     local battery = power and power:getCapacity()
     if battery then
-        line(string.format(power:isCharging() and _("Batería %d %% · cargando") or _("Batería %d %%"), battery), 18)
+        line(string.format(power:isCharging() and _("Battery %d %% · charging") or _("Battery %d %%"), battery), 18)
     end
     gap(40)
-    line(_("Toca para cerrar"), 14)
+    line(_("Tap to close"), 14)
 
     self[1] = FrameContainer:new{
         width = w, height = h, padding = 0, bordersize = 0,
@@ -174,19 +174,19 @@ function TodayScreen:onClose()
     return true
 end
 
-local Hoy = WidgetContainer:extend{
+local Today = WidgetContainer:extend{
     name = "kapphoy",
     is_doc_only = false,
 }
 
-function Hoy:init()
+function Today:init()
     Dispatcher:registerAction("kapphoy_open", {
-        category = "none", event = "KAppLaunchHoy", title = _("Hoy"), general = true,
+        category = "none", event = "KAppLaunchHoy", title = _("Today"), general = true,
     })
 end
 
-function Hoy:onKAppLaunch()
-    -- Guarda la sesión de lectura en curso para que cuente en "hoy".
+function Today:onKAppLaunch()
+    -- Save the current reading session so it counts for "today".
     local stats = self.ui.statistics
     if self.ui.document and stats and stats.insertDB then
         pcall(stats.insertDB, stats)
@@ -195,6 +195,6 @@ function Hoy:onKAppLaunch()
     return true
 end
 
-Hoy.onKAppLaunchHoy = Hoy.onKAppLaunch
+Today.onKAppLaunchHoy = Today.onKAppLaunch
 
-return Hoy
+return Today

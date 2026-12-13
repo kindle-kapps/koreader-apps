@@ -16,7 +16,7 @@ New apps, fixes and translations are welcome. Everything goes through a fork and
    - `_meta.lua` with the app keys (see [README](README.md#make-your-own-app)): `fullname`, `description`, `kapp = true`, `kapp_order`, `kapp_version`, `kapp_author`, `kapp_icon`, and the English keys `kapp_name_en` / `kapp_description_en`.
    - `main.lua` implementing `onKAppLaunch()`.
    - `icon.svg`: 24×24, black strokes/fills set on every element, no background.
-   - `k<appname>_en.lua` with the English strings (see *Translations* below).
+   - `k<appname>_es.lua` with the Spanish translations (see *Translations* below).
 3. **Test it on a real device or the KOReader emulator**: copy the folder into `koreader/plugins/`, restart KOReader, open it from **Apps**. Check it in English and Spanish (Apps → settings → language), in night mode, and that KOReader's `crash.log` has no new errors.
 4. **Update the store index** so the app shows in **Apps** → **+**: stage your files and regenerate `apps.json` (needs Python 3):
    ```sh
@@ -45,7 +45,7 @@ One app per PR. Fixes to an existing app go in their own PR too.
 
 ## Translations
 
-Every user-visible string must exist in English and Spanish. Source strings are written in Spanish and wrapped in `_()`; the English text lives in `k<appname>_en.lua`, keyed by the Spanish string. The language follows the **Apps** setting (automatic, Español, English); automatic follows KOReader's language. See any app in this repo for the ten-line helper.
+All code is in English: comments, variable and function names, log messages and source strings. Every user-visible string must exist in English and Spanish. Source strings are written in English and wrapped in `_()`; the Spanish text lives in `k<appname>_es.lua`, keyed by the English string. The language follows the **Apps** setting (automatic, Español, English); automatic follows KOReader's language. See any app in this repo for the ten-line helper.
 
 To add another language, open an issue first so the helper can be extended for all apps at once.
 
@@ -67,7 +67,7 @@ Se aceptan apps nuevas, correcciones y traducciones. Todo entra con un fork y un
    - `_meta.lua` con las claves de app (mira el [README](README.es.md#crear-tu-propia-app)): `fullname`, `description`, `kapp = true`, `kapp_order`, `kapp_version`, `kapp_author`, `kapp_icon`, y las claves en inglés `kapp_name_en` / `kapp_description_en`.
    - `main.lua` con la función `onKAppLaunch()`.
    - `icon.svg`: 24×24, con trazo y relleno negros en cada elemento y sin fondo.
-   - `k<nombre>_en.lua` con los textos en inglés (mira *Traducciones*).
+   - `k<nombre>_es.lua` con las traducciones al español (mira *Traducciones*).
 3. **Pruébala en un dispositivo o en el emulador de KOReader**: copia la carpeta en `koreader/plugins/`, reinicia KOReader y ábrela desde **Apps**. Compruébala en inglés y en español (Apps → ajustes → idioma), en modo oscuro, y que el `crash.log` de KOReader no tenga errores nuevos.
 4. **Actualiza el índice de la tienda** para que la app salga en **Apps** → **+**: añade tus archivos y regenera `apps.json` (hace falta Python 3):
    ```sh
@@ -96,6 +96,6 @@ Una app por PR. Las correcciones de una app existente van también en su propio 
 
 ### Traducciones
 
-Todos los textos visibles deben existir en inglés y en español. Los textos se escriben en español dentro de `_()`; el inglés va en `k<nombre>_en.lua`, con el texto en español como clave. El idioma sigue el ajuste de **Apps** (automático, Español, English); en automático sigue el idioma de KOReader. Cualquier app de este repositorio trae el pequeño ayudante de diez líneas.
+Todo el código va en inglés: comentarios, nombres de variables y funciones, mensajes de log y textos fuente. Todos los textos visibles deben existir en inglés y en español. Los textos se escriben en inglés dentro de `_()`; el español va en `k<nombre>_es.lua`, con el texto en inglés como clave. El idioma sigue el ajuste de **Apps** (automático, Español, English); en automático sigue el idioma de KOReader. Cualquier app de este repositorio trae el pequeño ayudante de diez líneas.
 
 Para añadir otro idioma, abre primero un issue y así se amplía el ayudante para todas las apps a la vez.

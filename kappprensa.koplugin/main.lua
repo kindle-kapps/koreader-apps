@@ -1,10 +1,10 @@
 --[[--
-Prensa: lee la portada de un periódico sin conexión.
+Prensa: read the front page of a newspaper offline.
 
-Cada periódico se convierte en un EPUB (prensa_edition.lua) dentro de
-documents/Prensa. La descarga va en un subproceso para no bloquear el Kindle.
-El periódico favorito se descarga solo una vez al día cuando hay wifi.
-Con SimpleUI, la pantalla se abre dentro de su interfaz (pestaña Apps).
+Each newspaper is turned into an EPUB (prensa_edition.lua) inside
+documents/Kiosco. The download runs in a subprocess so the Kindle is not blocked.
+The favorite newspaper is downloaded once a day on its own when wifi is available.
+With SimpleUI, the screen opens inside its interface (Apps tab).
 --]]--
 
 local Blitbuffer = require("ffi/blitbuffer")
@@ -44,33 +44,33 @@ local lfs = require("libs/libkoreader-lfs")
 local logger = require("logger")
 local Screen = Device.screen
 
-local EN = require("kappprensa_en")
+local ES = require("kappprensa_es")
 local function isSpanish()
     local pref = G_reader_settings:readSetting("kapps_language") or "auto"
     if pref == "es" or pref == "en" then return pref == "es" end
     local lang = G_reader_settings:readSetting("language") or "en"
     return lang:sub(1, 2) == "es"
 end
--- Translate a Spanish source string; unknown strings are returned as they are.
+-- Translate an English source string; unknown strings are returned as they are.
 local function _(s)
-    if isSpanish() then return s end
-    return EN[s] or s
+    if isSpanish() then return ES[s] or s end
+    return s
 end
 
 local SCREEN_NAME = "kappprensa_screen"
 local ONLINE_NAME = "kappprensa_online"
 local SETTINGS_KEY = "kappprensa"
-local CHECK_EVERY = 30 * 60      -- comprobar la descarga diaria cada 30 min
-local RETRY_AFTER = 60 * 60      -- tras un fallo, no reintentar antes de 1 h
+local CHECK_EVERY = 30 * 60      -- check the daily download every 30 min
+local RETRY_AFTER = 60 * 60      -- after a failure, do not retry for 1 h
 
--- ── Ajustes y estado ──────────────────────────────────────────────────────
+-- ── Settings and state ────────────────────────────────────────────────────
 
 local function getState()
     local s = G_reader_settings:readSetting(SETTINGS_KEY) or {}
     s.max = s.max or 30
     s.keep = s.keep or 7
     if s.images == nil then s.images = true end
-    if s.no_night == nil then s.no_night = true end   -- leer sin modo oscuro
+    if s.no_night == nil then s.no_night = true end   -- read without night mode
     s.editions = s.editions or {}
     return s
 end
@@ -88,7 +88,7 @@ local function editionsDir()
     return home .. "/Kiosco"
 end
 
--- Ediciones guardadas de un periódico, de la más reciente a la más antigua.
+-- Saved editions of a newspaper, from newest to oldest.
 local function savedEditions(paper)
     local dir, list = editionsDir(), {}
     if lfs.attributes(dir, "mode") ~= "directory" then return list end
@@ -108,14 +108,14 @@ end
 
 local function shortDate(iso)
     local y, m, d = iso:match("(%d+)-(%d+)-(%d+)")
-    local months = { "ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic" }
+    local months = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" }
     return string.format("%d %s", tonumber(d), _(months[tonumber(m)]))
 end
 
--- ── Descarga en segundo plano ─────────────────────────────────────────────
+-- ── Background download ───────────────────────────────────────────────────
 
 local job = nil          -- { paper, pid, fd, callbacks }
-local listeners = {}     -- pantallas abiertas que quieren saber cuándo acaba
+local listeners = {}     -- open screens that want to know when it finishes
 
 local function notifyListeners()
     for screen in pairs(listeners) do
@@ -132,7 +132,7 @@ local function finishJob(ok, result, count)
         state.last_fail = nil
     else
         state.last_fail = os.time()
-        logger.warn("prensa: fallo al descargar", done.paper.id, result)
+        logger.warn("prensa: download failed", done.paper.id, result)
     end
     saveState(state)
     notifyListeners()
@@ -150,7 +150,7 @@ local function pollJob()
     if ok == "ok" then
         finishJob(true, a, tonumber(b))
     else
-        finishJob(false, a ~= "" and a or _("La descarga se interrumpió"))
+        finishJob(false, a ~= "" and a or _("The download was interrupted"))
     end
 end
 
@@ -171,7 +171,7 @@ local function startDownload(paper, callback)
         ffiUtil.writeToFD(write_fd, msg, true)
     end, true)
     if not pid then
-        logger.warn("prensa: no se pudo iniciar la descarga", fd)
+        logger.warn("prensa: could not start the download", fd)
         return false
     end
     job = { paper = paper, pid = pid, fd = fd, callbacks = { callback } }
@@ -180,17 +180,17 @@ local function startDownload(paper, callback)
     return true
 end
 
--- Descarga diaria del favorito: solo si hay wifi y aún no está la de hoy.
+-- Daily download of the favorite: only with wifi and if today's is not there yet.
 local function maybeAutoDownload()
     local state = getState()
     local paper = state.favorite and Edition.paper(state.favorite)
     if not paper or job or todayEdition(paper) then return end
     if state.last_fail and os.time() - state.last_fail < RETRY_AFTER then return end
     if not NetworkMgr:isOnline() then return end
-    logger.info("prensa: descarga diaria de", paper.id)
-    startDownload(paper, function(ok, _, count)
+    logger.info("prensa: daily download of", paper.id)
+    startDownload(paper, function(ok, _result, count)
         if ok then
-            Notification:notify(string.format(_("Kiosco: %s de hoy lista (%d noticias)"), paper.name, count or 0))
+            Notification:notify(string.format(_("Newsstand: today's %s is ready (%d stories)"), paper.name, count or 0))
         end
     end)
 end
@@ -206,9 +206,9 @@ local function startDailyLoop()
     UIManager:scheduleIn(90, tick)
 end
 
--- ── Lectura en línea ──────────────────────────────────────────────────────
+-- ── Online reading ────────────────────────────────────────────────────────
 
--- Ejecuta `work` mostrando un aviso mientras tanto (bloquea unos segundos).
+-- Runs `work` showing a notice meanwhile (blocks for a few seconds).
 local function withLoading(text, work)
     local msg = InfoMessage:new{ text = text }
     UIManager:show(msg)
@@ -217,12 +217,12 @@ local function withLoading(text, work)
     UIManager:close(msg)
     if not ok then
         logger.warn("prensa:", a)
-        return nil, _("Error inesperado")
+        return nil, _("Unexpected error")
     end
     return a, b
 end
 
--- Noticia en línea, con sus imágenes, paginada como un libro.
+-- Online story, with its images, paginated like a book.
 local ONLINE_IMG_DIR = "/tmp/kiosco-online"
 
 local ARTICLE_CSS = [[
@@ -267,13 +267,13 @@ function ArticleScreen:init()
             html[#html + 1] = '<div class="img"><img src="' .. b.file .. '" width="' .. b.w .. '"/></div>'
         end
     end
-    if self.partial then html[#html + 1] = '<p class="meta">' .. _("Solo está disponible el resumen de esta noticia.") .. '</p>' end
+    if self.partial then html[#html + 1] = '<p class="meta">' .. _("Only the summary of this story is available.") .. '</p>' end
     html[#html + 1] = '<p class="source">' .. Edition.escape(self.item.link) .. "</p>"
 
     self.box = HtmlBoxWidget:new{
         dimen = Geom:new{ w = w - 2 * side, h = h - bar_h - Screen:scaleBySize(14) },
     }
-    self.box.ges_events = {}   -- los toques los gestiona esta pantalla
+    self.box.ges_events = {}   -- taps are handled by this screen
     self.box:setContent(table.concat(html), ARTICLE_CSS, Screen:scaleBySize(19), true, false, ONLINE_IMG_DIR)
     self.page_text = TextWidget:new{ text = "", face = Font:getFace("x_smallinfofont") }
 
@@ -282,7 +282,7 @@ function ArticleScreen:init()
         LeftContainer:new{
             dimen = Geom:new{ w = w - 2 * side, h = bar_h },
             Button:new{
-                text = _("‹ Volver"), bordersize = 0, text_font_size = 18,
+                text = _("‹ Back"), bordersize = 0, text_font_size = 18,
                 callback = function() self:onClose() end,
             },
         },
@@ -302,7 +302,7 @@ function ArticleScreen:init()
     self:updatePage()
     if getState().no_night and G_reader_settings:isTrue("night_mode") then
         self.restore_night = true
-        logger.info("kiosco: noticia sin modo oscuro")
+        logger.info("kiosco: article without night mode")
         UIManager:broadcastEvent(Event:new("SetNightMode", false))
     end
 end
@@ -324,12 +324,12 @@ end
 function ArticleScreen:onNext() return self:goPage(1) end
 function ArticleScreen:onPrev() return self:goPage(-1) end
 
-function ArticleScreen:onTap(_, ges)
-    if ges.pos.y < self.bar_h then return false end   -- deja pasar el botón Volver
+function ArticleScreen:onTap(_arg, ges)
+    if ges.pos.y < self.bar_h then return false end   -- let the Back button through
     return self:goPage(ges.pos.x < Screen:getWidth() / 3 and -1 or 1)
 end
 
-function ArticleScreen:onSwipe(_, ges)
+function ArticleScreen:onSwipe(_arg, ges)
     if ges.direction == "west" then return self:goPage(1) end
     if ges.direction == "east" then return self:goPage(-1) end
     if ges.direction == "south" then return self:onClose() end
@@ -352,7 +352,7 @@ end
 local function showArticle(it)
     NetworkMgr:runWhenOnline(function()
         local with_images = getState().images
-        local blocks, partial = withLoading(_("Cargando noticia…"), function()
+        local blocks, partial = withLoading(_("Loading story…"), function()
             local b, p = Edition.article(it, with_images)
             require("ffi/util").purgeDir(ONLINE_IMG_DIR)
             lfs.mkdir(ONLINE_IMG_DIR)
@@ -368,15 +368,15 @@ local function showArticle(it)
             return b, p
         end)
         if not blocks or #blocks == 0 then
-            UIManager:show(InfoMessage:new{ text = _("No se pudo cargar esta noticia.") })
+            UIManager:show(InfoMessage:new{ text = _("Could not load this story.") })
             return
         end
         UIManager:show(ArticleScreen:new{ item = it, blocks = blocks, partial = partial })
     end)
 end
 
--- Lista de titulares en línea: «‹ Volver» a la izquierda y páginas propias.
--- (Un Menu de KOReader no sirve: SimpleUI le recoloca la barra de título.)
+-- Online headlines list: "‹ Back" on the left and its own pages.
+-- (A KOReader Menu will not do: SimpleUI repositions its title bar.)
 local HeadlineRow = InputContainer:extend{ item = nil, on_tap = nil }
 
 function HeadlineRow:init()
@@ -426,7 +426,7 @@ function HeadlinesScreen:build()
     local inner_w = w - 2 * side
     local head_h = Screen:scaleBySize(48)
     local back = Button:new{
-        text = _("‹ Volver"), bordersize = 0, text_font_size = 18, text_font_bold = true,
+        text = _("‹ Back"), bordersize = 0, text_font_size = 18, text_font_bold = true,
         padding_h = 0,
         callback = function() self:onClose() end,
     }
@@ -438,14 +438,14 @@ function HeadlinesScreen:build()
                 back,
                 HorizontalSpan:new{ width = Screen:scaleBySize(14) },
                 TextWidget:new{
-                    text = string.format(_("%s · en línea"), self.paper.name),
+                    text = string.format(_("%s · online"), self.paper.name),
                     face = Font:getFace("cfont", 22), bold = true,
                     max_width = inner_w - back:getSize().w - Screen:scaleBySize(14),
                 },
             },
         },
         TextWidget:new{
-            text = string.format(_("%d noticias · actualizado a las %s"), #self.items, self.updated),
+            text = string.format(_("%d stories · updated at %s"), #self.items, self.updated),
             face = Font:getFace("x_smallinfofont"),
             fgcolor = Blitbuffer.COLOR_DARK_GRAY,
         },
@@ -519,7 +519,7 @@ function HeadlinesScreen:goPage(delta)
     return true
 end
 
-function HeadlinesScreen:onSwipe(_, ges)
+function HeadlinesScreen:onSwipe(_arg, ges)
     if ges.direction == "west" then return self:goPage(1) end
     if ges.direction == "east" then return self:goPage(-1) end
 end
@@ -531,18 +531,18 @@ end
 
 local function showOnline(paper, with_bars)
     NetworkMgr:runWhenOnline(function()
-        local items, err = withLoading(string.format(_("Cargando la portada de %s…"), paper.name), function()
+        local items, err = withLoading(string.format(_("Loading the front page of %s…"), paper.name), function()
             return Edition.headlines(paper, 80)
         end)
         if not items then
-            UIManager:show(InfoMessage:new{ text = string.format(_("No se pudo cargar %s.\n\n%s"), paper.name, tostring(err)) })
+            UIManager:show(InfoMessage:new{ text = string.format(_("Could not load %s.\n\n%s"), paper.name, tostring(err)) })
             return
         end
         UIManager:show(HeadlinesScreen:new{ paper = paper, items = items, with_bars = with_bars })
     end)
 end
 
--- ── Pantalla ──────────────────────────────────────────────────────────────
+-- ── Screen ────────────────────────────────────────────────────────────────
 
 local PaperRow = InputContainer:extend{
     paper = nil, width = nil, height = nil, on_tap = nil, on_hold = nil, body = nil,
@@ -560,18 +560,18 @@ end
 function PaperRow:onTap() self.on_tap(self.paper); return true end
 function PaperRow:onHold() self.on_hold(self.paper); return true end
 
-local PrensaScreen = InputContainer:extend{
+local NewsstandScreen = InputContainer:extend{
     name = SCREEN_NAME,
     covers_fullscreen = true,
     plugin = nil,
 }
 
-function PrensaScreen:init()
+function NewsstandScreen:init()
     self.dimen = Geom:new{ x = 0, y = 0, w = Screen:getWidth(), h = Screen:getHeight() }
     if Device:hasKeys() then
         self.key_events.Close = { { Device.input.group.Back } }
     end
-    self.category = nil   -- nil = todas
+    self.category = nil   -- nil = all
     self.page = 1
     self.body = FrameContainer:new{
         padding = 0, bordersize = 0, margin = 0,
@@ -582,11 +582,11 @@ function PrensaScreen:init()
     listeners[self] = true
 end
 
-function PrensaScreen:onCloseWidget()
+function NewsstandScreen:onCloseWidget()
     listeners[self] = nil
 end
 
-function PrensaScreen:contentHeight()
+function NewsstandScreen:contentHeight()
     if self.plugin.with_bars then
         local ok, UI = pcall(require, "infra/sui_core")
         if ok and UI.getContentHeight then return UI.getContentHeight() end
@@ -594,26 +594,26 @@ function PrensaScreen:contentHeight()
     return Screen:getHeight()
 end
 
-function PrensaScreen:refresh()
+function NewsstandScreen:refresh()
     self.body[1] = self:buildContent()
     UIManager:setDirty(self, "ui")
 end
 
-function PrensaScreen:statusText(paper, state)
-    if job and job.paper.id == paper.id then return _("Descargando la edición de hoy…") end
+function NewsstandScreen:statusText(paper, state)
+    if job and job.paper.id == paper.id then return _("Downloading today's edition…") end
     local info = state.editions[paper.id]
     if todayEdition(paper) then
         if info and info.date == today() and info.count then
-            return string.format(_("Guardada hoy: %d noticias"), info.count)
+            return string.format(_("Saved today: %d stories"), info.count)
         end
-        return _("Edición de hoy guardada")
+        return _("Today's edition saved")
     end
     local saved = savedEditions(paper)
-    if saved[1] then return string.format(_("Última guardada: %s"), shortDate(saved[1].date)) end
-    return _("Sin edición guardada")
+    if saved[1] then return string.format(_("Last saved: %s"), shortDate(saved[1].date)) end
+    return _("No saved edition")
 end
 
--- Monograma de cada fuente (cuadrado negro con las iniciales).
+-- Monogram of each source (black square with initials).
 local MONOGRAMS = {
     elpais = "EP", elmundo = "EM", abc = "ABC", lavanguardia = "LV", ["20minutos"] = "20",
     hobbyconsolas = "HC", ["3djuegos"] = "3D", hola = "¡H!", diezminutos = "10",
@@ -637,7 +637,7 @@ local function monogram(paper, size)
     }
 end
 
-function PrensaScreen:paperCard(paper, state, width, height, featured)
+function NewsstandScreen:paperCard(paper, state, width, height, featured)
     local is_fav = state.favorite == paper.id
     local ready = todayEdition(paper) ~= nil
     local pad = Screen:scaleBySize(10)
@@ -650,7 +650,7 @@ function PrensaScreen:paperCard(paper, state, width, height, featured)
     local info = VerticalGroup:new{ align = "left" }
     if featured then
         info[#info + 1] = TextWidget:new{
-            text = _("★ TU FAVORITO"), face = Font:getFace("cfont", 12), bold = true,
+            text = _("★ YOUR FAVORITE"), face = Font:getFace("cfont", 12), bold = true,
             fgcolor = Blitbuffer.COLOR_DARK_GRAY,
         }
         info[#info + 1] = VerticalSpan:new{ width = Screen:scaleBySize(2) }
@@ -670,13 +670,13 @@ function PrensaScreen:paperCard(paper, state, width, height, featured)
 
     local buttons = VerticalGroup:new{
         Button:new{
-            text = _("En línea"), width = btn_w, bordersize = Size.border.thin,
+            text = _("Online"), width = btn_w, bordersize = Size.border.thin,
             radius = Size.radius.button, text_font_size = 15, padding_v = Size.padding.small,
             callback = function() showOnline(paper, self.plugin.with_bars) end,
         },
         VerticalSpan:new{ width = Screen:scaleBySize(6) },
         Button:new{
-            text = ready and _("Leer guardada") or _("Descargar"), width = btn_w,
+            text = ready and _("Read saved") or _("Download"), width = btn_w,
             bordersize = ready and Size.border.thick or Size.border.thin,
             radius = Size.radius.button, text_font_size = 15, text_font_bold = ready,
             padding_v = Size.padding.small,
@@ -713,7 +713,7 @@ function PrensaScreen:paperCard(paper, state, width, height, featured)
     }
 end
 
-function PrensaScreen:buildContent()
+function NewsstandScreen:buildContent()
     local w, h = Screen:getWidth(), self:contentHeight()
     local side = Screen:scaleBySize(16)
     local inner_w = w - 2 * side
@@ -746,9 +746,9 @@ function PrensaScreen:buildContent()
                 dimen = Geom:new{ w = inner_w, h = header_h },
                 VerticalGroup:new{
                     align = "left",
-                    TextWidget:new{ text = _("Kiosco"), face = Font:getFace("cfont", 28), bold = true },
+                    TextWidget:new{ text = _("Newsstand"), face = Font:getFace("cfont", 28), bold = true },
                     TextWidget:new{
-                        text = string.format(_("%d periódicos y revistas"), #Edition.PAPERS),
+                        text = string.format(_("%d newspapers and magazines"), #Edition.PAPERS),
                         face = Font:getFace("cfont", 15), fgcolor = gray,
                     },
                 },
@@ -758,16 +758,16 @@ function PrensaScreen:buildContent()
         VerticalSpan:new{ width = Screen:scaleBySize(10) },
     }
 
-    -- Favorito destacado (solo en «Todo», en la primera página).
+    -- Featured favorite (only in "All", on the first page).
     local show_featured = fav and not self.category and self.page == 1
     if show_featured then
         top[#top + 1] = self:paperCard(fav, state, inner_w, Screen:scaleBySize(108), true)
         top[#top + 1] = VerticalSpan:new{ width = Screen:scaleBySize(14) }
     end
 
-    -- Filtros: la elegida con borde grueso y en negrita.
-    local LABELS = { ["Corazón y moda"] = "Corazón" }
-    local chips = { { nil, _("Todo") } }
+    -- Filters: the selected one with a thick border and bold.
+    local LABELS = { ["Celebrity & fashion"] = "Celebrity" }
+    local chips = { { nil, _("All") } }
     for _k, c in ipairs(Edition.CATEGORIES) do chips[#chips + 1] = { c, _(LABELS[c] or c) } end
     local chip_gap = Screen:scaleBySize(6)
     local chip_w = math.floor((inner_w - 3 * chip_gap) / 4)
@@ -792,7 +792,7 @@ function PrensaScreen:buildContent()
     top[#top + 1] = row
     top[#top + 1] = VerticalSpan:new{ width = Screen:scaleBySize(12) }
 
-    -- Fuentes de la categoría; el favorito ya va arriba en «Todo».
+    -- Sources of the category; the favorite is already on top in "All".
     local sources = {}
     for _k, p in ipairs(Edition.PAPERS) do
         if not self.category or p.category == self.category then
@@ -804,8 +804,8 @@ function PrensaScreen:buildContent()
     local card_h = Screen:scaleBySize(84)
     local card_gap = Screen:scaleBySize(8)
     local footer_h = Screen:scaleBySize(40)
-    -- La altura del destacado cambia entre páginas: se calcula con la de la página 1
-    -- para que las páginas no se desplacen.
+    -- The featured card height changes between pages: it is computed with that of page 1
+    -- so pages do not shift.
     local avail = h - top:getSize().h - footer_h
     local per_page = math.max(1, math.floor((avail + card_gap) / (card_h + card_gap)))
     local pages = math.max(1, math.ceil(#sources / per_page))
@@ -835,8 +835,8 @@ function PrensaScreen:buildContent()
         }
     else
         footer = TextWidget:new{
-            text = fav and _("Mantén pulsada una fuente para más opciones")
-                or _("Mantén pulsada una fuente para hacerla favorita"),
+            text = fav and _("Long-press a source for more options")
+                or _("Long-press a source to make it your favorite"),
             face = Font:getFace("cfont", 14), fgcolor = gray,
         }
     end
@@ -857,24 +857,24 @@ function PrensaScreen:buildContent()
     }
 end
 
-function PrensaScreen:openEdition(path)
+function NewsstandScreen:openEdition(path)
     UIManager:close(self)
     UIManager:nextTick(function()
         require("apps/reader/readerui"):showReader(path)
     end)
 end
 
--- Toque: leer la edición de hoy, o descargarla si aún no está.
-function PrensaScreen:primary(paper)
+-- Tap: read today's edition, or download it if it is not there yet.
+function NewsstandScreen:primary(paper)
     local path = todayEdition(paper)
     if path then return self:openEdition(path) end
     self:download(paper)
 end
 
-function PrensaScreen:download(paper)
+function NewsstandScreen:download(paper)
     if job then
         UIManager:show(InfoMessage:new{
-            text = string.format(_("Ya se está descargando %s. Espera a que termine."), job.paper.name),
+            text = string.format(_("%s is already downloading. Wait for it to finish."), job.paper.name),
             timeout = 3,
         })
         return
@@ -882,47 +882,47 @@ function PrensaScreen:download(paper)
     NetworkMgr:runWhenOnline(function()
         local started = startDownload(paper, function(ok, result, count)
             if not ok then
-                UIManager:show(InfoMessage:new{ text = string.format(_("No se pudo descargar %s.\n\n%s"), paper.name, tostring(result)) })
+                UIManager:show(InfoMessage:new{ text = string.format(_("Could not download %s.\n\n%s"), paper.name, tostring(result)) })
                 return
             end
             if not listeners[self] then
-                Notification:notify(string.format(_("Kiosco: %s lista (%d noticias)"), paper.name, count or 0))
+                Notification:notify(string.format(_("Newsstand: %s is ready (%d stories)"), paper.name, count or 0))
                 return
             end
             UIManager:show(ConfirmBox:new{
-                text = string.format(_("%s de hoy está lista: %d noticias.\n\n¿Leerla ahora?"), paper.name, count or 0),
-                ok_text = _("Leer"),
-                cancel_text = _("Más tarde"),
+                text = string.format(_("Today's %s is ready: %d stories.\n\nRead it now?"), paper.name, count or 0),
+                ok_text = _("Read"),
+                cancel_text = _("Later"),
                 ok_callback = function() self:openEdition(result) end,
             })
         end)
         if started then
             UIManager:show(InfoMessage:new{
-                text = string.format(_("Descargando %s…\n\nTarda alrededor de un minuto. Puedes seguir usando el Kindle mientras tanto."), paper.name),
+                text = string.format(_("Downloading %s…\n\nIt takes about a minute. You can keep using the Kindle meanwhile."), paper.name),
                 timeout = 4,
             })
         end
     end)
 end
 
-function PrensaScreen:showMenu(paper)
+function NewsstandScreen:showMenu(paper)
     local state = getState()
     local is_fav = state.favorite == paper.id
     local dialog
     local buttons = {}
     local path = todayEdition(paper)
-    buttons[#buttons + 1] = { { text = _("Leer en línea (noticias de ahora)"), callback = function()
+    buttons[#buttons + 1] = { { text = _("Read online (latest news)"), callback = function()
         UIManager:close(dialog); showOnline(paper, self.plugin.with_bars)
     end } }
     if path then
-        buttons[#buttons + 1] = { { text = _("Leer la edición guardada de hoy"), callback = function()
+        buttons[#buttons + 1] = { { text = _("Read today's saved edition"), callback = function()
             UIManager:close(dialog); self:openEdition(path)
         end } }
     end
-    buttons[#buttons + 1] = { { text = path and _("Volver a descargar la de hoy") or _("Descargar la edición de hoy"), callback = function()
+    buttons[#buttons + 1] = { { text = path and _("Download today's again") or _("Download today's edition"), callback = function()
         UIManager:close(dialog); self:download(paper)
     end } }
-    buttons[#buttons + 1] = { { text = is_fav and _("Quitar de favorito") or _("Hacer favorito (descarga diaria)"), callback = function()
+    buttons[#buttons + 1] = { { text = is_fav and _("Remove from favorites") or _("Make favorite (daily download)"), callback = function()
         UIManager:close(dialog)
         local s = getState()
         s.favorite = (not is_fav) and paper.id or nil
@@ -931,7 +931,7 @@ function PrensaScreen:showMenu(paper)
         self:refresh()
         if not is_fav then
             UIManager:show(InfoMessage:new{
-                text = string.format(_("%s es tu favorito. Cada día se descargará solo la primera vez que el Kindle tenga wifi."), paper.name),
+                text = string.format(_("%s is your favorite. It will download by itself every day the first time the Kindle has wifi."), paper.name),
                 timeout = 4,
             })
             UIManager:scheduleIn(1, maybeAutoDownload)
@@ -939,7 +939,7 @@ function PrensaScreen:showMenu(paper)
     end } }
     for _k, ed in ipairs(savedEditions(paper)) do
         if ed.date ~= today() then
-            buttons[#buttons + 1] = { { text = string.format(_("Leer edición del %s"), shortDate(ed.date)), callback = function()
+            buttons[#buttons + 1] = { { text = string.format(_("Read edition of %s"), shortDate(ed.date)), callback = function()
                 UIManager:close(dialog); self:openEdition(ed.path)
             end } }
         end
@@ -948,7 +948,7 @@ function PrensaScreen:showMenu(paper)
     UIManager:show(dialog)
 end
 
-function PrensaScreen:showSettings()
+function NewsstandScreen:showSettings()
     local state = getState()
     local function mark(on, text) return (on and "✓ " or "") .. text end
     local dialog
@@ -960,47 +960,47 @@ function PrensaScreen:showSettings()
         end
     end
     dialog = ButtonDialog:new{
-        title = _("Ajustes de Kiosco"),
+        title = _("Newsstand settings"),
         title_align = "center",
         buttons = {
             {
-                { text = mark(state.max == 20, _("20 noticias")), callback = set("max", 20) },
-                { text = mark(state.max == 30, _("30 noticias")), callback = set("max", 30) },
-                { text = mark(state.max == 50, _("50 noticias")), callback = set("max", 50) },
+                { text = mark(state.max == 20, _("20 stories")), callback = set("max", 20) },
+                { text = mark(state.max == 30, _("30 stories")), callback = set("max", 30) },
+                { text = mark(state.max == 50, _("50 stories")), callback = set("max", 50) },
             },
             {
-                { text = mark(state.keep == 3, _("Guardar 3 días")), callback = set("keep", 3) },
-                { text = mark(state.keep == 7, _("7 días")), callback = set("keep", 7) },
-                { text = mark(state.keep == 14, _("14 días")), callback = set("keep", 14) },
+                { text = mark(state.keep == 3, _("Keep 3 days")), callback = set("keep", 3) },
+                { text = mark(state.keep == 7, _("7 days")), callback = set("keep", 7) },
+                { text = mark(state.keep == 14, _("14 days")), callback = set("keep", 14) },
             },
             {
-                { text = mark(state.images, _("Con imágenes")), callback = set("images", true) },
-                { text = mark(not state.images, _("Sin imágenes")), callback = set("images", false) },
+                { text = mark(state.images, _("With images")), callback = set("images", true) },
+                { text = mark(not state.images, _("No images")), callback = set("images", false) },
             },
             {
-                { text = mark(state.no_night, _("Leer sin modo oscuro")), callback = set("no_night", true) },
-                { text = mark(not state.no_night, _("Respetar modo oscuro")), callback = set("no_night", false) },
+                { text = mark(state.no_night, _("Read without night mode")), callback = set("no_night", true) },
+                { text = mark(not state.no_night, _("Respect night mode")), callback = set("no_night", false) },
             },
         },
     }
     UIManager:show(dialog)
 end
 
-function PrensaScreen:onClose()
+function NewsstandScreen:onClose()
     UIManager:close(self)
     return true
 end
 
 -- ── Plugin ────────────────────────────────────────────────────────────────
 
-local Prensa = WidgetContainer:extend{
+local Newsstand = WidgetContainer:extend{
     name = "kappprensa",
     is_doc_only = false,
 }
 
-function Prensa:init()
+function Newsstand:init()
     Dispatcher:registerAction("kappprensa_open", {
-        category = "none", event = "KAppLaunchPrensa", title = _("Kiosco"), general = true,
+        category = "none", event = "KAppLaunchPrensa", title = _("Newsstand"), general = true,
     })
     local ok_ui, UI = pcall(require, "infra/sui_core")
     if ok_ui and UI.BarInjection and UI.BarInjection.register then
@@ -1021,36 +1021,36 @@ function Prensa:init()
     startDailyLoop()
 end
 
-function Prensa:onReaderReady()
+function Newsstand:onReaderReady()
     local file = self.ui and self.ui.document and self.ui.document.file
     if file and file:find(editionsDir(), 1, true) == 1
         and getState().no_night and G_reader_settings:isTrue("night_mode") then
         self.restore_night = true
-        logger.info("kiosco: edicion sin modo oscuro")
+        logger.info("kiosco: edition without night mode")
         self.ui:handleEvent(Event:new("SetNightMode", false))
     end
 end
 
-function Prensa:onCloseDocument()
+function Newsstand:onCloseDocument()
     if self.restore_night then
         self.restore_night = nil
         UIManager:nextTick(function() UIManager:broadcastEvent(Event:new("SetNightMode", true)) end)
     end
 end
 
-function Prensa:onKAppLaunch()
-    UIManager:show(PrensaScreen:new{ plugin = self })
+function Newsstand:onKAppLaunch()
+    UIManager:show(NewsstandScreen:new{ plugin = self })
     return true
 end
 
-Prensa.onKAppLaunchPrensa = Prensa.onKAppLaunch
+Newsstand.onKAppLaunchPrensa = Newsstand.onKAppLaunch
 
-function Prensa:onResume()
+function Newsstand:onResume()
     UIManager:scheduleIn(30, maybeAutoDownload)
 end
 
-function Prensa:onNetworkConnected()
+function Newsstand:onNetworkConnected()
     UIManager:scheduleIn(5, maybeAutoDownload)
 end
 
-return Prensa
+return Newsstand

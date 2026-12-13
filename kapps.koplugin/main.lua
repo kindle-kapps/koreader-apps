@@ -1,16 +1,16 @@
 --[[--
-Apps: lanzador de mini-apps para KOReader.
+Apps: mini-app launcher for KOReader.
 
-Una app es un plugin normal cuyo _meta.lua lleva `kapp = true`. Campos opcionales:
-  kapp_order   número para ordenar (menor primero)
-  kapp_version texto de versión
-  kapp_author  autor
-  kapp_icon    archivo de icono dentro de la carpeta del plugin (svg o png)
-Para abrirla, el lanzador llama a `onKAppLaunch()` de la instancia del plugin.
+An app is a regular plugin whose _meta.lua has `kapp = true`. Optional fields:
+  kapp_order   number used for ordering (lower first)
+  kapp_version version text
+  kapp_author  author
+  kapp_icon    icon file inside the plugin folder (svg or png)
+To open it, the launcher calls `onKAppLaunch()` on the plugin instance.
 
-Con SimpleUI instalado, la pantalla se abre dentro de su interfaz (barra superior
-y barra de pestañas visibles) mediante su API BarInjection, y "Apps" queda
-disponible como pestaña.
+With SimpleUI installed, the screen opens inside its interface (top bar and
+tab bar visible) through its BarInjection API, and "Apps" becomes available
+as a tab.
 --]]--
 
 local Blitbuffer = require("ffi/blitbuffer")
@@ -48,17 +48,17 @@ local lfs = require("libs/libkoreader-lfs")
 local logger = require("logger")
 local Screen = Device.screen
 
-local EN = require("kapps_en")
+local ES = require("kapps_es")
 local function isSpanish()
     local pref = G_reader_settings:readSetting("kapps_language") or "auto"
     if pref == "es" or pref == "en" then return pref == "es" end
     local lang = G_reader_settings:readSetting("language") or "en"
     return lang:sub(1, 2) == "es"
 end
--- Translate a Spanish source string; unknown strings are returned as they are.
+-- Translate an English source string; unknown strings are returned as they are.
 local function _(s)
-    if isSpanish() then return s end
-    return EN[s] or s
+    if isSpanish() then return ES[s] or s end
+    return s
 end
 
 local SCREEN_NAME = "kapps_screen"
@@ -69,7 +69,7 @@ local NEW_DAYS = 14
 local MONTHS = { "ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic" }
 local MONTHS_EN = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" }
 
--- ── Preferencias ──────────────────────────────────────────────────────────
+-- ── Preferences ──────────────────────────────────────────────────────────
 
 local function getPrefs()
     local p = G_reader_settings:readSetting(PREFS_KEY) or {}
@@ -106,7 +106,7 @@ local function setPinned(name, pinned)
     G_reader_settings:saveSetting(PINNED_KEY, list)
 end
 
--- Nombre y descripción en el idioma activo (se decide al mostrar).
+-- Name and description in the active language (decided at display time).
 local function appTitle(app)
     if not isSpanish() and app.title_en and app.title_en ~= "" then return app.title_en end
     return app.title
@@ -123,7 +123,7 @@ local function formatDate(ts)
     return string.format("%d %s %d", t.day, (isSpanish() and MONTHS or MONTHS_EN)[t.month], t.year)
 end
 
--- ── Datos ─────────────────────────────────────────────────────────────────
+-- ── Data ─────────────────────────────────────────────────────────────────
 
 local function scanApps(launcher_dir)
     local apps, seen = {}, {}
@@ -155,7 +155,7 @@ local function scanApps(launcher_dir)
                             pinned = isPinned(name),
                         }
                     elseif not ok then
-                        logger.warn("kapps: no se pudo leer", dir, meta)
+                        logger.warn("kapps: could not read", dir, meta)
                     end
                 end
             end
@@ -173,8 +173,8 @@ local function filterAndSort(apps, filter, query, sort)
         if filter == "pinned" then keep = app.pinned
         elseif filter == "new" then keep = app.installed >= since end
         if keep and q then
-            local hay = (appTitle(app) .. " " .. (appDesc(app) or "") .. " " .. (app.author or "")):lower()
-            keep = hay:find(q, 1, true) ~= nil
+            local haystack = (appTitle(app) .. " " .. (appDesc(app) or "") .. " " .. (app.author or "")):lower()
+            keep = haystack:find(q, 1, true) ~= nil
         end
         if keep then out[#out + 1] = app end
     end
@@ -196,7 +196,7 @@ local function svgIcon(file, size)
     }
 end
 
--- Una casilla de la cuadrícula: icono, nombre y una línea pequeña.
+-- One grid cell: icon, name and a small line.
 local AppCell = InputContainer:extend{
     app = nil, width = nil, height = nil, show_version = true,
     on_tap = nil, on_hold = nil,
@@ -211,7 +211,7 @@ function AppCell:init()
     local icon_size = Screen:scaleBySize(self.width > Screen:scaleBySize(160) and 60 or 50)
     local text_w = self.width - Screen:scaleBySize(10)
     local sub = " "
-    if self.app.pinned then sub = _("Fijada")
+    if self.app.pinned then sub = _("Pinned app")
     elseif self.show_version and self.app.version then sub = "v" .. self.app.version end
     self[1] = CenterContainer:new{
         dimen = Geom:new{ w = self.width, h = self.height },
@@ -255,7 +255,7 @@ local function chip(text, selected, callback, width)
     }
 end
 
--- ── Pantalla ──────────────────────────────────────────────────────────────
+-- ── Screen ──────────────────────────────────────────────────────────────
 
 local AppsScreen = InputContainer:extend{
     name = SCREEN_NAME,
@@ -279,7 +279,7 @@ function AppsScreen:init()
     self[1] = self.body
 end
 
--- Alto útil: entre la barra superior y la de pestañas de SimpleUI, si están.
+-- Usable height: between SimpleUI's top bar and tab bar, if present.
 function AppsScreen:contentHeight()
     if self.launcher.with_bars then
         local ok, UI = pcall(require, "infra/sui_core")
@@ -301,7 +301,7 @@ function AppsScreen:buildContent()
     local all = scanApps(self.launcher.path)
     local apps = filterAndSort(all, self.filter, self.query, prefs.sort)
 
-    -- Cabecera: título y contador a la izquierda; añadir, buscar y ajustes a la derecha.
+    -- Header: title and counter on the left; add, search and settings on the right.
     local icon_sz = Screen:scaleBySize(34)
     local actions = HorizontalGroup:new{
         IconButton:new{
@@ -337,7 +337,7 @@ function AppsScreen:buildContent()
                 align = "left",
                 TextWidget:new{ text = "Apps", face = Font:getFace("cfont", 28), bold = true },
                 TextWidget:new{
-                    text = count == 1 and _("1 app instalada") or string.format(_("%d apps instaladas"), count),
+                    text = count == 1 and _("1 app installed") or string.format(_("%d apps installed"), count),
                     face = Font:getFace("x_smallinfofont"),
                     fgcolor = Blitbuffer.COLOR_DARK_GRAY,
                 },
@@ -346,17 +346,17 @@ function AppsScreen:buildContent()
         RightContainer:new{ dimen = Geom:new{ w = inner_w, h = header_h }, actions },
     }
 
-    -- Filtros.
+    -- Filters.
     local chip_w = math.floor((inner_w - 2 * Screen:scaleBySize(8)) / 3)
     local function setFilter(f)
         return function() self.filter = f; self.page = 1; self:refresh() end
     end
     local filters = HorizontalGroup:new{
-        chip(_("Todas"), self.filter == "all", setFilter("all"), chip_w),
+        chip(_("All"), self.filter == "all", setFilter("all"), chip_w),
         HorizontalSpan:new{ width = Screen:scaleBySize(8) },
-        chip(_("Fijadas"), self.filter == "pinned", setFilter("pinned"), chip_w),
+        chip(_("Pinned"), self.filter == "pinned", setFilter("pinned"), chip_w),
         HorizontalSpan:new{ width = Screen:scaleBySize(8) },
-        chip(_("Nuevas"), self.filter == "new", setFilter("new"), chip_w),
+        chip(_("New"), self.filter == "new", setFilter("new"), chip_w),
     }
 
     local top = VerticalGroup:new{
@@ -368,7 +368,7 @@ function AppsScreen:buildContent()
     }
     if self.query ~= "" then
         top[#top + 1] = VerticalSpan:new{ width = Screen:scaleBySize(8) }
-        top[#top + 1] = chip(string.format(_("Buscando «%s»   ✕"), self.query), true, function()
+        top[#top + 1] = chip(string.format(_("Searching «%s»   ✕"), self.query), true, function()
             self.query = ""; self.page = 1; self:refresh()
         end, inner_w)
     end
@@ -378,7 +378,7 @@ function AppsScreen:buildContent()
         background = Blitbuffer.COLOR_LIGHT_GRAY,
     }
 
-    -- Cuadrícula paginada.
+    -- Paginated grid.
     local footer_h = Screen:scaleBySize(54)
     local grid_h = h - top:getSize().h - footer_h
     local cols = prefs.columns
@@ -393,13 +393,13 @@ function AppsScreen:buildContent()
     if #apps == 0 then
         local msg
         if count == 0 then
-            msg = _("Todavía no hay apps instaladas.\n\nCopia la carpeta de una app en koreader/plugins y reinicia KOReader.")
+            msg = _("No apps installed yet.\n\nCopy an app folder into koreader/plugins and restart KOReader.")
         elseif self.query ~= "" then
-            msg = string.format(_("Ninguna app coincide con «%s»."), self.query)
+            msg = string.format(_("No app matches «%s»."), self.query)
         elseif self.filter == "pinned" then
-            msg = _("No tienes apps fijadas.\n\nMantén pulsada una app y elige «Fijar arriba».")
+            msg = _("You have no pinned apps.\n\nLong-press an app and choose «Pin to top».")
         else
-            msg = string.format(_("No hay apps instaladas en los últimos %d días."), NEW_DAYS)
+            msg = string.format(_("No apps installed in the last %d days."), NEW_DAYS)
         end
         grid[1] = CenterContainer:new{
             dimen = Geom:new{ w = inner_w, h = grid_h },
@@ -425,7 +425,7 @@ function AppsScreen:buildContent()
         end
     end
 
-    -- Pie: páginas o una pista.
+    -- Footer: pages or a hint.
     local footer
     if pages > 1 then
         local nav_w = Screen:scaleBySize(64)
@@ -447,7 +447,7 @@ function AppsScreen:buildContent()
         }
     else
         footer = TextWidget:new{
-            text = #apps > 0 and _("Mantén pulsada una app para ver su ficha") or " ",
+            text = #apps > 0 and _("Long-press an app to see its details") or " ",
             face = Font:getFace("x_smallinfofont"),
             fgcolor = Blitbuffer.COLOR_DARK_GRAY,
         }
@@ -471,16 +471,16 @@ end
 function AppsScreen:askSearch()
     local dialog
     dialog = InputDialog:new{
-        title = _("Buscar apps"),
+        title = _("Search apps"),
         input = self.query,
-        input_hint = _("Nombre, descripción o autor"),
+        input_hint = _("Name, description or author"),
         buttons = { {
             {
-                text = _("Cancelar"), id = "close",
+                text = _("Cancel"), id = "close",
                 callback = function() UIManager:close(dialog) end,
             },
             {
-                text = _("Buscar"), is_enter_default = true,
+                text = _("Search"), is_enter_default = true,
                 callback = function()
                     self.query = (dialog:getInputText() or ""):gsub("^%s+", ""):gsub("%s+$", "")
                     self.page = 1
@@ -516,22 +516,22 @@ function AppsScreen:showSettings()
         end
     end
     dialog = ButtonDialog:new{
-        title = _("Ajustes de Apps"),
+        title = _("Apps settings"),
         title_align = "center",
         buttons = {
-            { { text = mark(prefs.sort == "default", _("Orden recomendado")), align = "left", callback = set("sort", "default") } },
-            { { text = mark(prefs.sort == "name", _("Orden alfabético")), align = "left", callback = set("sort", "name") } },
-            { { text = mark(prefs.sort == "recent", _("Instaladas recientemente primero")), align = "left", callback = set("sort", "recent") } },
+            { { text = mark(prefs.sort == "default", _("Recommended order")), align = "left", callback = set("sort", "default") } },
+            { { text = mark(prefs.sort == "name", _("Alphabetical order")), align = "left", callback = set("sort", "name") } },
+            { { text = mark(prefs.sort == "recent", _("Recently installed first")), align = "left", callback = set("sort", "recent") } },
             {
-                { text = mark(prefs.columns == 3, _("3 columnas")), callback = set("columns", 3) },
-                { text = mark(prefs.columns == 4, _("4 columnas")), callback = set("columns", 4) },
+                { text = mark(prefs.columns == 3, _("3 columns")), callback = set("columns", 3) },
+                { text = mark(prefs.columns == 4, _("4 columns")), callback = set("columns", 4) },
             },
-            { { text = mark(lang == "auto", _("Idioma de KOReader")), align = "left", callback = setLang("auto") } },
+            { { text = mark(lang == "auto", _("KOReader language")), align = "left", callback = setLang("auto") } },
             {
                 { text = mark(lang == "es", "Español"), callback = setLang("es") },
                 { text = mark(lang == "en", "English"), callback = setLang("en") },
             },
-            { { text = mark(prefs.show_version, _("Mostrar versión")), align = "left", callback = set("show_version", not prefs.show_version) } },
+            { { text = mark(prefs.show_version, _("Show version")), align = "left", callback = set("show_version", not prefs.show_version) } },
         },
     }
     UIManager:show(dialog)
@@ -554,9 +554,9 @@ function KApps:init()
         category = "none", event = "KAppsOpen", title = "Apps", general = true,
     })
     self.ui.menu:registerToMainMenu(self)
-    -- Registrar ya, no en nextTick: SimpleUI borra al iniciarse las pestañas cuya
-    -- acción no conoce, y KOReader inicia los plugins por orden de carpeta
-    -- (kapps antes que simpleui).
+    -- Register now, not in nextTick: SimpleUI removes tabs whose action it does
+    -- not know when it starts, and KOReader starts plugins in folder order
+    -- (kapps before simpleui).
     self:registerWithSimpleUI()
 end
 
@@ -597,7 +597,7 @@ function KApps:addToMainMenu(menu_items)
 end
 
 function KApps:onKAppsOpen()
-    -- Si ya está abierta (por ejemplo, al pulsar otra vez la pestaña), no duplicarla.
+    -- If already open (e.g. when tapping the tab again), do not duplicate it.
     if self.screen and UIManager:isWidgetShown(self.screen) then return true end
     self.screen = AppsScreen:new{ launcher = self }
     UIManager:show(self.screen)
@@ -617,25 +617,25 @@ function KApps:openApp(app)
     local instance = self.ui[app.name]
     if not (instance and instance.onKAppLaunch) then
         UIManager:show(InfoMessage:new{
-            text = string.format(_("«%s» no está activa. Actívala en Gestión de plugins y reinicia KOReader."), appTitle(app)),
+            text = string.format(_("«%s» is not enabled. Enable it in Plugin management and restart KOReader."), appTitle(app)),
         })
         return
     end
     local ok, err = pcall(instance.onKAppLaunch, instance)
     if not ok then
-        logger.err("kapps: fallo al abrir", app.name, err)
-        UIManager:show(InfoMessage:new{ text = string.format(_("«%s» ha fallado al abrirse."), appTitle(app)) })
+        logger.err("kapps: failed to open", app.name, err)
+        UIManager:show(InfoMessage:new{ text = string.format(_("«%s» failed to open."), appTitle(app)) })
     end
 end
 
 function KApps:showDetails(screen, app)
     local lines = { appTitle(app), "" }
     local by = {}
-    if app.version then by[#by + 1] = string.format(_("Versión %s"), app.version) end
-    if app.author then by[#by + 1] = string.format(_("por %s"), app.author) end
+    if app.version then by[#by + 1] = string.format(_("Version %s"), app.version) end
+    if app.author then by[#by + 1] = string.format(_("by %s"), app.author) end
     if #by > 0 then lines[#lines + 1] = table.concat(by, " · ") end
     local date = formatDate(app.installed)
-    if date then lines[#lines + 1] = string.format(_("Instalada el %s"), date) end
+    if date then lines[#lines + 1] = string.format(_("Installed on %s"), date) end
     local desc = appDesc(app)
     if desc and desc ~= "" then
         lines[#lines + 1] = ""
@@ -648,7 +648,7 @@ function KApps:showDetails(screen, app)
         title_align = "left",
         buttons = {
             { {
-                text = _("Abrir"),
+                text = _("Open"),
                 callback = function()
                     UIManager:close(dialog)
                     self:openApp(app)
@@ -656,7 +656,7 @@ function KApps:showDetails(screen, app)
             } },
             {
                 {
-                    text = app.pinned and _("Quitar de arriba") or _("Fijar arriba"),
+                    text = app.pinned and _("Unpin from top") or _("Pin to top"),
                     callback = function()
                         UIManager:close(dialog)
                         setPinned(app.name, not app.pinned)
@@ -664,7 +664,7 @@ function KApps:showDetails(screen, app)
                     end,
                 },
                 {
-                    text = _("Borrar"),
+                    text = _("Delete"),
                     callback = function()
                         UIManager:close(dialog)
                         self:confirmDelete(screen, app)
@@ -678,18 +678,18 @@ end
 
 function KApps:confirmDelete(screen, app)
     UIManager:show(ConfirmBox:new{
-        text = string.format(_("¿Borrar «%s»?\n\nSe eliminará su carpeta del Kindle. No se puede deshacer."), appTitle(app)),
-        ok_text = _("Borrar"),
+        text = string.format(_("Delete «%s»?\n\nIts folder will be removed from the Kindle. This cannot be undone."), appTitle(app)),
+        ok_text = _("Delete"),
         ok_callback = function()
             local ok, err = pcall(ffiUtil.purgeDir, app.dir)
             if not ok or lfs.attributes(app.dir, "mode") then
-                logger.err("kapps: no se pudo borrar", app.dir, err)
-                UIManager:show(InfoMessage:new{ text = string.format(_("No se pudo borrar «%s»."), appTitle(app)) })
+                logger.err("kapps: could not delete", app.dir, err)
+                UIManager:show(InfoMessage:new{ text = string.format(_("Could not delete «%s»."), appTitle(app)) })
                 return
             end
             setPinned(app.name, false)
             screen:refresh()
-            UIManager:askForRestart(string.format(_("«%s» se ha borrado. Reinicia KOReader para terminar de quitarla."), appTitle(app)))
+            UIManager:askForRestart(string.format(_("«%s» has been deleted. Restart KOReader to finish removing it."), appTitle(app)))
         end,
     })
 end

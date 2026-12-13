@@ -1,12 +1,12 @@
 --[[
-Reposo: elige qué muestra el Kindle al apagar la pantalla.
+Reposo: choose what the Kindle shows when the screen turns off.
 
-Modos: portada del libro, progreso de lectura, información del Kindle,
-imagen de internet, imágenes de una carpeta o nada.
+Modes: book cover, reading progress, Kindle information,
+image from the internet, images from a folder, or nothing.
 
-Las imágenes propias (portada, información, URL) se generan como PNG justo
-antes de mostrarse (envolviendo Screensaver:setup) y se pasan a KOReader como
-«portada de documento».
+The custom images (cover, information, URL) are generated as PNG right
+before being shown (by wrapping Screensaver:setup) and handed to KOReader as
+a "document cover".
 ]]
 
 local Blitbuffer = require("ffi/blitbuffer")
@@ -43,23 +43,23 @@ local lfs = require("libs/libkoreader-lfs")
 local logger = require("logger")
 local Screen = Device.screen
 
-local EN = require("kappreposo_en")
+local ES = require("kappreposo_es")
 local function isSpanish()
     local pref = G_reader_settings:readSetting("kapps_language") or "auto"
     if pref == "es" or pref == "en" then return pref == "es" end
     local lang = G_reader_settings:readSetting("language") or "en"
     return lang:sub(1, 2) == "es"
 end
--- Translate a Spanish source string; unknown strings are returned as they are.
+-- Translate an English source string; unknown strings are returned as they are.
 local function _(s)
-    if isSpanish() then return s end
-    return EN[s] or s
+    if isSpanish() then return ES[s] or s end
+    return s
 end
 
 local SCREEN_NAME = "kappreposo_screen"
 local DIR = DataStorage:getDataDir() .. "/reposo"
-local OUT_PNG = DIR .. "/pantalla.png"    -- la que se muestra
-local URL_PNG = DIR .. "/url.png"         -- la imagen de internet ya ajustada
+local OUT_PNG = DIR .. "/pantalla.png"    -- the one that is shown
+local URL_PNG = DIR .. "/url.png"         -- the internet image, already fitted
 
 local DAYS = { "domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado" }
 local MONTHS = { "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
@@ -99,7 +99,7 @@ local function folderCount()
     return n
 end
 
--- ── Datos ─────────────────────────────────────────────────────────────────
+-- ── Data ─────────────────────────────────────────────────────────────────
 
 local function currentUI()
     return require("apps/reader/readerui").instance or require("apps/filemanager/filemanager").instance
@@ -112,7 +112,7 @@ local function currentBook(ui)
     else
         file = G_reader_settings:readSetting("lastfile")
         if not (file and lfs.attributes(file, "mode") == "file") then
-            -- El último archivo puede haberse movido o borrado: el más reciente del historial.
+            -- The last file may have been moved or deleted: use the most recent one in the history.
             file = nil
             local ok, hist = pcall(function() return require("readhistory").hist end)
             for _k, e in ipairs(ok and hist or {}) do
@@ -163,15 +163,15 @@ end
 local function freeSpace()
     local ok, usage = pcall(function() return require("util").diskUsage("/mnt/us") end)
     if ok and usage and usage.available then
-        local txt = string.format(_("%.1f GB libres"), usage.available / 1024 / 1024 / 1024)
+        local txt = string.format(_("%.1f GB free"), usage.available / 1024 / 1024 / 1024)
         if isSpanish() then txt = txt:gsub("%.", ",") end
         return txt
     end
 end
 
--- ── Imágenes ──────────────────────────────────────────────────────────────
+-- ── Images ──────────────────────────────────────────────────────────────
 
--- Encaja `src` (se libera) en un lienzo gris de la pantalla, centrado.
+-- Fits `src` (which is freed) centered on a screen-sized canvas.
 local function fitOnCanvas(src, background)
     local W, H = Screen:getWidth(), Screen:getHeight()
     local w, h = src:getWidth(), src:getHeight()
@@ -186,8 +186,8 @@ local function fitOnCanvas(src, background)
     return canvas
 end
 
--- Guarda el lienzo como la imagen de reposo. En modo oscuro no hace falta
--- invertirla: ImageWidget ya muestra las imágenes con sus colores reales.
+-- Saves the canvas as the sleep image. In night mode it does not need to be
+-- inverted: ImageWidget already shows images with their real colors.
 local function writeScreen(canvas, path)
     lfs.mkdir(DIR)
     local ok = pcall(canvas.writePNG, canvas, path or OUT_PNG)
@@ -202,7 +202,7 @@ local function renderCover()
     return writeScreen(fitOnCanvas(cover, Blitbuffer.COLOR_BLACK))
 end
 
--- Pantalla de información: hora, libro actual, lectura de hoy, batería y espacio.
+-- Information screen: time, current book, today's reading, battery and space.
 local function renderInfo()
     local W, H = Screen:getWidth(), Screen:getHeight()
     local ui = currentUI()
@@ -221,7 +221,7 @@ local function renderInfo()
     add(VerticalSpan:new{ width = Screen:scaleBySize(40) })
     add(TextWidget:new{ text = os.date("%H:%M"), face = Font:getFace("cfont", 64), bold = true })
     add(TextWidget:new{
-        text = string.format(_("%s, %d de %s"), days[t.wday], t.day, months[t.month]),
+        text = string.format(_("%s, %d %s"), days[t.wday], t.day, months[t.month]),
         face = Font:getFace("cfont", 22), fgcolor = gray,
     })
     add(VerticalSpan:new{ width = Screen:scaleBySize(36) })
@@ -236,7 +236,7 @@ local function renderInfo()
         local cover = coverOf(ui, book)
         local info = VerticalGroup:new{
             align = "left",
-            TextWidget:new{ text = _("LEYENDO"), face = Font:getFace("cfont", 14), bold = true, fgcolor = gray },
+            TextWidget:new{ text = _("READING"), face = Font:getFace("cfont", 14), bold = true, fgcolor = gray },
             VerticalSpan:new{ width = Screen:scaleBySize(6) },
             TextBoxWidget:new{
                 text = book.title, face = Font:getFace("cfont", 24), bold = true, width = text_w,
@@ -256,12 +256,12 @@ local function renderInfo()
             }
             info[#info + 1] = VerticalSpan:new{ width = Screen:scaleBySize(6) }
             info[#info + 1] = TextWidget:new{
-                text = string.format(_("%d %% leído"), math.floor(book.percent * 100 + 0.5)), face = Font:getFace("cfont", 18),
+                text = string.format(_("%d %% read"), math.floor(book.percent * 100 + 0.5)), face = Font:getFace("cfont", 18),
             }
         end
         local row = HorizontalGroup:new{ align = "top" }
         if cover then
-            -- Se pinta tal cual (sin la inversión del modo oscuro de la pantalla).
+            -- Painted as is (without the screen's night mode inversion).
             cover_widget = ImageWidget:new{
                 image = cover, image_disposable = true,
                 width = cover_w, height = cover_h, scale_factor = 0,
@@ -275,24 +275,24 @@ local function renderInfo()
         row[#row + 1] = info
         add(row)
     else
-        add(TextWidget:new{ text = _("Ningún libro abierto todavía"), face = Font:getFace("cfont", 22) })
+        add(TextWidget:new{ text = _("No book opened yet"), face = Font:getFace("cfont", 22) })
     end
 
     add(VerticalSpan:new{ width = Screen:scaleBySize(30) })
     local seconds, pages = todayStats()
     if seconds and seconds > 0 then
         add(TextWidget:new{
-            text = string.format(pages == 1 and _("Hoy: %s · %d página") or _("Hoy: %s · %d páginas"), duration(seconds), pages),
+            text = string.format(pages == 1 and _("Today: %s · %d page") or _("Today: %s · %d pages"), duration(seconds), pages),
             face = Font:getFace("cfont", 22),
         })
     else
-        add(TextWidget:new{ text = _("Hoy todavía no has leído"), face = Font:getFace("cfont", 22), fgcolor = gray })
+        add(TextWidget:new{ text = _("You haven't read today yet"), face = Font:getFace("cfont", 22), fgcolor = gray })
     end
 
     local power = Device:getPowerDevice()
     local battery = power and power:getCapacity()
     local footer = { "Kindle" }
-    if battery then footer[#footer + 1] = string.format(_("batería %d %%"), battery) end
+    if battery then footer[#footer + 1] = string.format(_("battery %d %%"), battery) end
     local free = freeSpace()
     if free then footer[#footer + 1] = free end
     local foot = TextWidget:new{ text = table.concat(footer, " · "), face = Font:getFace("cfont", 18), fgcolor = gray }
@@ -312,8 +312,8 @@ local function renderInfo()
     local canvas = Blitbuffer.new(W, H, Blitbuffer.TYPE_BB8)
     canvas:fill(Blitbuffer.COLOR_WHITE)
     page:paintTo(canvas, 0, 0)
-    -- En modo oscuro, la información también: fondo negro y texto claro,
-    -- pero la portada con sus colores reales.
+    -- In night mode the information screen is inverted too: black background and
+    -- light text, but the cover keeps its real colors.
     if G_reader_settings:isTrue("night_mode") then
         canvas:invertRect(0, 0, W, H)
         local d = cover_widget and cover_widget.dimen
@@ -339,18 +339,18 @@ local function fetch(url)
     return table.concat(sink)
 end
 
--- Descarga la imagen y la guarda ajustada (sin invertir) en URL_PNG.
+-- Downloads the image and saves it fitted (not inverted) to URL_PNG.
 local function downloadUrl(url)
     local data, err = fetch(url)
-    if not data then return false, string.format(_("No se pudo descargar (%s)"), tostring(err)) end
+    if not data then return false, string.format(_("Could not download (%s)"), tostring(err)) end
     local RenderImage = require("ui/renderimage")
     local ok, bb = pcall(RenderImage.renderImageData, RenderImage, data, #data, false)
-    if not ok or not bb then return false, _("La dirección no es una imagen que se pueda abrir") end
+    if not ok or not bb then return false, _("The address is not an image that can be opened") end
     lfs.mkdir(DIR)
     local canvas = fitOnCanvas(bb, Blitbuffer.COLOR_BLACK)
     local saved = pcall(canvas.writePNG, canvas, URL_PNG)
     canvas:free()
-    if not saved then return false, _("No se pudo guardar la imagen") end
+    if not saved then return false, _("Could not save the image") end
     return true
 end
 
@@ -365,11 +365,11 @@ local function renderUrl()
     return writeScreen(canvas)
 end
 
--- ── Aplicar el modo a los ajustes de KOReader ─────────────────────────────
+-- ── Apply the mode to KOReader's settings ─────────────────────────────
 
 local RENDER = { cover = renderCover, info = renderInfo, url = renderUrl }
 
--- Prepara la imagen del modo actual y deja los ajustes de KOReader listos.
+-- Prepares the current mode's image and leaves KOReader's settings ready.
 local function prepare()
     local mode = getState().mode
     local render = RENDER[mode]
@@ -380,7 +380,7 @@ local function prepare()
             G_reader_settings:saveSetting("screensaver_document_cover", OUT_PNG)
             return
         end
-        logger.warn("reposo: no se pudo preparar", mode, done)
+        logger.warn("reposo: could not prepare", mode, done)
         if mode == "cover" then G_reader_settings:saveSetting("screensaver_type", "cover") end
         return
     end
@@ -394,7 +394,7 @@ local function prepare()
     end
 end
 
--- Se ejecuta justo antes de cada pantalla de reposo.
+-- Runs right before each sleep screen.
 local Screensaver = require("ui/screensaver")
 if not Screensaver._kreposo_wrapped then
     Screensaver._kreposo_wrapped = true
@@ -405,21 +405,21 @@ if not Screensaver._kreposo_wrapped then
     end
 end
 
--- ── Pantalla de la app ────────────────────────────────────────────────────
+-- ── App screen ────────────────────────────────────────────────────
 
 local PLUGIN_DIR = debug.getinfo(1, "S").source:match("^@(.*)/[^/]*$") or "plugins/kappreposo.koplugin"
 
 local MODES = {
-    { id = "cover", title = "Portada", short = "Del libro que lees",
-      long = "La portada de lo último que has leído, a pantalla completa." },
-    { id = "progress", title = "Progreso", short = "Estadísticas de lectura",
-      long = "Las estadísticas del libro que lees: páginas, tiempo y ritmo." },
-    { id = "info", title = "Información", short = "Hora, libro y batería",
-      long = "Hora, libro actual con su progreso, lectura de hoy, batería y espacio libre." },
-    { id = "url", title = "De internet", short = "Una imagen por URL" },
-    { id = "folder", title = "Mis imágenes", short = "documents/Reposo" },
-    { id = "none", title = "Nada", short = "Deja la pantalla igual",
-      long = "Al apagar, la pantalla se queda tal como estaba." },
+    { id = "cover", title = "Cover", short = "From the book you are reading",
+      long = "The cover of the last book you read, full screen." },
+    { id = "progress", title = "Progress", short = "Reading statistics",
+      long = "Statistics of the book you are reading: pages, time and pace." },
+    { id = "info", title = "Information", short = "Time, book and battery",
+      long = "Time, current book with its progress, today's reading, battery and free space." },
+    { id = "url", title = "From the internet", short = "An image from a URL" },
+    { id = "folder", title = "My images", short = "documents/Reposo" },
+    { id = "none", title = "Nothing", short = "Leaves the screen as it is",
+      long = "When it turns off, the screen stays as it was." },
 }
 
 local function modeById(id)
@@ -434,7 +434,7 @@ local function icon(id, size)
     }
 end
 
--- Tarjeta de un modo: icono, nombre y una línea; la elegida con borde grueso.
+-- A mode's card: icon, name and one line; the chosen one has a thick border.
 local Tile = InputContainer:extend{ mode = nil, active = false, width = nil, height = nil, sub = nil, on_tap = nil }
 
 function Tile:init()
@@ -475,7 +475,7 @@ end
 
 function Tile:onTap() self.on_tap(self.mode.id); return true end
 
--- Toque sobre la miniatura: vista previa grande.
+-- Tap on the thumbnail: large preview.
 local Tappable = InputContainer:extend{ on_tap = nil }
 
 function Tappable:init()
@@ -484,7 +484,7 @@ end
 
 function Tappable:onTap() self.on_tap(); return true end
 
--- Vista previa a pantalla completa; se cierra con un toque.
+-- Full-screen preview; closes with a tap.
 local Preview = InputContainer:extend{ name = "kappreposo_preview", covers_fullscreen = true, file = nil }
 
 function Preview:init()
@@ -529,24 +529,24 @@ function ReposoScreen:shortText(m, state)
     if m.id == "url" then return host(state.url) or _(m.short) end
     if m.id == "folder" then
         local n = folderCount()
-        if n > 0 then return string.format(n == 1 and _("%d imagen") or _("%d imágenes"), n) end
+        if n > 0 then return string.format(n == 1 and _("%d image") or _("%d images"), n) end
     end
     return _(m.short)
 end
 
 function ReposoScreen:longText(m, state)
     if m.id == "url" then
-        if state.url then return string.format(_("Imagen de %s, ajustada a la pantalla."), host(state.url)) end
-        return _("Pega la dirección de una imagen y se guarda en el Kindle.")
+        if state.url then return string.format(_("Image from %s, fitted to the screen."), host(state.url)) end
+        return _("Paste an image address and it is saved on the Kindle.")
     elseif m.id == "folder" then
         local n = folderCount()
-        if n == 0 then return _("Copia tus imágenes por USB en documents/Reposo; sale una al azar.") end
-        return _("Una al azar de documents/Reposo cada vez que apagas la pantalla.")
+        if n == 0 then return _("Copy your images over USB to documents/Reposo; one is picked at random.") end
+        return _("A random one from documents/Reposo each time the screen turns off.")
     end
     return m.long and _(m.long)
 end
 
--- Miniatura de lo que se verá: la imagen real si el modo la genera, o su icono.
+-- Thumbnail of what will be shown: the real image if the mode generates one, or its icon.
 function ReposoScreen:thumbnail(mode, tw, th)
     local inner
     if RENDER[mode] then
@@ -580,12 +580,12 @@ function ReposoScreen:build()
 
     local title = VerticalGroup:new{
         align = "left",
-        TextWidget:new{ text = _("Reposo"), face = Font:getFace("cfont", 28), bold = true },
-        TextWidget:new{ text = _("Lo que verás al apagar la pantalla"), face = Font:getFace("cfont", 15), fgcolor = gray },
+        TextWidget:new{ text = _("Sleep screen"), face = Font:getFace("cfont", 28), bold = true },
+        TextWidget:new{ text = _("What you will see when the screen turns off"), face = Font:getFace("cfont", 15), fgcolor = gray },
     }
     local title_row = title
     if not self.plugin.with_bars then
-        -- Sin SimpleUI no hay barra inferior: botón para cerrar.
+        -- Without SimpleUI there is no bottom bar: add a close button.
         local icon_sz = Screen:scaleBySize(34)
         local title_h = title:getSize().h
         title_row = OverlapGroup:new{
@@ -608,14 +608,14 @@ function ReposoScreen:build()
         VerticalSpan:new{ width = Screen:scaleBySize(14) },
     }
 
-    -- Bloque «Ahora»: miniatura y detalle del modo elegido.
+    -- "Now" block: thumbnail and details of the chosen mode.
     local th = Screen:scaleBySize(196)
     local tw = math.floor(th * Screen:getWidth() / Screen:getHeight())
     local detail_w = inner - tw - Screen:scaleBySize(18)
     local actions = VerticalGroup:new{
         align = "left",
         Button:new{
-            text = _("Ver a pantalla completa"), width = detail_w, radius = Size.radius.button,
+            text = _("View full screen"), width = detail_w, radius = Size.radius.button,
             bordersize = Size.border.thin, text_font_size = 15,
             enabled = RENDER[state.mode] ~= nil,
             callback = function() self:preview() end,
@@ -624,14 +624,14 @@ function ReposoScreen:build()
     if state.mode == "url" then
         actions[#actions + 1] = VerticalSpan:new{ width = Screen:scaleBySize(8) }
         actions[#actions + 1] = Button:new{
-            text = _("Cambiar imagen"), width = detail_w, radius = Size.radius.button,
+            text = _("Change image"), width = detail_w, radius = Size.radius.button,
             bordersize = Size.border.thin, text_font_size = 15,
             callback = function() self:askUrl() end,
         }
     end
     local detail = VerticalGroup:new{
         align = "left",
-        TextWidget:new{ text = _("AHORA"), face = Font:getFace("cfont", 13), bold = true, fgcolor = gray },
+        TextWidget:new{ text = _("NOW"), face = Font:getFace("cfont", 13), bold = true, fgcolor = gray },
         VerticalSpan:new{ width = Screen:scaleBySize(4) },
         TextWidget:new{ text = _(current.title), face = Font:getFace("cfont", 26), bold = true, max_width = detail_w },
         VerticalSpan:new{ width = Screen:scaleBySize(6) },
@@ -654,9 +654,9 @@ function ReposoScreen:build()
         },
     }
 
-    -- Tarjetas de los modos, en dos columnas.
+    -- Mode cards, in two columns.
     local gap = Screen:scaleBySize(10)
-    local label = TextWidget:new{ text = _("ELIGE"), face = Font:getFace("cfont", 13), bold = true, fgcolor = gray }
+    local label = TextWidget:new{ text = _("CHOOSE"), face = Font:getFace("cfont", 13), bold = true, fgcolor = gray }
     local used = header:getSize().h + now:getSize().h + Screen:scaleBySize(22) + label:getSize().h + Screen:scaleBySize(8)
     local rows_n = math.ceil(#MODES / 2)
     local tile_w = math.floor((inner - gap) / 2)
@@ -710,7 +710,7 @@ function ReposoScreen:choose(id)
         lfs.mkdir(folderDir())
         if folderCount() == 0 then
             UIManager:show(InfoMessage:new{
-                text = _("Copia tus imágenes (JPG o PNG) en la carpeta documents/Reposo. Mientras esté vacía se verá el logo de KOReader."),
+                text = _("Copy your images (JPG or PNG) to the documents/Reposo folder. While it is empty, the KOReader logo is shown."),
             })
         end
     end
@@ -720,17 +720,17 @@ end
 function ReposoScreen:askUrl()
     local dialog
     dialog = InputDialog:new{
-        title = _("Imagen de internet"),
+        title = _("Image from the internet"),
         input = getState().url or "https://",
         input_hint = "https://…/imagen.jpg",
-        description = _("Pega la dirección de una imagen (JPG, PNG, WebP o GIF). Se ajusta a la pantalla y se guarda en el Kindle."),
+        description = _("Paste the address of an image (JPG, PNG, WebP or GIF). It is fitted to the screen and saved on the Kindle."),
         buttons = { {
-            { text = _("Cancelar"), id = "close", callback = function() UIManager:close(dialog) end },
-            { text = _("Descargar"), is_enter_default = true, callback = function()
+            { text = _("Cancel"), id = "close", callback = function() UIManager:close(dialog) end },
+            { text = _("Download"), is_enter_default = true, callback = function()
                 local url = dialog:getInputText():gsub("^%s+", ""):gsub("%s+$", "")
                 UIManager:close(dialog)
                 if not url:find("^https?://.+") then
-                    UIManager:show(InfoMessage:new{ text = _("La dirección debe empezar por http:// o https://") })
+                    UIManager:show(InfoMessage:new{ text = _("The address must start with http:// or https://") })
                     return
                 end
                 NetworkMgr:runWhenOnline(function() self:downloadUrl(url) end)
@@ -742,13 +742,13 @@ function ReposoScreen:askUrl()
 end
 
 function ReposoScreen:downloadUrl(url)
-    local msg = InfoMessage:new{ text = _("Descargando la imagen…") }
+    local msg = InfoMessage:new{ text = _("Downloading the image…") }
     UIManager:show(msg)
     UIManager:forceRePaint()
     local ok, done, err = pcall(downloadUrl, url)
     UIManager:close(msg)
     if not ok or not done then
-        UIManager:show(InfoMessage:new{ text = string.format(_("No se pudo usar esa imagen.\n\n%s"), tostring(ok and err or done)) })
+        UIManager:show(InfoMessage:new{ text = string.format(_("Could not use that image.\n\n%s"), tostring(ok and err or done)) })
         return
     end
     local s = getState()
@@ -761,12 +761,12 @@ end
 function ReposoScreen:preview()
     local mode = getState().mode
     if not RENDER[mode] then
-        UIManager:show(InfoMessage:new{ text = _("Este modo no tiene vista previa: lo verás al apagar la pantalla.") })
+        UIManager:show(InfoMessage:new{ text = _("This mode has no preview: you will see it when the screen turns off.") })
         return
     end
     local ok, done = pcall(RENDER[mode])
     if not (ok and done) then
-        UIManager:show(InfoMessage:new{ text = _("No se pudo preparar la imagen.") })
+        UIManager:show(InfoMessage:new{ text = _("Could not prepare the image.") })
         return
     end
     UIManager:show(Preview:new{ file = OUT_PNG }, "full")

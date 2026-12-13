@@ -1,9 +1,9 @@
 return {
     fullname = "Apps",
     description = [[Lanzador de apps: muestra en una cuadrícula los plugins marcados como app (kapp = true en su _meta.lua) e instala más desde la tienda.]],
-    -- Sin kapp = true: el lanzador no sale en su propia cuadrícula. La tienda
-    -- usa estas claves para ofrecer sus actualizaciones.
-    kapp_version = "1.1",
+    -- No kapp = true: the launcher does not show up in its own grid. The store
+    -- uses these keys to offer its updates.
+    kapp_version = "1.2",
     kapp_author = "u0f",
     kapp_icon = "icons/apps.svg",
     kapp_name_en = "Apps",

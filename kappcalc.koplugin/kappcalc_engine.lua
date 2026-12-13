@@ -1,9 +1,9 @@
 --[[
-Motor de la calculadora, sin dependencias de KOReader.
+Calculator engine, with no KOReader dependencies.
 
-La expresión se guarda con caracteres canónicos: dígitos, ".", "+", "-",
-"*", "/", "%" y la "e" de los resultados muy grandes o pequeños. Se evalúa
-con un parser propio (nunca con load/loadstring):
+The expression is stored with canonical characters: digits, ".", "+", "-",
+"*", "/", "%" and the "e" of very large or small results. It is evaluated
+with its own parser (never with load/loadstring):
 
   expr  := term (("+" | "-") term)*
   term  := unary (("*" | "/") unary)*
@@ -34,7 +34,7 @@ local function tokenize(s)
     return toks
 end
 
--- Devuelve el número, o nil y "div0" / "invalid".
+-- Returns the number, or nil and "div0" / "invalid".
 function M.eval(s)
     local toks = s and tokenize(s)
     if not toks or #toks == 0 then return nil, "invalid" end
@@ -70,7 +70,7 @@ function M.eval(s)
         local r = term()
         if not r then v = nil; break end
         local sum = op == "+" and v + r or v - r
-        -- Restos de coma flotante al restar números casi iguales (1/3 - 0,333…) cuentan como 0.
+        -- Floating-point leftovers from subtracting nearly equal numbers (1/3 - 0.333…) count as 0.
         if math.abs(sum) < math.max(math.abs(v), math.abs(r)) * 1e-12 then sum = 0 end
         v = sum
     end
@@ -80,15 +80,15 @@ function M.eval(s)
     return v
 end
 
--- Texto canónico de un número, sin ruido de coma flotante: 12 cifras significativas
--- para mostrar; el resultado tras "=" se guarda con 15 para seguir calculando con él.
+-- Canonical text of a number, without floating-point noise: 12 significant digits
+-- for display; the result after "=" is stored with 15 to keep calculating with it.
 function M.canon(n, digits)
-    if n == 0 then return "0" end -- también -0
+    if n == 0 then return "0" end -- also -0
     local s = string.format("%." .. (digits or 12) .. "g", n)
     return (s:gsub("e%+?(%-?)0*(%d)", "e%1%2"))
 end
 
--- Para mostrar: separador decimal, signos tipográficos.
+-- For display: decimal separator, typographic signs.
 function M.display(s, sep)
     return (s:gsub("%.", sep or "."):gsub("%*", "×"):gsub("/", "÷"):gsub("%-", "−"))
 end
@@ -97,8 +97,8 @@ local function trailingNumber(e)
     return e:match("[%d%.]+e%-?%d+$") or e:match("[%d%.]+$")
 end
 
--- Aplica una tecla al estado { expr, prev, done, err } y lo devuelve.
--- Teclas: "0".."9", ".", "+", "-", "*", "/", "%", "neg", "C", "back", "=".
+-- Applies a key to the state { expr, prev, done, err } and returns it.
+-- Keys: "0".."9", ".", "+", "-", "*", "/", "%", "neg", "C", "back", "=".
 function M.press(st, key)
     local e = st.expr or ""
     st.err = nil
@@ -122,8 +122,8 @@ function M.press(st, key)
     local last = e:sub(-1)
     if key:match("^%d$") then
         if done then e = "" end
-        if e:match("e%-?%d+$") then return st end -- no se alargan los exponentes
-        if e == "0" or e:match("[^%d%.]0$") then e = e:sub(1, -2) end -- sin ceros a la izquierda
+        if e:match("e%-?%d+$") then return st end -- exponents are not extended
+        if e == "0" or e:match("[^%d%.]0$") then e = e:sub(1, -2) end -- no leading zeros
         if last == "%" then e = e .. "*" end
         st.expr = e .. key
     elseif key == "." then
@@ -138,7 +138,7 @@ function M.press(st, key)
             return st
         end
         if OPS[last] then
-            -- Cambia el operador; "×−" y "÷−" se permiten para negativos.
+            -- Replace the operator; "×−" and "÷−" are allowed for negatives.
             if key == "-" and (last == "*" or last == "/") then st.expr = e .. key; return st end
             e = e:gsub("[%+%-%*/]+$", "")
             if e == "" then return st end
@@ -156,9 +156,9 @@ function M.press(st, key)
         local before = head:sub(-1)
         local beforeOp = head:sub(-2, -2)
         if before == "-" and (head == "-" or OPS[beforeOp]) then
-            st.expr = head:sub(1, -2) .. num -- quita el signo
+            st.expr = head:sub(1, -2) .. num -- remove the sign
         elseif before == "-" then
-            st.expr = head:sub(1, -2) .. "+" .. num -- a-b pasa a a+b
+            st.expr = head:sub(1, -2) .. "+" .. num -- a-b becomes a+b
         elseif before == "+" then
             st.expr = head:sub(1, -2) .. "-" .. num
         else

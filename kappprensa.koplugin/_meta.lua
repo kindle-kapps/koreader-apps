@@ -5,7 +5,7 @@ return {
     kapp_description_en = [[Newspapers and magazines: read them online or download them as a book to read offline. Your favorite downloads by itself every day when there is wifi.]],
     kapp = true,
     kapp_order = 20,
-    kapp_version = "1.1",
+    kapp_version = "1.2",
     kapp_author = "u0f",
     kapp_icon = "icon.svg",
 }

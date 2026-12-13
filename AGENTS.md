@@ -15,11 +15,12 @@ Reference device: Kindle 8th gen, 600×800, 16 grays, 512 MB RAM, KOReader 2026.
 ## Golden rules
 
 1. Change only what the task needs. No refactors of unrelated code, no new dependencies.
-2. Every user-visible string goes through `_()` and exists in English and Spanish (see *Translations*).
-3. Never break another app: unique module names, no globals, no edits to other plugin folders unless asked.
-4. Write only inside `koreader/` (settings, your data folder) and `documents/`. Never root, never system files.
-5. Network only when the user asks or has turned on an automatic feature. No tracking or analytics.
-6. Do not claim something was tested on a device unless it was. Say what was checked and how.
+2. All code is in English: comments, identifiers (variables, functions, fields), `logger` messages and source strings. Spanish only appears as the translation in `k<appname>_es.lua` (and in Spanish data such as day and month names).
+3. Every user-visible string goes through `_()` and exists in English and Spanish (see *Translations*).
+4. Never break another app: unique module names, no globals, no edits to other plugin folders unless asked.
+5. Write only inside `koreader/` (settings, your data folder) and `documents/`. Never root, never system files.
+6. Network only when the user asks or has turned on an automatic feature. No tracking or analytics.
+7. Do not claim something was tested on a device unless it was. Say what was checked and how.
 
 ## App layout
 
@@ -27,7 +28,7 @@ Reference device: Kindle 8th gen, 600×800, 16 grays, 512 MB RAM, KOReader 2026.
 k<appname>.koplugin/
   _meta.lua          -- metadata (below)
   main.lua           -- the plugin
-  k<appname>_en.lua  -- English strings
+  k<appname>_es.lua  -- Spanish translations
   icon.svg           -- 24×24 grid icon
   k<appname>_*.lua   -- optional extra modules, always prefixed
 ```
@@ -48,51 +49,55 @@ return {
 }
 ```
 
+`_meta.lua` keeps the Spanish name and description in `fullname`/`description` and the English ones in `kapp_name_en`/`kapp_description_en`: the launcher and the store read these keys, so do not swap them.
+
 Never add a `name` key to `_meta.lua`: it breaks KOReader's plugin loader.
 
 `main.lua` returns a `WidgetContainer:extend{ name = "k<appname>", is_doc_only = false }` and implements `onKAppLaunch()`, which shows the app's screen and returns `true`.
 
 ## Translations (English and Spanish)
 
-Source strings are written in Spanish. English lives in `k<appname>_en.lua`, a table keyed by the exact Spanish string:
+Source strings are written in English. Spanish lives in `k<appname>_es.lua`, a table keyed by the exact English string:
 
 ```lua
--- English translations. Keys are the Spanish source strings.
+-- Spanish translations. Keys are the English source strings.
 return {
-    ["Hoy"] = "Today",
-    ["%d página"] = "%d page",
-    ["%d páginas"] = "%d pages",
+    ["Today"] = "Hoy",
+    ["%d page"] = "%d página",
+    ["%d pages"] = "%d páginas",
 }
 ```
+
+Two different Spanish texts need two different English keys (for example "Pinned" → "Fijadas" and "Pinned app" → "Fijada").
 
 Put this helper at the top of `main.lua` (and of any other module with visible text), after the requires:
 
 ```lua
-local EN = require("k<appname>_en")
+local ES = require("k<appname>_es")
 local function isSpanish()
     local pref = G_reader_settings:readSetting("kapps_language") or "auto"
     if pref == "es" or pref == "en" then return pref == "es" end
     local lang = G_reader_settings:readSetting("language") or "en"
     return lang:sub(1, 2) == "es"
 end
--- Translate a Spanish source string; unknown strings are returned as they are.
+-- Translate an English source string; unknown strings are returned as they are.
 local function _(s)
-    if isSpanish() then return s end
-    return EN[s] or s
+    if isSpanish() then return ES[s] or s end
+    return s
 end
 ```
 
 Rules:
 
 - `kapps_language` is shared by every app (`"auto"`, `"es"`, `"en"`); the launcher's settings change it. Look the language up every time (as above) so a change applies without restart.
-- Sentences with values use templates: `string.format(_("Hoy: %s"), value)`, never `_("Hoy: ") .. value`.
+- Sentences with values use templates: `string.format(_("Today: %s"), value)`, never `_("Today: ") .. value`.
 - Plurals: two keys, pick by count.
 - Dates: keep Spanish and English arrays of day and month names and choose with `isSpanish()`. Spanish "domingo, 13 de diciembre", English "Sunday, 13 December".
-- Tables built at load time (mode lists, categories) keep Spanish values; translate where they are displayed: `_(mode.title)`.
-- Do not translate: `logger` messages, setting keys, file and folder names, publication or brand names, URLs, data from feeds.
+- Tables built at load time (mode lists, categories) keep English values; translate where they are displayed: `_(mode.title)`.
+- Do not translate (no `_()`): `logger` messages (write them in English), setting keys, file and folder names, publication or brand names, URLs, data from feeds.
 - **Never name a variable `_`.** Loops use `for _k, v in ipairs(t)`: a loop variable called `_` hides the translator and crashes with "attempt to call local '_'".
-- Every key passed to `_()` must exist in the `_en.lua` file. Check it before finishing (a small script comparing `_("...")` literals with the table keys is enough).
-- English copy: short, sentence case, same tone as the Spanish. Spanish copy: tú, sentence case, verb + object for buttons ("Descargar", "Ver a pantalla completa").
+- Every key passed to `_()` must exist in the `_es.lua` file. Check it before finishing (a small script comparing `_("...")` literals with the table keys is enough).
+- English copy: short, sentence case. Spanish copy, same tone: tú, sentence case, verb + object for buttons ("Descargar", "Ver a pantalla completa").
 
 ## Screens
 
@@ -124,7 +129,7 @@ Rules:
 ## Checking your work
 
 1. Syntax: `luajit -bl file.lua > /dev/null` for every changed file (on the device: `cd koreader && LD_LIBRARY_PATH=libs ./luajit -bl ...`), or a Lua 5.1 parser.
-2. Translation keys: every `_("...")` literal has an entry in the `_en.lua` file.
+2. Translation keys: every `_("...")` literal has an entry in the `_es.lua` file.
 3. On a device or the KOReader emulator: copy the folder to `koreader/plugins/`, restart, open the app from **Apps** in English and Spanish, in night mode, and check `koreader/crash.log` for new errors.
 
 ## Store index (`apps.json`)

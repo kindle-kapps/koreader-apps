@@ -6,13 +6,13 @@
   "description": "Lanzador de apps: muestra en una cuadrícula los plugins marcados como app (kapp = true en su _meta.lua) e instala más desde la tienda.",
   "name_en": "Apps",
   "description_en": "App launcher: shows the plugins marked as apps (kapp = true in their _meta.lua) in a grid and installs more from the store.",
-  "version": "1.1",
+  "version": "1.2",
   "author": "u0f",
   "icon": "icons/apps.svg",
   "files": [
    {
     "path": "_meta.lua",
-    "size": 599
+    "size": 586
    },
    {
     "path": "icons/app.svg",
@@ -23,16 +23,16 @@
     "size": 467
    },
    {
-    "path": "kapps_en.lua",
-    "size": 4388
+    "path": "kapps_es.lua",
+    "size": 4331
    },
    {
     "path": "kapps_store.lua",
-    "size": 22386
+    "size": 22212
    },
    {
     "path": "main.lua",
-    "size": 27135
+    "size": 26946
    }
   ]
  },
@@ -43,7 +43,7 @@
    "description": "Calculadora sencilla con teclas grandes: suma, resta, multiplicación, división y porcentajes.",
    "name_en": "Calculator",
    "description_en": "Simple calculator with big keys: addition, subtraction, multiplication, division and percentages.",
-   "version": "1.0",
+   "version": "1.1",
    "author": "u0f",
    "icon": "icon.svg",
    "order": 40,
@@ -57,16 +57,16 @@
      "size": 654
     },
     {
-     "path": "kappcalc_en.lua",
+     "path": "kappcalc_engine.lua",
+     "size": 5764
+    },
+    {
+     "path": "kappcalc_es.lua",
      "size": 228
     },
     {
-     "path": "kappcalc_engine.lua",
-     "size": 5790
-    },
-    {
      "path": "main.lua",
-     "size": 10641
+     "size": 10547
     }
    ]
   },
@@ -76,7 +76,7 @@
    "description": "Resumen del día: hora, batería, lo que estás leyendo y cuánto has leído hoy.",
    "name_en": "Today",
    "description_en": "Your day at a glance: time, battery, what you are reading and how much you have read today.",
-   "version": "1.0",
+   "version": "1.1",
    "author": "u0f",
    "icon": "icon.svg",
    "order": 10,
@@ -90,12 +90,12 @@
      "size": 359
     },
     {
-     "path": "kapphoy_en.lua",
+     "path": "kapphoy_es.lua",
      "size": 829
     },
     {
      "path": "main.lua",
-     "size": 7469
+     "size": 7424
     }
    ]
   },
@@ -105,7 +105,7 @@
    "description": "Periódicos y revistas: léelos en línea o descárgalos como libro para leer sin conexión. Tu favorito se descarga solo cada día cuando hay wifi.",
    "name_en": "Newsstand",
    "description_en": "Newspapers and magazines: read them online or download them as a book to read offline. Your favorite downloads by itself every day when there is wifi.",
-   "version": "1.1",
+   "version": "1.2",
    "author": "u0f",
    "icon": "icon.svg",
    "order": 20,
@@ -119,16 +119,16 @@
      "size": 448
     },
     {
-     "path": "kappprensa_en.lua",
-     "size": 5011
+     "path": "kappprensa_es.lua",
+     "size": 4796
     },
     {
      "path": "main.lua",
-     "size": 41611
+     "size": 41526
     },
     {
      "path": "prensa_edition.lua",
-     "size": 27931
+     "size": 27772
     }
    ]
   },
@@ -138,7 +138,7 @@
    "description": "Elige qué muestra el Kindle al apagar la pantalla: la portada del libro, tu progreso, información del Kindle, una imagen de internet o tus propias imágenes.",
    "name_en": "Sleep screen",
    "description_en": "Choose what the Kindle shows when the screen turns off: the book cover, your progress, Kindle information, an image from the internet or your own images.",
-   "version": "1.1",
+   "version": "1.2",
    "author": "u0f",
    "icon": "icon.svg",
    "order": 30,
@@ -176,12 +176,12 @@
      "size": 332
     },
     {
-     "path": "kappreposo_en.lua",
+     "path": "kappreposo_es.lua",
      "size": 3685
     },
     {
      "path": "main.lua",
-     "size": 33359
+     "size": 33235
     }
    ]
   }

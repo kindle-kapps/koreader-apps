@@ -1,10 +1,10 @@
 --[[--
-Prensa: construye un EPUB con las noticias de la portada de un periódico.
+Prensa: builds an EPUB with the front-page stories of a newspaper.
 
-Lee el RSS de portada. Si el texto que trae el RSS es corto, descarga la
-página de la noticia y extrae sus párrafos. Agrupa las noticias por sección
-(primer tramo de la URL) y genera un EPUB con portada-índice y tabla de
-contenidos por secciones. Pensado para ejecutarse en un subproceso.
+Reads the front-page RSS. If the text in the RSS is short, it downloads the
+story page and extracts its paragraphs. It groups stories by section
+(first part of the URL) and generates an EPUB with a cover index and a table of
+contents by section. Meant to run in a subprocess.
 --]]--
 
 local http = require("socket.http")
@@ -16,38 +16,38 @@ local socketutil = require("socketutil")
 
 local M = {}
 
-local EN = require("kappprensa_en")
+local ES = require("kappprensa_es")
 local function isSpanish()
     local pref = G_reader_settings:readSetting("kapps_language") or "auto"
     if pref == "es" or pref == "en" then return pref == "es" end
     local lang = G_reader_settings:readSetting("language") or "en"
     return lang:sub(1, 2) == "es"
 end
--- Translate a Spanish source string; unknown strings are returned as they are.
+-- Translate an English source string; unknown strings are returned as they are.
 local function _(s)
-    if isSpanish() then return s end
-    return EN[s] or s
+    if isSpanish() then return ES[s] or s end
+    return s
 end
 
-M.CATEGORIES = { "Periódicos", "Videojuegos", "Corazón y moda", "Tecnología", "Ciencia", "Motor", "Cocina" }
+M.CATEGORIES = { "News", "Gaming", "Celebrity & fashion", "Tech", "Science", "Motoring", "Cooking" }
 
 M.PAPERS = {
-    { id = "elpais", name = "El País", category = "Periódicos", feed = "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada" },
-    { id = "elmundo", name = "El Mundo", category = "Periódicos", feed = "https://e00-elmundo.uecdn.es/elmundo/rss/portada.xml" },
-    { id = "abc", name = "ABC", category = "Periódicos", feed = "https://www.abc.es/rss/2.0/portada/" },
-    { id = "lavanguardia", name = "La Vanguardia", category = "Periódicos", feed = "https://www.lavanguardia.com/rss/home.xml" },
-    { id = "20minutos", name = "20minutos", category = "Periódicos", feed = "https://www.20minutos.es/rss/" },
-    { id = "hobbyconsolas", name = "HobbyConsolas", category = "Videojuegos", feed = "https://www.hobbyconsolas.com/rss" },
-    { id = "3djuegos", name = "3DJuegos", category = "Videojuegos", feed = "https://www.3djuegos.com/feedburner.xml" },
-    { id = "hola", name = "¡HOLA!", category = "Corazón y moda", feed = "https://www.hola.com/feeds/rss/es/any/any/50.xml" },
-    { id = "diezminutos", name = "Diez Minutos", category = "Corazón y moda", feed = "https://www.diezminutos.es/rss/all.xml" },
-    { id = "vogue", name = "Vogue España", category = "Corazón y moda", feed = "https://www.vogue.es/feed/rss" },
-    { id = "elle", name = "Elle España", category = "Corazón y moda", feed = "https://www.elle.com/es/rss/all.xml" },
-    { id = "xataka", name = "Xataka", category = "Tecnología", feed = "https://www.xataka.com/feedburner.xml" },
-    { id = "genbeta", name = "Genbeta", category = "Tecnología", feed = "https://www.genbeta.com/feedburner.xml" },
-    { id = "muyinteresante", name = "Muy Interesante", category = "Ciencia", feed = "https://www.muyinteresante.com/feed/" },
-    { id = "motorpasion", name = "Motorpasión", category = "Motor", feed = "https://www.motorpasion.com/feedburner.xml" },
-    { id = "directoalpaladar", name = "Directo al Paladar", category = "Cocina", feed = "https://www.directoalpaladar.com/feedburner.xml" },
+    { id = "elpais", name = "El País", category = "News", feed = "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada" },
+    { id = "elmundo", name = "El Mundo", category = "News", feed = "https://e00-elmundo.uecdn.es/elmundo/rss/portada.xml" },
+    { id = "abc", name = "ABC", category = "News", feed = "https://www.abc.es/rss/2.0/portada/" },
+    { id = "lavanguardia", name = "La Vanguardia", category = "News", feed = "https://www.lavanguardia.com/rss/home.xml" },
+    { id = "20minutos", name = "20minutos", category = "News", feed = "https://www.20minutos.es/rss/" },
+    { id = "hobbyconsolas", name = "HobbyConsolas", category = "Gaming", feed = "https://www.hobbyconsolas.com/rss" },
+    { id = "3djuegos", name = "3DJuegos", category = "Gaming", feed = "https://www.3djuegos.com/feedburner.xml" },
+    { id = "hola", name = "¡HOLA!", category = "Celebrity & fashion", feed = "https://www.hola.com/feeds/rss/es/any/any/50.xml" },
+    { id = "diezminutos", name = "Diez Minutos", category = "Celebrity & fashion", feed = "https://www.diezminutos.es/rss/all.xml" },
+    { id = "vogue", name = "Vogue España", category = "Celebrity & fashion", feed = "https://www.vogue.es/feed/rss" },
+    { id = "elle", name = "Elle España", category = "Celebrity & fashion", feed = "https://www.elle.com/es/rss/all.xml" },
+    { id = "xataka", name = "Xataka", category = "Tech", feed = "https://www.xataka.com/feedburner.xml" },
+    { id = "genbeta", name = "Genbeta", category = "Tech", feed = "https://www.genbeta.com/feedburner.xml" },
+    { id = "muyinteresante", name = "Muy Interesante", category = "Science", feed = "https://www.muyinteresante.com/feed/" },
+    { id = "motorpasion", name = "Motorpasión", category = "Motoring", feed = "https://www.motorpasion.com/feedburner.xml" },
+    { id = "directoalpaladar", name = "Directo al Paladar", category = "Cooking", feed = "https://www.directoalpaladar.com/feedburner.xml" },
 }
 
 function M.paper(id)
@@ -57,9 +57,9 @@ function M.paper(id)
 end
 
 local USER_AGENT = "Mozilla/5.0 (Linux; Kindle) KOReader Prensa"
-local MAX_IMAGES = 4           -- por noticia
+local MAX_IMAGES = 4           -- per story
 local IMG_MAX_W, IMG_MAX_H = 560, 640
-local FULL_TEXT_CHARS = 1200   -- con menos texto en el RSS, se descarga la página
+local FULL_TEXT_CHARS = 1200   -- with less text in the RSS, the page is downloaded
 local MIN_PARAGRAPH = 60
 
 local DAYS = { "domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado" }
@@ -70,16 +70,16 @@ local MONTHS_EN = { "January", "February", "March", "April", "May", "June", "Jul
     "August", "September", "October", "November", "December" }
 
 local SECTION_NAMES = {
-    espana = "España", nacional = "Nacional", internacional = "Internacional",
-    economia = "Economía", opinion = "Opinión", deportes = "Deportes",
-    cultura = "Cultura", sociedad = "Sociedad", tecnologia = "Tecnología",
-    ciencia = "Ciencia", salud = "Salud", television = "Televisión",
-    gente = "Gente", motor = "Motor", ["local"] = "Local", politica = "Política",
-    vida = "Vida", estilo = "Estilo", madrid = "Madrid", catalunya = "Cataluña",
-    cronica = "Crónica", ["la-vanguardia"] = "La Vanguardia", mundo = "Mundo",
+    espana = "Spain", nacional = "National", internacional = "International",
+    economia = "Economy", opinion = "Opinion", deportes = "Sports",
+    cultura = "Culture", sociedad = "Society", tecnologia = "Tech",
+    ciencia = "Science", salud = "Health", television = "TV",
+    gente = "People", motor = "Motoring", ["local"] = "Local", politica = "Politics",
+    vida = "Life", estilo = "Style", madrid = "Madrid", catalunya = "Catalonia",
+    cronica = "Chronicle", ["la-vanguardia"] = "La Vanguardia", mundo = "World",
 }
 
--- ── Red ───────────────────────────────────────────────────────────────────
+-- ── Network ────────────────────────────────────────────────────────────────
 
 local function fetch(url)
     local sink = {}
@@ -97,7 +97,7 @@ local function fetch(url)
     return table.concat(sink)
 end
 
--- ── Texto ─────────────────────────────────────────────────────────────────
+-- ── Text ───────────────────────────────────────────────────────────────────
 
 local ENTITIES = {
     amp = "&", lt = "<", gt = ">", quot = '"', apos = "'", nbsp = " ",
@@ -121,7 +121,7 @@ local function utf8char(n)
         0x80 + math.floor(n / 0x40) % 0x40, 0x80 + n % 0x40)
 end
 
--- Bytes 0x80-0x9F de Windows-1252 y los cambios de ISO-8859-15 que importan.
+-- Windows-1252 bytes 0x80-0x9F and the ISO-8859-15 changes that matter.
 local CP1252 = { [0x80] = 0x20AC, [0x85] = 0x2026, [0x91] = 0x2018, [0x92] = 0x2019,
     [0x93] = 0x201C, [0x94] = 0x201D, [0x96] = 0x2013, [0x97] = 0x2014, [0x95] = 0x2022 }
 
@@ -159,8 +159,8 @@ local function escape(s)
     return (s:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;"):gsub('"', "&quot;"))
 end
 
--- Devuelve los párrafos de un trozo de HTML (o el texto entero si no hay <p>).
--- URL real de una etiqueta <img> (las webs suelen cargarla tarde con data-src).
+-- Returns the paragraphs of an HTML chunk (or the whole text if there is no <p>).
+-- Real URL of an <img> tag (sites often load it late with data-src).
 local function imgSrc(tag_html)
     for _k, attr in ipairs{ "data%-src", "data%-original", "data%-lazy%-src", "src" } do
         local v = tag_html:match("%s" .. attr .. '%s*=%s*"([^"]+)"') or tag_html:match("%s" .. attr .. "%s*=%s*'([^']+)'")
@@ -184,7 +184,7 @@ end
 
 local function isImage(b) return type(b) == "table" end
 
--- Párrafos e imágenes en el orden en que aparecen.
+-- Paragraphs and images in the order they appear.
 local function paragraphs(html, min_len, base)
     local out, seen, pos = {}, {}, 1
     local function addImg(t)
@@ -231,8 +231,8 @@ local function totalLength(list)
     return n
 end
 
--- Extrae el cuerpo de una noticia: el bloque <article> con más texto en
--- párrafos largos; si no hay <article>, toda la página.
+-- Extracts the body of a story: the <article> block with the most text in
+-- long paragraphs; if there is no <article>, the whole page.
 local function extractArticle(html, base)
     html = toUtf8(html, pageCharset(html))
     local lead = html:match('<meta[^>]+property="og:image"[^>]+content="([^"]+)"')
@@ -246,7 +246,7 @@ local function extractArticle(html, base)
     end
     if not best then
         best = paragraphs(html, MIN_PARAGRAPH, base)
-        -- Sin <article>, las imágenes de toda la página son sobre todo publicidad.
+        -- Without <article>, images from the whole page are mostly ads.
         for i = #best, 1, -1 do if isImage(best[i]) then table.remove(best, i) end end
     end
     return best, absolute(lead and decodeEntities(lead), base)
@@ -267,7 +267,7 @@ local function parseFeed(xml)
         local title = tag(item, "title")
         if link and title then
             local body = tag(item, "content:encoded") or tag(item, "description") or ""
-            -- Algunos RSS (El País) traen el HTML escapado: &lt;p&gt;…
+            -- Some RSS feeds (El País) carry escaped HTML: &lt;p&gt;…
             if not body:find("<%a") and body:find("&lt;%a") then body = decodeEntities(body) end
             local lead = item:match('<media:content[^>]-url="([^"]+)"[^>]-medium="image"')
                 or item:match('<media:content[^>]-medium="image"[^>]-url="([^"]+)"')
@@ -299,13 +299,13 @@ local function sectionOf(url, category)
         part = part:lower()
         if not SKIP_SEGMENTS[part] and not part:match("^%d") then seg = part; break end
     end
-    if not seg then return _("Portada") end
+    if not seg then return _("Front page") end
     if SECTION_NAMES[seg] then return _(SECTION_NAMES[seg]) end
     seg = seg:gsub("-", " ")
     return (seg:gsub("^%l", string.upper))
 end
 
--- ── EPUB ──────────────────────────────────────────────────────────────────
+-- ── EPUB ───────────────────────────────────────────────────────────────────
 
 local CSS = [[
 body { margin: 0 4%; }
@@ -340,7 +340,7 @@ local function writeEpub(path, paper, articles, sections)
     local Archiver = require("ffi/archiver")
     local epub = Archiver.Writer:new{}
     local tmp = path .. ".tmp"
-    if not epub:open(tmp, "epub") then return false, _("no se pudo crear el archivo") end
+    if not epub:open(tmp, "epub") then return false, _("could not create the file") end
     local mtime = os.time()
     local title = paper.name .. " · " .. M.longDate()
 
@@ -353,9 +353,9 @@ local function writeEpub(path, paper, articles, sections)
 </container>]], mtime)
     epub:addFileFromMemory("OEBPS/style.css", CSS, mtime)
 
-    -- Portada con el índice por secciones.
+    -- Cover with the index by section.
     local index = { "<h1>" .. escape(paper.name) .. "</h1>",
-        '<p class="meta">' .. escape(M.longDate()) .. " · " .. string.format(_("%d noticias"), #articles) .. "</p>" }
+        '<p class="meta">' .. escape(M.longDate()) .. " · " .. string.format(_("%d stories"), #articles) .. "</p>" }
     for _k, sec in ipairs(sections) do
         index[#index + 1] = "<h2>" .. escape(sec.name) .. "</h2><ul>"
         for _k, a in ipairs(sec.articles) do
@@ -381,7 +381,7 @@ local function writeEpub(path, paper, articles, sections)
             end
         end
         if a.partial then
-            body[#body + 1] = '<p class="meta">' .. _("Solo está disponible el resumen de esta noticia.") .. '</p>'
+            body[#body + 1] = '<p class="meta">' .. _("Only the summary of this story is available.") .. '</p>'
         end
         body[#body + 1] = '<p class="source">' .. escape(a.link) .. "</p>"
         epub:addFileFromMemory("OEBPS/" .. a.file, xhtml(a.title, table.concat(body)), mtime)
@@ -411,14 +411,14 @@ local function writeEpub(path, paper, articles, sections)
 </package>]], escape(title), escape(paper.name), isSpanish() and "es" or "en", paper.id, os.date("%Y%m%d"), os.date("%Y-%m-%d"),
         table.concat(manifest, "\n    "), table.concat(spine, "\n    ")), mtime)
 
-    -- Tabla de contenidos: Portada, y cada sección con sus noticias.
+    -- Table of contents: Cover, and each section with its stories.
     local nav, order = {}, 0
     local function point(label, src, inner)
         order = order + 1
         return string.format('<navPoint id="n%d" playOrder="%d"><navLabel><text>%s</text></navLabel><content src="%s"/>%s</navPoint>',
             order, order, escape(label), src, inner or "")
     end
-    nav[#nav + 1] = point(_("Portada"), "index.xhtml")
+    nav[#nav + 1] = point(_("Front page"), "index.xhtml")
     for _k, sec in ipairs(sections) do
         order = order + 1
         local sec_order = order
@@ -441,19 +441,19 @@ local function writeEpub(path, paper, articles, sections)
     return true
 end
 
--- ── Edición ───────────────────────────────────────────────────────────────
+-- ── Edition ───────────────────────────────────────────────────────────────
 
 function M.editionPath(dir, paper, date)
     return string.format("%s/%s %s.epub", dir, paper.name, date or os.date("%Y-%m-%d"))
 end
 
--- Descarga y construye la edición de hoy. `progress(n, total)` es opcional.
--- Devuelve: ok, ruta o mensaje de error, número de noticias.
--- Titulares de la portada, sin repetir, con su sección.
--- Devuelve la lista o nil y un mensaje de error.
+-- Downloads and builds today's edition. `progress(n, total)` is optional.
+-- Returns: ok, path or error message, number of stories.
+-- Front-page headlines, without repeats, with their section.
+-- Returns the list, or nil and an error message.
 function M.headlines(paper, max)
     local xml, err = fetch(paper.feed)
-    if not xml then return nil, string.format(_("No se pudo descargar la portada (%s)"), tostring(err)) end
+    if not xml then return nil, string.format(_("Could not download the front page (%s)"), tostring(err)) end
     local out, seen = {}, {}
     for _k, it in ipairs(parseFeed(xml)) do
         if max and #out >= max then break end
@@ -463,13 +463,13 @@ function M.headlines(paper, max)
             out[#out + 1] = it
         end
     end
-    if #out == 0 then return nil, _("La portada no trae noticias") end
+    if #out == 0 then return nil, _("The front page has no stories") end
     return out
 end
 
--- Texto de una noticia en párrafos. El RSS basta si trae el texto entero; si
--- no, se intenta la página de la noticia (algunas webs la bloquean).
--- Devuelve: párrafos, y true si solo hay un resumen.
+-- Text of a story as paragraphs. The RSS is enough if it carries the whole text; if
+-- not, the story page is tried (some sites block it).
+-- Returns: paragraphs, and true if there is only a summary.
 function M.article(it, with_images)
     local paras = paragraphs(it.body, nil, it.link)
     local feed_len = totalLength(paras)
@@ -487,8 +487,8 @@ function M.article(it, with_images)
             partial = true
         end
     end
-    -- Imágenes: la principal arriba y como mucho MAX_IMAGES en total. La misma
-    -- foto suele venir de otro servidor o en otro tamaño: se compara el nombre.
+    -- Images: the main one on top and at most MAX_IMAGES in total. The same
+    -- photo often comes from another server or in another size: the name is compared.
     local function key(u) return (u:gsub("[?#].*$", ""):match("([^/]+)$") or u):lower() end
     local out, n, seen = {}, 0, {}
     if with_images and lead then
@@ -510,8 +510,8 @@ end
 
 M.isImage = isImage
 
--- Descarga una imagen, la reduce para la pantalla y la guarda como JPEG.
--- Devuelve ancho y alto, o nil si no sirve (fallo, icono o píxel de seguimiento).
+-- Downloads an image, shrinks it for the screen and saves it as JPEG.
+-- Returns width and height, or nil if unusable (failure, icon or tracking pixel).
 function M.saveImage(url, path)
     local data = fetch(url)
     if not data or #data < 1500 then return end
@@ -582,7 +582,7 @@ function M.build(paper, dir, max_articles, progress, with_images)
         end
     end
     lfs.rmdir(tmpdir)
-    if #articles == 0 then return false, _("No se pudo leer ninguna noticia") end
+    if #articles == 0 then return false, _("Could not read any story") end
 
     local sections, by_name = {}, {}
     for _k, a in ipairs(articles) do
@@ -597,12 +597,12 @@ function M.build(paper, dir, max_articles, progress, with_images)
 
     local path = M.editionPath(dir, paper)
     local ok, werr = writeEpub(path, paper, articles, sections)
-    if not ok then return false, string.format(_("No se pudo guardar la edición (%s)"), tostring(werr)) end
-    logger.info("prensa: edición creada", path, #articles)
+    if not ok then return false, string.format(_("Could not save the edition (%s)"), tostring(werr)) end
+    logger.info("prensa: edition created", path, #articles)
     return true, path, #articles
 end
 
--- Borra las ediciones antiguas de un periódico y deja las `keep` más recientes.
+-- Deletes old editions of a newspaper and keeps the most recent `keep`.
 function M.prune(dir, paper, keep)
     local files = {}
     if lfs.attributes(dir, "mode") ~= "directory" then return end

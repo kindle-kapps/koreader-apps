@@ -1,8 +1,8 @@
 --[[
-Calculadora: suma, resta, multiplica, divide y porcentajes con un teclado
-grande para pantallas táctiles de tinta electrónica.
+Calculator: add, subtract, multiply, divide and percentages with a big
+keypad for e-ink touch screens.
 
-La lógica (parser propio, formato de números) está en kappcalc_engine.lua.
+The logic (own parser, number formatting) lives in kappcalc_engine.lua.
 ]]
 
 local Blitbuffer = require("ffi/blitbuffer")
@@ -27,23 +27,23 @@ local WidgetContainer = require("ui/widget/container/widgetcontainer")
 local Engine = require("kappcalc_engine")
 local Screen = Device.screen
 
-local EN = require("kappcalc_en")
+local ES = require("kappcalc_es")
 local function isSpanish()
     local pref = G_reader_settings:readSetting("kapps_language") or "auto"
     if pref == "es" or pref == "en" then return pref == "es" end
     local lang = G_reader_settings:readSetting("language") or "en"
     return lang:sub(1, 2) == "es"
 end
--- Translate a Spanish source string; unknown strings are returned as they are.
+-- Translate an English source string; unknown strings are returned as they are.
 local function _(s)
-    if isSpanish() then return s end
-    return EN[s] or s
+    if isSpanish() then return ES[s] or s end
+    return s
 end
 
 local SCREEN_NAME = "kappcalc_screen"
-local BACKSPACE = "\238\157\173" -- el mismo glifo que el teclado de KOReader
+local BACKSPACE = "\238\157\173" -- same glyph as KOReader's keyboard
 
--- Teclado: { etiqueta, tecla, estilo }. La etiqueta "sep" es el separador decimal.
+-- Keypad: { label, key, style }. The label "sep" is the decimal separator.
 local KEYS = {
     { { "C", "C", "fn" }, { BACKSPACE, "back", "fn" }, { "%", "%", "fn" }, { "÷", "/", "op" } },
     { { "7", "7" }, { "8", "8" }, { "9", "9" }, { "×", "*", "op" } },
@@ -54,12 +54,12 @@ local KEYS = {
 
 local function sep() return isSpanish() and "," or "." end
 
--- Quita el primer carácter UTF-8.
+-- Drop the first UTF-8 character.
 local function dropFirst(s)
     return (s:gsub("^[%z\1-\127\194-\244][\128-\191]*", ""))
 end
 
--- Texto que cabe en `w`: prueba tamaños de mayor a menor y, si aun así no cabe, muestra el final.
+-- Text that fits in `w`: tries sizes from largest to smallest and, if it still does not fit, shows the end.
 local function fitText(text, w, sizes, bold, color)
     local tw
     for _k, size in ipairs(sizes) do
@@ -107,7 +107,7 @@ function CalcScreen:contentHeight()
     return Screen:getHeight()
 end
 
--- Contenido de la pantalla de resultados: expresión anterior, actual y vista previa o error.
+-- Display content: previous expression, current one, and preview or error.
 function CalcScreen:buildDisplay()
     local w, line = self.display_w, self.line_h
     local st = self.state
@@ -119,7 +119,7 @@ function CalcScreen:buildDisplay()
         main = Engine.display(Engine.canon(tonumber(st.expr)), s)
     end
     if st.err then
-        bottom = st.err == "div0" and _("No se puede dividir entre cero") or _("Expresión no válida")
+        bottom = st.err == "div0" and _("Can't divide by zero") or _("Invalid expression")
     elseif not st.done and (st.expr:find("[%+%*/%%]") or st.expr:find(".%-")) then
         local v = Engine.eval(st.expr)
         if v then bottom = "= " .. Engine.display(Engine.canon(v), s) end
@@ -165,11 +165,11 @@ function CalcScreen:build()
     local inner = w - 2 * side
     local gap = Screen:scaleBySize(8)
 
-    local title = TextWidget:new{ text = _("Calculadora"), face = Font:getFace("cfont", 28), bold = true }
+    local title = TextWidget:new{ text = _("Calculator"), face = Font:getFace("cfont", 28), bold = true }
     local title_h = math.max(title:getSize().h, Screen:scaleBySize(42))
     local title_row = OverlapGroup:new{ dimen = Geom:new{ w = inner, h = title_h }, title }
     if not self.plugin.with_bars then
-        -- Sin SimpleUI no hay barra inferior: botón para cerrar.
+        -- Without SimpleUI there is no bottom bar: add a close button.
         local icon_sz = Screen:scaleBySize(34)
         title_row[2] = RightContainer:new{
             dimen = Geom:new{ w = inner, h = title_h },
@@ -180,7 +180,7 @@ function CalcScreen:build()
         }
     end
 
-    -- Pantalla de resultados.
+    -- Display.
     local pad = Screen:scaleBySize(12)
     self.display_w = inner - 2 * pad - 2 * Size.border.thin
     self.line_h = { small = Screen:scaleBySize(28), big = Screen:scaleBySize(60) }
@@ -193,7 +193,7 @@ function CalcScreen:build()
     local top_h = Screen:scaleBySize(8) + title_h + Screen:scaleBySize(10)
         + self.display_frame:getSize().h + Screen:scaleBySize(14)
 
-    -- Teclado: ocupa el resto del alto.
+    -- Keypad: takes the remaining height.
     local rows, cols = #KEYS, #KEYS[1]
     local kw = math.floor((inner - (cols - 1) * gap) / cols)
     local kh = math.floor((h - top_h - Screen:scaleBySize(16) - (rows - 1) * gap) / rows)
@@ -227,7 +227,7 @@ end
 function CalcScreen:press(key)
     self.state = Engine.press(self.state, key)
     self.plugin.state = self.state
-    -- Solo se repinta la pantalla de resultados, con un refresco parcial.
+    -- Only the display is repainted, with a partial refresh.
     self.display_frame[1] = self:buildDisplay()
     UIManager:setDirty(self, function() return "ui", self.display_frame.dimen end)
 end
