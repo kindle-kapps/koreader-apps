@@ -1,0 +1,120 @@
+{
+ "format": 1,
+ "apps": [
+  {
+   "id": "kapphoy",
+   "name": "Hoy",
+   "description": "Resumen del día: hora, batería, lo que estás leyendo y cuánto has leído hoy.",
+   "name_en": "Today",
+   "description_en": "Your day at a glance: time, battery, what you are reading and how much you have read today.",
+   "version": "1.0",
+   "author": "u0f",
+   "icon": "icon.svg",
+   "order": 10,
+   "files": [
+    {
+     "path": "_meta.lua",
+     "size": 406
+    },
+    {
+     "path": "icon.svg",
+     "size": 359
+    },
+    {
+     "path": "kapphoy_en.lua",
+     "size": 829
+    },
+    {
+     "path": "main.lua",
+     "size": 7469
+    }
+   ]
+  },
+  {
+   "id": "kappprensa",
+   "name": "Kiosco",
+   "description": "Periódicos y revistas: léelos en línea o descárgalos como libro para leer sin conexión. Tu favorito se descarga solo cada día cuando hay wifi.",
+   "name_en": "Newsstand",
+   "description_en": "Newspapers and magazines: read them online or download them as a book to read offline. Your favorite downloads by itself every day when there is wifi.",
+   "version": "1.1",
+   "author": "u0f",
+   "icon": "icon.svg",
+   "order": 20,
+   "files": [
+    {
+     "path": "_meta.lua",
+     "size": 539
+    },
+    {
+     "path": "icon.svg",
+     "size": 448
+    },
+    {
+     "path": "kappprensa_en.lua",
+     "size": 5011
+    },
+    {
+     "path": "main.lua",
+     "size": 41611
+    },
+    {
+     "path": "prensa_edition.lua",
+     "size": 27931
+    }
+   ]
+  },
+  {
+   "id": "kappreposo",
+   "name": "Reposo",
+   "description": "Elige qué muestra el Kindle al apagar la pantalla: la portada del libro, tu progreso, información del Kindle, una imagen de internet o tus propias imágenes.",
+   "name_en": "Sleep screen",
+   "description_en": "Choose what the Kindle shows when the screen turns off: the book cover, your progress, Kindle information, an image from the internet or your own images.",
+   "version": "1.0",
+   "author": "u0f",
+   "icon": "icon.svg",
+   "order": 30,
+   "files": [
+    {
+     "path": "_meta.lua",
+     "size": 556
+    },
+    {
+     "path": "icon.svg",
+     "size": 384
+    },
+    {
+     "path": "icons/cover.svg",
+     "size": 408
+    },
+    {
+     "path": "icons/folder.svg",
+     "size": 365
+    },
+    {
+     "path": "icons/info.svg",
+     "size": 287
+    },
+    {
+     "path": "icons/none.svg",
+     "size": 261
+    },
+    {
+     "path": "icons/progress.svg",
+     "size": 335
+    },
+    {
+     "path": "icons/url.svg",
+     "size": 332
+    },
+    {
+     "path": "kappreposo_en.lua",
+     "size": 3685
+    },
+    {
+     "path": "main.lua",
+     "size": 32526
+    }
+   ]
+  }
+ ]
+}
