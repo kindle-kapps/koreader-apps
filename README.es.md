@@ -2,7 +2,7 @@
 
 [English](README.md) · **Español**
 
-Un sistema de apps para [KOReader](https://github.com/koreader/koreader) en lectores de tinta electrónica, con las tres primeras apps. Cada app es un plugin normal de KOReader: copias su carpeta y aparece en la cuadrícula de **Apps**.
+Un sistema de apps para [KOReader](https://github.com/koreader/koreader) en lectores de tinta electrónica, con las primeras apps. Cada app es un plugin normal de KOReader: copias su carpeta y aparece en la cuadrícula de **Apps**.
 
 Hecho y probado en un Kindle de 8.ª generación (600×800) con jailbreak, KOReader 2026.07 y [SimpleUI](https://github.com/doctorhetfield-cmd/simpleui.koplugin). Todas las apps están en inglés y en español: por defecto siguen el idioma de KOReader, y puedes elegir uno en **Apps** → ajustes → idioma.
 
@@ -12,6 +12,7 @@ Hecho y probado en un Kindle de 8.ª generación (600×800) con jailbreak, KORea
 | `kapphoy.koplugin` | **Hoy**. Hora, batería, lo que estás leyendo y cuánto has leído hoy. |
 | `kappprensa.koplugin` | **Kiosco**. 16 periódicos y revistas españoles. Léelos en línea o descarga la edición de hoy como EPUB con imágenes para leer sin conexión. Tu favorito se descarga solo una vez al día cuando hay wifi. |
 | `kappreposo.koplugin` | **Reposo**. Elige qué se ve al apagar la pantalla: portada del libro, progreso de lectura, una página de información (hora, libro actual, lectura de hoy, batería y espacio), una imagen de internet, una imagen al azar de una carpeta o nada. |
+| `kappcalc.koplugin` | **Calculadora**. Una calculadora sencilla con teclas grandes: +, −, ×, ÷, porcentaje y cambio de signo, respetando la prioridad de las operaciones. Tras **=**, el siguiente operador sigue a partir del resultado. |
 
 ## Instalación
 

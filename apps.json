@@ -38,6 +38,39 @@
  },
  "apps": [
   {
+   "id": "kappcalc",
+   "name": "Calculadora",
+   "description": "Calculadora sencilla con teclas grandes: suma, resta, multiplicación, división y porcentajes.",
+   "name_en": "Calculator",
+   "description_en": "Simple calculator with big keys: addition, subtraction, multiplication, division and percentages.",
+   "version": "1.0",
+   "author": "u0f",
+   "icon": "icon.svg",
+   "order": 40,
+   "files": [
+    {
+     "path": "_meta.lua",
+     "size": 439
+    },
+    {
+     "path": "icon.svg",
+     "size": 654
+    },
+    {
+     "path": "kappcalc_en.lua",
+     "size": 228
+    },
+    {
+     "path": "kappcalc_engine.lua",
+     "size": 5790
+    },
+    {
+     "path": "main.lua",
+     "size": 10641
+    }
+   ]
+  },
+  {
    "id": "kapphoy",
    "name": "Hoy",
    "description": "Resumen del día: hora, batería, lo que estás leyendo y cuánto has leído hoy.",
