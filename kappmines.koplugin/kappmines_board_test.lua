@@ -46,6 +46,10 @@ assert(winning.flags == 2 and #Board.chord(winning, 4) == 1 and winning.cells[8]
 Board.reveal(winning, 12)
 Board.reveal(winning, 16)
 assert(winning.status == "won" and winning.remaining == 0)
+assert(winning.flags == winning.mines)
+for index, value in ipairs(winning.values) do
+    if value == Board.MINE then assert(winning.cells[index] == "flag") end
+end
 assert(#Board.mark(winning, 11, false) == 0)
 
 local losing = start()

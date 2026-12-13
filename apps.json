@@ -105,7 +105,7 @@
    "description": "Descubre las casillas seguras, marca las minas y mejora tus tiempos.",
    "name_en": "Minesweeper",
    "description_en": "Reveal safe squares, flag mines, and beat your best times.",
-   "version": "1.1",
+   "version": "1.2",
    "author": "u0f",
    "icon": "icon.svg",
    "order": 50,
@@ -120,11 +120,11 @@
     },
     {
      "path": "kappmines_board.lua",
-     "size": 5021
+     "size": 5364
     },
     {
      "path": "kappmines_board_test.lua",
-     "size": 2949
+     "size": 3113
     },
     {
      "path": "kappmines_es.lua",

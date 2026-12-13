@@ -86,7 +86,17 @@ local function openSafeCells(board, seeds)
         end
         head = head + 1
     end
-    if board.remaining == 0 then board.status = "won" end
+    if board.remaining == 0 then
+        board.status = "won"
+        -- Show every mine as flagged once the game is won.
+        for index, value in ipairs(board.values) do
+            if value == MINE and board.cells[index] ~= "flag" then
+                board.cells[index] = "flag"
+                changed[#changed + 1] = index
+            end
+        end
+        board.flags = board.mines
+    end
     return changed
 end
 
