@@ -76,7 +76,7 @@
    "description": "Resumen del día: hora, batería, lo que estás leyendo y cuánto has leído hoy.",
    "name_en": "Today",
    "description_en": "Your day at a glance: time, battery, what you are reading and how much you have read today.",
-   "version": "1.1",
+   "version": "1.2",
    "author": "u0f",
    "icon": "icon.svg",
    "order": 10,
@@ -95,7 +95,7 @@
     },
     {
      "path": "main.lua",
-     "size": 7424
+     "size": 7851
     }
    ]
   },

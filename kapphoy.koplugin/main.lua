@@ -73,7 +73,15 @@ local function currentBook(ui)
         file, settings = ui.document.file, ui.doc_settings
     else
         file = G_reader_settings:readSetting("lastfile")
-        if not (file and lfs.attributes(file, "mode")) then return nil end
+        if not (file and lfs.attributes(file, "mode") == "file") then
+            -- The last file may have been moved or deleted: use the newest one in the history.
+            file = nil
+            local ok, hist = pcall(function() return require("readhistory").hist end)
+            for _k, e in ipairs(ok and hist or {}) do
+                if e.file and lfs.attributes(e.file, "mode") == "file" then file = e.file; break end
+            end
+            if not file then return nil end
+        end
         settings = DocSettings:open(file)
     end
     local props = settings:readSetting("doc_props") or {}
