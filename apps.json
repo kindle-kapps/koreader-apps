@@ -71,6 +71,43 @@
    ]
   },
   {
+   "id": "kappdoom",
+   "name": "DOOM",
+   "description": "Juega a DOOM o Freedoom en el Kindle y vuelve a KOReader al salir.",
+   "name_en": "DOOM",
+   "description_en": "Play DOOM or Freedoom on Kindle and return to KOReader when you quit.",
+   "version": "1.0",
+   "author": "u0f",
+   "icon": "icon.svg",
+   "order": 60,
+   "files": [
+    {
+     "path": "_meta.lua",
+     "size": 369
+    },
+    {
+     "path": "icon.svg",
+     "size": 331
+    },
+    {
+     "path": "kappdoom_download.lua",
+     "size": 4728
+    },
+    {
+     "path": "kappdoom_es.lua",
+     "size": 1490
+    },
+    {
+     "path": "kappdoom_launch.lua",
+     "size": 3034
+    },
+    {
+     "path": "main.lua",
+     "size": 10532
+    }
+   ]
+  },
+  {
    "id": "kapphoy",
    "name": "Hoy",
    "description": "Resumen del día: hora, batería, lo que estás leyendo y cuánto has leído hoy.",
