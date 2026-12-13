@@ -105,7 +105,7 @@
    "description": "Elige qué muestra el Kindle al apagar la pantalla: la portada del libro, tu progreso, información del Kindle, una imagen de internet o tus propias imágenes.",
    "name_en": "Sleep screen",
    "description_en": "Choose what the Kindle shows when the screen turns off: the book cover, your progress, Kindle information, an image from the internet or your own images.",
-   "version": "1.0",
+   "version": "1.1",
    "author": "u0f",
    "icon": "icon.svg",
    "order": 30,
@@ -148,7 +148,7 @@
     },
     {
      "path": "main.lua",
-     "size": 32526
+     "size": 33359
     }
    ]
   }

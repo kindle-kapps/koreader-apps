@@ -21,6 +21,7 @@ local Geom = require("ui/geometry")
 local GestureRange = require("ui/gesturerange")
 local HorizontalGroup = require("ui/widget/horizontalgroup")
 local HorizontalSpan = require("ui/widget/horizontalspan")
+local IconButton = require("ui/widget/iconbutton")
 local ImageWidget = require("ui/widget/imagewidget")
 local InfoMessage = require("ui/widget/infomessage")
 local InputContainer = require("ui/widget/container/inputcontainer")
@@ -577,11 +578,33 @@ function ReposoScreen:build()
     local current = modeById(state.mode)
     local gray = Blitbuffer.COLOR_DARK_GRAY
 
+    local title = VerticalGroup:new{
+        align = "left",
+        TextWidget:new{ text = _("Reposo"), face = Font:getFace("cfont", 28), bold = true },
+        TextWidget:new{ text = _("Lo que verás al apagar la pantalla"), face = Font:getFace("cfont", 15), fgcolor = gray },
+    }
+    local title_row = title
+    if not self.plugin.with_bars then
+        -- Sin SimpleUI no hay barra inferior: botón para cerrar.
+        local icon_sz = Screen:scaleBySize(34)
+        local title_h = title:getSize().h
+        title_row = OverlapGroup:new{
+            dimen = Geom:new{ w = inner, h = title_h },
+            title,
+            RightContainer:new{
+                dimen = Geom:new{ w = inner, h = title_h },
+                IconButton:new{
+                    icon = "close", width = icon_sz, height = icon_sz,
+                    padding = Size.padding.default,
+                    callback = function() self:onClose() end,
+                },
+            },
+        }
+    end
     local header = VerticalGroup:new{
         align = "left",
         VerticalSpan:new{ width = Screen:scaleBySize(8) },
-        TextWidget:new{ text = _("Reposo"), face = Font:getFace("cfont", 28), bold = true },
-        TextWidget:new{ text = _("Lo que verás al apagar la pantalla"), face = Font:getFace("cfont", 15), fgcolor = gray },
+        title_row,
         VerticalSpan:new{ width = Screen:scaleBySize(14) },
     }
 
