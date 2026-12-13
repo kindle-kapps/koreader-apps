@@ -23,7 +23,7 @@ With SimpleUI installed, the launcher also registers an **Apps** action: add it 
 
 ### Install more apps from the reader
 
-Once the launcher is installed, tap **+** at the top of the **Apps** grid. It lists every app in this repository with its version and whether it is installed or has an update. Tap **Install** or **Update**, then restart KOReader. It needs Wi-Fi and only connects when you open that screen. Apps are downloaded from GitHub into a temporary folder, checked, and only then moved to `koreader/plugins/`.
+Once the launcher is installed, tap **+** at the top of the **Apps** grid. It lists every app in this repository with its version and whether it is installed or has an update. Tap **Install** or **Update**, then restart KOReader. The launcher itself is listed first, so the store can update itself too. It needs Wi-Fi and only connects when you open that screen. Apps are downloaded from GitHub into a temporary folder, checked, and only then moved to `koreader/plugins/`.
 
 To remove an app, long-press it in the grid → **Borrar** (delete), or delete its folder.
 

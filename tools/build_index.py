@@ -5,8 +5,9 @@ Run from the repository root after `git add`-ing your changes:
 
     python tools/build_index.py
 
-It lists every *.koplugin folder whose _meta.lua has `kapp = true`, with the
-files git tracks for it and their sizes as stored in git (what
+It lists every *.koplugin folder whose _meta.lua has `kapp = true`, plus the
+launcher itself (kapps.koplugin, under "launcher") so the store can update it,
+with the files git tracks for each and their sizes as stored in git (what
 raw.githubusercontent.com serves). Commit apps.json together with the app.
 """
 import json
@@ -52,24 +53,27 @@ def git_files():
     return {path: int(size) for (_, path), size in zip(entries, sizes)}
 
 
+def entry(folder, meta, files):
+    app = {"id": folder[:-len(".koplugin")]}
+    for lua_key, json_key in KEYS.items():
+        if lua_key in meta:
+            app[json_key] = meta[lua_key]
+    app["files"] = [{"path": p[len(folder) + 1:], "size": s}
+                    for p, s in sorted(files.items()) if p.startswith(folder + "/")]
+    if not any(f["path"] == "_meta.lua" for f in app["files"]):
+        raise SystemExit(f"{folder}: _meta.lua is not staged; run git add first")
+    return app
+
+
 def main():
     files = git_files()
     apps = []
     for meta_path in sorted(ROOT.glob("*.koplugin/_meta.lua")):
-        folder = meta_path.parent.name
         meta = read_meta(meta_path)
-        if meta.get("kapp") is not True:
-            continue
-        app = {"id": folder[:-len(".koplugin")]}
-        for lua_key, json_key in KEYS.items():
-            if lua_key in meta:
-                app[json_key] = meta[lua_key]
-        app["files"] = [{"path": p[len(folder) + 1:], "size": s}
-                        for p, s in sorted(files.items()) if p.startswith(folder + "/")]
-        if not any(f["path"] == "_meta.lua" for f in app["files"]):
-            raise SystemExit(f"{folder}: _meta.lua is not staged; run git add first")
-        apps.append(app)
-    index = {"format": 1, "apps": apps}
+        if meta.get("kapp") is True:
+            apps.append(entry(meta_path.parent.name, meta, files))
+    launcher = entry("kapps.koplugin", read_meta(ROOT / "kapps.koplugin/_meta.lua"), files)
+    index = {"format": 1, "launcher": launcher, "apps": apps}
     (ROOT / "apps.json").write_text(json.dumps(index, ensure_ascii=False, indent=1) + "\n",
                                     encoding="utf-8", newline="\n")
     print(f"apps.json: {len(apps)} apps")

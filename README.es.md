@@ -23,7 +23,7 @@ Con SimpleUI, el lanzador registra además una acción **Apps**: añádela a la 
 
 ### Instalar más apps desde el lector
 
-Con el lanzador instalado, toca **+** arriba en la cuadrícula de **Apps**. Verás todas las apps de este repositorio con su versión y si ya la tienes o hay una actualización. Toca **Instalar** o **Actualizar** y reinicia KOReader. Necesita wifi y solo se conecta cuando abres esa pantalla. Las apps se descargan de GitHub a una carpeta temporal, se comprueban y solo entonces se mueven a `koreader/plugins/`.
+Con el lanzador instalado, toca **+** arriba en la cuadrícula de **Apps**. Verás todas las apps de este repositorio con su versión y si ya la tienes o hay una actualización. Toca **Instalar** o **Actualizar** y reinicia KOReader. El propio lanzador sale el primero, así que la tienda también se actualiza a sí misma. Necesita wifi y solo se conecta cuando abres esa pantalla. Las apps se descargan de GitHub a una carpeta temporal, se comprueban y solo entonces se mueven a `koreader/plugins/`.
 
 Para quitar una app, mantenla pulsada en la cuadrícula → **Borrar**, o borra su carpeta.
 

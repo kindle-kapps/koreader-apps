@@ -136,7 +136,7 @@ python tools/build_index.py
 git add apps.json
 ```
 
-Commit `apps.json` with the change. The store checks each file's size against the index, so a stale index makes installs fail. Bump `kapp_version` when you change an app so installed copies are offered the update.
+Commit `apps.json` with the change. The store checks each file's size against the index, so a stale index makes installs fail. Bump `kapp_version` when you change an app so installed copies are offered the update. The launcher is in the index too (key `launcher`) and the store offers its updates the same way: bump `kapp_version` in `kapps.koplugin/_meta.lua` when you change the launcher or the store, and never add `kapp = true` to it.
 
 ## Git
 

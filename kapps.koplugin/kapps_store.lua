@@ -126,18 +126,28 @@ local function safePath(p)
     return type(p) == "string" and p:match("^[%w_%-][%w_%-%./]*$") and not p:find("%.%.")
 end
 
+local function validEntry(app)
+    local ok = type(app) == "table" and type(app.id) == "string" and app.id:match("^[%w_]+$")
+        and type(app.files) == "table" and #app.files > 0
+    if ok then
+        for _j, f in ipairs(app.files) do
+            if not (type(f) == "table" and safePath(f.path) and type(f.size) == "number") then ok = false end
+        end
+    end
+    if not ok then logger.warn("kapps store: entrada no válida en apps.json") end
+    return ok
+end
+
+-- Devuelve la lista para mostrar: el lanzador primero, si viene en el índice.
 local function validIndex(data)
     if type(data) ~= "table" or type(data.apps) ~= "table" then return nil end
     local apps = {}
+    if validEntry(data.launcher) and data.launcher.id == "kapps" then
+        data.launcher.is_launcher = true
+        apps[1] = data.launcher
+    end
     for _k, app in ipairs(data.apps) do
-        local ok = type(app) == "table" and type(app.id) == "string" and app.id:match("^[%w_]+$")
-            and type(app.files) == "table" and #app.files > 0
-        if ok then
-            for _j, f in ipairs(app.files) do
-                if not (type(f) == "table" and safePath(f.path) and type(f.size) == "number") then ok = false end
-            end
-        end
-        if ok then apps[#apps + 1] = app else logger.warn("kapps store: entrada no válida en apps.json") end
+        if validEntry(app) and app.id ~= "kapps" then apps[#apps + 1] = app end
     end
     return apps
 end
@@ -198,7 +208,7 @@ local function installApp(app, plugins_dir, target, progress)
         end
     end
     local ok, meta = pcall(dofile, tmp .. "/_meta.lua")
-    if not (ok and type(meta) == "table" and meta.kapp) then
+    if not (ok and type(meta) == "table" and (meta.kapp or app.is_launcher)) then
         return fail(_("La app descargada está dañada. Prueba de nuevo."))
     end
     -- Mover: apartar la versión anterior, colocar la nueva y borrar la anterior.
@@ -398,11 +408,20 @@ function StoreScreen:build()
     local inner_w = w - 2 * side
     local installed = {}
     for _k, a in ipairs(self.scan()) do installed[a.name] = a end
+    -- El propio lanzador no es una app de la cuadrícula: leer su versión aparte.
+    local ok_meta, meta = pcall(dofile, self.launcher.path .. "/_meta.lua")
+    installed.kapps = {
+        dir = self.launcher.path,
+        version = ok_meta and type(meta) == "table" and meta.kapp_version or "0",
+        icon = self.launcher.path .. "/icons/apps.svg",
+    }
+    local count = self.apps and #self.apps or 0
+    if self.apps and self.apps[1] and self.apps[1].is_launcher then count = count - 1 end
 
     local icon_sz = Screen:scaleBySize(34)
     local header_h = Screen:scaleBySize(64)
     local subtitle = self.apps
-        and (#self.apps == 1 and _("1 app disponible") or string.format(_("%d apps disponibles"), #self.apps))
+        and (count == 1 and _("1 app disponible") or string.format(_("%d apps disponibles"), count))
         or string.format(_("Desde %s"), REPO)
     local header = OverlapGroup:new{
         dimen = Geom:new{ w = inner_w, h = header_h },
