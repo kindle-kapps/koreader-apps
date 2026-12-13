@@ -13,6 +13,7 @@ Hecho y probado en un Kindle de 8.ª generación (600×800) con jailbreak, KORea
 | `kappprensa.koplugin` | **Kiosco**. 16 periódicos y revistas españoles. Léelos en línea o descarga la edición de hoy como EPUB con imágenes para leer sin conexión. Tu favorito se descarga solo una vez al día cuando hay wifi. |
 | `kappreposo.koplugin` | **Reposo**. Elige qué se ve al apagar la pantalla: portada del libro, progreso de lectura, una página de información (hora, libro actual, lectura de hoy, batería y espacio), una imagen de internet, una imagen al azar de una carpeta o nada. |
 | `kappcalc.koplugin` | **Calculadora**. Una calculadora sencilla con teclas grandes: +, −, ×, ÷, porcentaje y cambio de signo, respetando la prioridad de las operaciones. Tras **=**, el siguiente operador sigue a partir del resultado. |
+| `kappmines.koplugin` | **Buscaminas**. Descubre las casillas seguras, marca las minas y mejora tus tiempos. Elige una dificultad o personaliza el tablero. |
 
 ## Instalación
 

@@ -100,6 +100,59 @@
    ]
   },
   {
+   "id": "kappmines",
+   "name": "Buscaminas",
+   "description": "Descubre las casillas seguras, marca las minas y mejora tus tiempos.",
+   "name_en": "Minesweeper",
+   "description_en": "Reveal safe squares, flag mines, and beat your best times.",
+   "version": "1.0",
+   "author": "u0f",
+   "icon": "icon.svg",
+   "order": 50,
+   "files": [
+    {
+     "path": "_meta.lua",
+     "size": 373
+    },
+    {
+     "path": "icon.svg",
+     "size": 579
+    },
+    {
+     "path": "kappmines_board.lua",
+     "size": 5021
+    },
+    {
+     "path": "kappmines_board_test.lua",
+     "size": 2949
+    },
+    {
+     "path": "kappmines_es.lua",
+     "size": 1772
+    },
+    {
+     "path": "kappmines_flag.svg",
+     "size": 249
+    },
+    {
+     "path": "kappmines_grid.lua",
+     "size": 5088
+    },
+    {
+     "path": "kappmines_mine.svg",
+     "size": 343
+    },
+    {
+     "path": "kappmines_wrong.svg",
+     "size": 194
+    },
+    {
+     "path": "main.lua",
+     "size": 20813
+    }
+   ]
+  },
+  {
    "id": "kappprensa",
    "name": "Kiosco",
    "description": "Periódicos y revistas: léelos en línea o descárgalos como libro para leer sin conexión. Tu favorito se descarga solo cada día cuando hay wifi.",

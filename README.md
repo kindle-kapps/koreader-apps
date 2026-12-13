@@ -13,6 +13,7 @@ Built and tested on a jailbroken Kindle (8th gen, 600×800) running KOReader 202
 | `kappprensa.koplugin` | **Kiosco** ("Newsstand"). 16 Spanish newspapers and magazines. Read them online, or download today's edition as an EPUB with images to read offline. Your favorite downloads itself once a day when there is Wi-Fi. |
 | `kappreposo.koplugin` | **Reposo** ("Sleep screen"). Choose what the screen shows when the reader sleeps: book cover, reading progress, an info page (time, current book, today's reading, battery, storage), an image from a URL, a random image from a folder, or nothing. |
 | `kappcalc.koplugin` | **Calculadora** ("Calculator"). A simple calculator with big keys: +, −, ×, ÷, percent and sign change, with the usual operator precedence. After **=**, the next operator continues from the result. |
+| `kappmines.koplugin` | **Buscaminas** ("Minesweeper"). Reveal safe squares, flag mines, and beat your best times. Choose a preset or build a custom board. |
 
 ## Install
 
