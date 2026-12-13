@@ -15,6 +15,18 @@ Built and tested on a jailbroken Kindle (8th gen, 600×800) running KOReader 202
 
 ## Install
 
+### Option 1: with Kindle Manager (recommended)
+
+[Kindle Manager](https://github.com/u0f/kindle-manager) is a Windows app for jailbroken Kindles with KOReader. It installs the store for you, with no folders to copy.
+
+1. Download `Kindle-Manager-<version>.exe` from the [latest release](https://github.com/u0f/kindle-manager/releases/latest) and open it.
+2. Connect the Kindle by USB, or over Wi-Fi with KOReader's SSH server on.
+3. Go to **Tools → App store for KOReader** and click **Install**.
+4. Restart KOReader (the app offers a button on Wi-Fi; on USB, eject the Kindle and restart KOReader on it).
+5. Open **Apps** and tap **+** to install the apps you want (see below).
+
+### Option 2: copy the folders by hand
+
 1. Copy the `.koplugin` folders you want into `koreader/plugins/`. `kapps.koplugin` is needed to see the grid; every other app needs it.
 2. Restart KOReader.
 3. Open the grid from the tools menu → **Apps**.

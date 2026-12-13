@@ -15,6 +15,18 @@ Hecho y probado en un Kindle de 8.ª generación (600×800) con jailbreak, KORea
 
 ## Instalación
 
+### Opción 1: con Kindle Manager (recomendada)
+
+[Kindle Manager](https://github.com/u0f/kindle-manager) es un programa para Windows que gestiona Kindles con jailbreak y KOReader. Instala la tienda por ti, sin copiar carpetas.
+
+1. Descarga `Kindle-Manager-<versión>.exe` de la [última versión](https://github.com/u0f/kindle-manager/releases/latest) y ábrelo.
+2. Conecta el Kindle por USB, o por wifi con el servidor SSH de KOReader activado.
+3. Ve a **Herramientas → Tienda de apps para KOReader** y pulsa **Instalar**.
+4. Reinicia KOReader (por wifi el programa te ofrece un botón; por USB, expulsa el Kindle y reinicia KOReader en él).
+5. Abre **Apps** y toca **+** para instalar las apps que quieras (mira más abajo).
+
+### Opción 2: copiar las carpetas a mano
+
 1. Copia las carpetas `.koplugin` que quieras en `koreader/plugins/`. `kapps.koplugin` hace falta para ver la cuadrícula; el resto de apps la necesitan.
 2. Reinicia KOReader.
 3. Abre la cuadrícula desde el menú de herramientas → **Apps**.
