@@ -2,7 +2,7 @@
 
 **English** · [Español](#contribuir-español)
 
-New apps, fixes and translations are welcome. Everything goes through a fork and a pull request (PR).
+New apps, fixes and translations are welcome. Everything goes through a fork and a pull request (PR). If you work with an AI coding agent, point it to [AGENTS.md](AGENTS.md): it has the conventions every app follows.
 
 ## Add a new app
 
@@ -47,7 +47,7 @@ To add another language, open an issue first so the helper can be extended for a
 
 ## Contribuir (español)
 
-Se aceptan apps nuevas, correcciones y traducciones. Todo entra con un fork y un pull request (PR).
+Se aceptan apps nuevas, correcciones y traducciones. Todo entra con un fork y un pull request (PR). Si trabajas con un agente de IA, indícale [AGENTS.md](AGENTS.md): recoge las convenciones que siguen todas las apps.
 
 ### Añadir una app nueva
 
