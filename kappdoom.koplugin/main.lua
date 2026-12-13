@@ -246,7 +246,8 @@ function Doom:play(wad)
     end
     local log_start = log:seek("end")
     log:close()
-    local command = "exec nohup sh -c " .. shellQuote(require("kappdoom_launch"))
+    -- Own session: stopping the KOReader Upstart job signals its whole process group.
+    local command = "exec setsid nohup sh -c " .. shellQuote(require("kappdoom_launch"))
         .. " kappdoom " .. shellQuote(DATA) .. " " .. shellQuote(wad)
         .. " " .. tostring(ffi.C.getpid()) .. " </dev/null >>" .. shellQuote(LOG) .. " 2>&1"
     UIManager:broadcastEvent(Event:new("FlushSettings"))
