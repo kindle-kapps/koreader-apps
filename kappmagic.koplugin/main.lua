@@ -34,9 +34,16 @@ function App:onKAppLaunch()
     end
     local p = Panel.open(self, "K-Magic")
     local data=G_reader_settings:readSetting("kappmagic_data") or {decks={{name=_("My deck"),cards={}}},favorites={},players=2,life={20,20,20,20},damage={}}
-    local tab,card,deck,player=1,nil,data.decks[1],1
+    local tab,card,deck=1,nil,data.decks[1]
     local function save() G_reader_settings:saveSetting("kappmagic_data",data);p:refresh() end
-    local function switch(n) tab=n;p.page=1;p:refresh() end
+    local function switch(n)
+        if n==3 then
+            local Board=require("kappmagic_board")
+            UIManager:show(Board:new{data=data,panel=p,tr=_},"full")
+            return
+        end
+        tab=n;p.page=1;p:refresh()
+    end
     local function search()
         p:input(_("Card name · Scryfall"),"",_("Cancel"),_("Search"),function(name)
             if p:busy(_("Searching…"),function()
@@ -69,7 +76,6 @@ function App:onKAppLaunch()
         end
     end
     local function show(c) card=c;switch(1) end
-    local function adjust(i,n) data.life[i]=data.life[i]+n;save() end
     function p:render()
         local buttons={}
         for i,label in ipairs({_("Cards"),_("Decks"),_("Game")}) do
@@ -112,26 +118,6 @@ function App:onKAppLaunch()
                 self:row({item.card.name,function() show(item.card) end,"× "..item.n},{"−",function()
                     item.n=item.n-1;if item.n==0 then deck.cards[id]=nil end;save()
                 end},{"+",function() item.n=item.n+1;save() end})
-            end
-        else
-            self:row({string.format(_("Players: %d"),data.players),function() data.players=data.players==4 and 2 or data.players+1; player=1; save() end},
-                {_("Reset"),function() self:confirm(_("Reset life and commander damage?"),function()
-                    local n=data.players>2 and 40 or 20;data.life={n,n,n,n};data.damage={};save()
-                end) end})
-            for i=1,data.players do
-                self:row({"−",function() adjust(i,-1) end},{tostring(data.life[i]),function() player=i; self:refresh() end,
-                    "P"..i,player==i,27},{"+",function() adjust(i,1) end})
-            end
-            self:row({"D6",function() self:message(tostring(math.random(6))) end},{"D20",function() self:message(tostring(math.random(20))) end},
-                {_("Coin"),function() self:message(math.random(2)==1 and _("Heads") or _("Tails")) end})
-            self:row(string.format(_("Commander damage to P%d"),player))
-            for i=1,data.players do
-                if i~=player then
-                    local key=i.."-"..player
-                    local n=data.damage[key] or 0
-                    self:row({"−",function() if n>0 then data.damage[key]=n-1;adjust(player,1) end end},
-                        "P"..i.." · "..n,{"+",function() data.damage[key]=n+1;adjust(player,-1) end})
-                end
             end
         end
     end

@@ -20,7 +20,7 @@ Built and tested on a jailbroken Kindle (8th gen, 600×800) running KOReader 202
 | `kappfonts.koplugin` | **K-Fonts**. Preview installed fonts, save favorites and apply a panel font. |
 | `kapphoy.koplugin` | **K-Dashboard**. Live PC metrics, status and recent activity over SSH. |
 | `kapplogs.koplugin` | **K-Logs**. Inspect, search and export recent KOReader log entries. |
-| `kappmagic.koplugin` | **K-Magic**. Find cards and prices on Scryfall, manage decks and track multiplayer games. |
+| `kappmagic.koplugin` | **K-Magic**. Find cards and prices on Scryfall, manage decks and track life for 2–6 players. |
 | `kappmines.koplugin` | **K-Minesweeper**. Reveal safe squares, flag mines, and beat your best times. |
 | `kapppet.koplugin` | **K-Pet**. Raise a pixel companion by reading, unlock outfits and track daily progress. |
 | `kappprensa.koplugin` | **K-Newsstand**. Newspapers and magazines: read them online or download them as a book to read offline. Your favorite downloads by itself every day when there is wifi. |
@@ -60,6 +60,7 @@ Dashboard sends aggregate CPU, memory, disk, process count, uptime and optional 
 - K-Studio changes the launcher grid, icons, shared panel appearance and K-Desk widgets. Its JSON file contains layout and styling, excluding fonts and widget choices. K-Fonts previews installed fonts. These settings stay within K-Apps and leave global SimpleUI and book typography unchanged.
 - In K-Explorer, select files, open a destination folder and tap Copy here. Copies exclude reading metadata and existing names are skipped. K-Logs exports the filtered log locally. Inspect it before sharing.
 - K-Pet uses saved statistics and can appear on K-Sleep’s information screen. K-Diagnostics uses visual checks, a touch grid, the battery sensor and an optional DNS check.
+- In **K-Magic → Game**, tap the left or right half of your life total to subtract or add. Hold for five. Tap your name to edit or rotate your seat. Poison and Commander open separate counters. Commander damage also subtracts life. Use the center menu to choose two to six seats and starting life. History keeps the last 100 changes. Undo reverses one tap.
 - K-Magic sends card searches to [Scryfall](https://scryfall.com). Card text and prices are snapshots of a specific printing. Images require a connection. Decks and game scores are local. Unofficial fan tool, unaffiliated with Wizards of the Coast or Scryfall.
 
 ## Install

@@ -20,7 +20,7 @@ Hecho y probado en un Kindle de 8.ª generación (600×800) con jailbreak, KORea
 | `kappfonts.koplugin` | **K-Fonts**. Prueba fuentes instaladas, guarda favoritas y aplica una a los paneles. |
 | `kapphoy.koplugin` | **K-Dashboard**. Actividad, estado y consumo del PC por SSH. |
 | `kapplogs.koplugin` | **K-Logs**. Filtra, busca y exporta entradas recientes del registro de KOReader. |
-| `kappmagic.koplugin` | **K-Magic**. Busca cartas y precios en Scryfall, organiza mazos y controla partidas multijugador. |
+| `kappmagic.koplugin` | **K-Magic**. Busca cartas y precios en Scryfall, organiza mazos y cuenta vidas en mesa para 2 a 6 jugadores. |
 | `kappmines.koplugin` | **K-Minesweeper**. Descubre las casillas seguras, marca las minas y mejora tus tiempos. |
 | `kapppet.koplugin` | **K-Pet**. Cría una mascota leyendo, desbloquea accesorios y sigue tu progreso diario. |
 | `kappprensa.koplugin` | **K-Newsstand**. Periódicos y revistas: léelos en línea o descárgalos como libro para leer sin conexión. Tu favorito se descarga solo cada día cuando hay wifi. |
@@ -60,6 +60,7 @@ Dashboard envía CPU, memoria, disco, número de procesos, tiempo encendido y un
 - K-Studio cambia la cuadrícula, iconos, paneles comunes y widgets de K-Desk. El archivo JSON guarda la distribución y el estilo, sin la fuente ni la selección de widgets. K-Fonts permite probar fuentes instaladas. Estos ajustes se aplican dentro de K-Apps y conservan la tipografía de los libros y la interfaz global de SimpleUI.
 - En K-Explorer marca los archivos, entra en la carpeta de destino y pulsa Copiar aquí. Se omiten los nombres existentes y los metadatos de lectura. K-Logs exporta el registro filtrado en el lector. Revísalo antes de compartirlo.
 - K-Pet usa las estadísticas guardadas y puede aparecer en la pantalla de información de K-Sleep. K-Diagnostics incluye pruebas visuales, cuadrícula táctil, sensor de batería y una comprobación opcional de DNS.
+- En **K-Magic → Partida**, toca la mitad izquierda o derecha de tus vidas para restar o sumar. Mantén pulsado para cambiar cinco. Toca tu nombre para editarlo o girar tu puesto. Veneno y Comandante abren contadores independientes. El daño de comandante también resta vidas. El botón central permite elegir de dos a seis puestos y las vidas iniciales. Historial guarda los últimos 100 cambios y Deshacer revierte un toque.
 - K-Magic envía las búsquedas de cartas a [Scryfall](https://scryfall.com). Los textos y precios corresponden a una edición concreta en el momento de la consulta. Las imágenes necesitan conexión. Los mazos y las puntuaciones son locales. Es una herramienta no oficial e independiente de Wizards of the Coast y Scryfall.
 
 ## Instalación

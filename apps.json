@@ -375,29 +375,37 @@
   {
    "id": "kappmagic",
    "name": "K-Magic",
-   "description": "Busca cartas y precios en Scryfall, organiza mazos y controla partidas multijugador.",
+   "description": "Busca cartas y precios en Scryfall, organiza mazos y cuenta vidas en mesa para 2 a 6 jugadores.",
    "name_en": "K-Magic",
-   "description_en": "Find cards and prices on Scryfall, manage decks and track multiplayer games.",
-   "version": "1.0",
+   "description_en": "Find cards and prices on Scryfall, manage decks and track life for 2–6 players.",
+   "version": "1.1",
    "author": "u0f",
    "icon": "icon.svg",
    "order": 220,
    "files": [
     {
      "path": "_meta.lua",
-     "size": 401
+     "size": 417
     },
     {
      "path": "icon.svg",
      "size": 243
     },
     {
+     "path": "kappmagic_board.lua",
+     "size": 11358
+    },
+    {
      "path": "kappmagic_es.lua",
-     "size": 1311
+     "size": 2697
+    },
+    {
+     "path": "kappmagic_match.lua",
+     "size": 2965
     },
     {
      "path": "main.lua",
-     "size": 7690
+     "size": 6413
     }
    ]
   },

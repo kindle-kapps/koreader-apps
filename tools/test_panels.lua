@@ -133,17 +133,43 @@ assert(settings.kapps_hidden_widgets.book)
 tap(8,1)
 assert(settings.kapps_prefs.columns==3 and not settings.kapps_hidden_widgets.book)
 
-launch("magic")
-tap(1,3)
-tap(3,3)
-assert(settings.kappmagic_data.life[1]==21)
-tap(7,3)
-assert(settings.kappmagic_data.life[1]==20 and settings.kappmagic_data.damage["2-1"]==1)
-tap(7,1)
-assert(settings.kappmagic_data.life[1]==21)
-tap(2,1)
-tap(2,2)
-assert(settings.kappmagic_data.players==3 and settings.kappmagic_data.life[1]==40)
+-- K-Magic migrates old totals without touching the card library.
+local match=dofile("kappmagic.koplugin/kappmagic_match.lua")
+local d={players=2,life={12,23,20,20},damage={["2-1"]=7},favorites={demo=true}}
+match.prepare(d)
+assert(d.life[1]==12 and match.highest(d,1)==7)
+for players=2,6 do
+    match.reset(d,players,40)
+    assert(d.favorites.demo and #d.history==0 and match.highest(d,1)==0)
+    for _i,size in ipairs({{600,800},{800,600},{1073,1449}}) do
+        local w,h=unpack(size)
+        local tiles,mid=match.layout(d,w,h,64)
+        assert(not match.hit(tiles,20,mid+16))
+        local area=0
+        for i,t in ipairs(tiles) do
+            local seat,x,y=match.hit(tiles,t.x+5,t.y+5)
+            assert(seat==i and (x>0.5)==t.flipped and (y>0.5)==t.flipped)
+            area=area+t.w*t.h
+        end
+        assert(area==w*(h-64))
+    end
+    match.change(d,1,"life",-5)
+    match.change(d,1,"poison",1)
+    match.change(d,1,2,3)
+    assert(d.life[1]==32 and d.poison[1]==1 and match.highest(d,1)==3)
+    match.change(d,1,2,-5)
+    assert(d.life[1]==35 and match.highest(d,1)==0)
+    for i=1,4 do assert(match.undo(d)==1) end
+    assert(d.life[1]==40 and d.poison[1]==0 and not match.undo(d))
+end
+for n=1,110 do match.change(d,1,"life",-1) end
+assert(#d.history==100 and d.life[1]==-70)
+local last,delta=match.recent(d,1)
+assert(last.value==-70 and delta==-100)
+match.change(d,2,"life",5)
+match.change(d,1,"life",1)
+last,delta=match.recent(d,1)
+assert(delta==1 and last.value==-69)
 
 local clip="Sample"
 package.loaded.device.input={getClipboardText=function() return clip end,setClipboardText=function(v) clip=v end}
