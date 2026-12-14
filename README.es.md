@@ -2,39 +2,65 @@
 
 [English](README.md) · **Español**
 
-Un sistema de apps para [KOReader](https://github.com/koreader/koreader) en lectores de tinta electrónica, con las primeras apps. Cada app es un plugin normal de KOReader: copias su carpeta y aparece en la cuadrícula de **Apps**.
+Un sistema de apps para [KOReader](https://github.com/koreader/koreader) en lectores de tinta electrónica, con las primeras apps. Cada app es un plugin normal de KOReader: copias su carpeta y aparece en la cuadrícula de **K-Apps**.
 
-Hecho y probado en un Kindle de 8.ª generación (600×800) con jailbreak, KOReader 2026.07 y [SimpleUI](https://github.com/doctorhetfield-cmd/simpleui.koplugin). Todas las apps están en inglés y en español: por defecto siguen el idioma de KOReader, y puedes elegir uno en **Apps** → ajustes → idioma.
+Hecho y probado en un Kindle de 8.ª generación (600×800) con jailbreak, KOReader 2026.07 y [SimpleUI](https://github.com/doctorhetfield-cmd/simpleui.koplugin). Todas las apps están en inglés y en español: por defecto siguen el idioma de KOReader, y puedes elegir uno en **K-Apps** → ajustes → idioma.
 
 | Plugin | Qué hace |
 |---|---|
-| `kapps.koplugin` | Lanzador **Apps**. Cuadrícula con todas las apps instaladas, búsqueda, filtros (todas, fijadas, nuevas), orden, fijar arriba y ficha de cada app (versión, autor, fecha de instalación, borrar). Su botón **+** abre **Añadir apps**, que instala y actualiza las apps de este repositorio. |
-| `kapphoy.koplugin` | **Hoy**. Hora, batería, lo que estás leyendo y cuánto has leído hoy. |
-| `kappprensa.koplugin` | **Kiosco**. 16 periódicos y revistas españoles. Léelos en línea o descarga la edición de hoy como EPUB con imágenes para leer sin conexión. Tu favorito se descarga solo una vez al día cuando hay wifi. |
-| `kappreposo.koplugin` | **Reposo**. Elige qué se ve al apagar la pantalla: portada del libro, progreso de lectura, una página de información (hora, libro actual, lectura de hoy, batería y espacio), una imagen de internet, una imagen al azar de una carpeta o nada. |
-| `kappcalc.koplugin` | **Calculadora**. Una calculadora sencilla con teclas grandes: +, −, ×, ÷, porcentaje y cambio de signo, respetando la prioridad de las operaciones. Tras **=**, el siguiente operador sigue a partir del resultado. |
-| `kappmines.koplugin` | **Buscaminas**. Descubre las casillas seguras, marca las minas y mejora tus tiempos. Elige una dificultad o personaliza el tablero. |
-| `kappdoom.koplugin` | **DOOM**. Juega a DOOM, DOOM II o Freedoom en el Kindle básico de 8.ª generación con arranque automático de KOReader. Consulta la [instalación del motor](https://github.com/u0f/kindle-doom#install). |
-| `kappbattery.koplugin` | **K-Battery**. Historial de batería, ritmo de descarga y autonomía estimada. |
-| `kappwrapped.koplugin` | **K-Wrapped**. Tu año lector con gráficas por mes, rachas, día récord y libros más leídos. |
-| `kappdesk.koplugin` | **K-Desk**. Reloj, tiempo a petición, agenda, tareas y objetivo de lectura. |
-| `kappstorage.koplugin` | **K-Storage**. Consulta espacio por formato, archivos grandes y copias idénticas sin borrar nada. |
-| `kapptransfer.koplugin` | **K-Transfer**. Recibe libros mediante QR y un navegador en una red wifi de confianza. |
+| `kapps.koplugin` | **K-Apps**. Lanzador de apps: muestra en una cuadrícula los plugins marcados como app (kapp = true en su _meta.lua) e instala más desde la tienda. |
 | `kappbackup.koplugin` | **K-Backup**. Crea copias locales fechadas del progreso guardado, notas, ajustes, estadísticas y KApps. |
-| `kapptodo.koplugin` | **K-Todo**. Tareas, compra y hábitos diarios con filtros y edición. |
+| `kappbattery.koplugin` | **K-System**. Historial de batería, memoria, CPU, temperatura, espacio y procesos. |
+| `kappcalc.koplugin` | **K-Calculator**. Calculadora sencilla con teclas grandes: suma, resta, multiplicación, división y porcentajes. |
 | `kappcalendar.koplugin` | **K-Calendar**. Calendario mensual, eventos locales y sincronización manual desde documents/calendar.ics. |
+| `kappclipboard.koplugin` | **K-Clipboard**. Edita y fija textos, intercámbialos con el PC y comparte por QR. |
+| `kappdesk.koplugin` | **K-Desk**. Lectura diaria, progreso del libro, reloj, tiempo y agenda. |
+| `kappdiagnostics.koplugin` | **K-Diagnostics**. Prueba grises, zonas táctiles, batería y wifi con un informe local. |
+| `kappdoom.koplugin` | **K-DOOM**. Juega a DOOM o Freedoom en el Kindle y vuelve a KOReader al salir. |
+| `kappfonts.koplugin` | **K-Fonts**. Prueba fuentes instaladas, guarda favoritas y aplica una a los paneles. |
+| `kapphoy.koplugin` | **K-Dashboard**. Actividad, estado y consumo del PC por SSH. |
+| `kapplogs.koplugin` | **K-Logs**. Filtra, busca y exporta entradas recientes del registro de KOReader. |
+| `kappmagic.koplugin` | **K-Magic**. Busca cartas y precios en Scryfall, organiza mazos y controla partidas multijugador. |
+| `kappmines.koplugin` | **K-Minesweeper**. Descubre las casillas seguras, marca las minas y mejora tus tiempos. |
+| `kapppet.koplugin` | **K-Pet**. Cría una mascota leyendo, desbloquea accesorios y sigue tu progreso diario. |
+| `kappprensa.koplugin` | **K-Newsstand**. Periódicos y revistas: léelos en línea o descárgalos como libro para leer sin conexión. Tu favorito se descarga solo cada día cuando hay wifi. |
 | `kappquotes.koplugin` | **K-Quotes**. Explora subrayados, busca notas y redescubre una cita al día. |
 | `kapprandom.koplugin` | **K-Random**. Elige un libro al azar según estado, tema y tiempo restante estimado. |
+| `kappreposo.koplugin` | **K-Sleep**. Elige qué muestra el Kindle al apagar la pantalla: la portada del libro, tu progreso, información del Kindle, una imagen de internet o tus propias imágenes. |
+| `kappstorage.koplugin` | **K-Explorer**. Explora y copia documentos por lotes, compara duplicados y analiza el espacio. |
+| `kappstudio.koplugin` | **K-Studio**. Personaliza la cuadrícula, iconos, tipografía y contraste de K-Apps y comparte temas. |
+| `kapptodo.koplugin` | **K-Todo**. Tareas, compra y hábitos diarios con filtros y edición. |
+| `kapptransfer.koplugin` | **K-Transfer**. Recibe libros mediante QR y un navegador en una red wifi de confianza. |
+| `kappwrapped.koplugin` | **K-Wrapped**. Tu año lector con gráficas por mes, rachas, día récord y libros más leídos. |
 
-Las diez apps K- requieren **Apps 1.3** o posterior. Actualiza primero el lanzador y reinicia KOReader. Estas apps buscan libros en `/mnt/us/documents` del Kindle.
+Actualiza primero el lanzador a **K-Apps 1.4** y reinicia KOReader. Se conservan los identificadores, las apps fijadas y los ajustes. K-System sustituye a K-Battery y K-Explorer a K-Storage. El resumen de Hoy pasa a K-Desk. El antiguo plugin de Hoy ofrece ahora K-Dashboard para el PC. La biblioteca está en `/mnt/us/documents`.
 
-- **K-Battery** guarda hasta 240 muestras, cada media hora mientras KOReader está activo y en cambios de suspensión y carga. La estimación incluye el reposo. Hace falta una bajada de dos puntos en al menos media hora.
+- **K-System** guarda hasta 240 muestras, cada media hora mientras KOReader está activo y en cambios de suspensión y carga. La estimación incluye el reposo. Hace falta una bajada de dos puntos en al menos media hora.
 - **K-Wrapped** y **K-Desk** leen las estadísticas guardadas. El recuento anual incluye libros empezados. En K-Desk, toca la meta para cambiarla. El reloj se actualiza con el lector despierto. Solo si solicitas el tiempo se envía la ciudad a wttr.in. La agenda y las tareas se comparten con K-Calendar y K-Todo.
-- **K-Storage** analiza los documentos sin borrar nada. Al pulsar Duplicados compara por SHA-256 los archivos no vacíos del mismo tamaño. Puede tardar con colecciones grandes.
+- **K-Explorer** analiza los documentos sin borrar nada. Al pulsar Duplicados compara por SHA-256 los archivos no vacíos del mismo tamaño. Puede tardar con colecciones grandes.
 - **K-Transfer** recibe un libro por envío de hasta 128 MiB. Inicia la recepción, muestra el QR y escanéalo desde el móvil en la misma red. Usa una red de confianza porque HTTP no cifra el envío. El enlace caduca a los diez minutos, al salir o al suspender. No sobrescribe archivos.
 - **K-Backup** crea carpetas en `koreader/backups` con los datos ya guardados, ajustes generales, ajustes Lua de primer nivel, estadísticas, metadatos de lectura y plugins KApps. No incluye los libros ni la carpeta SSH. Los ajustes pueden contener datos privados. Copia la carpeta fechada al ordenador. Para restaurar, cierra KOReader, conserva una copia del estado actual y copia los archivos deseados a sus rutas equivalentes en `koreader` y `documents`. Las carpetas .partial están incompletas.
 - **K-Calendar** vuelve a leer `documents/calendar.ics` al tocar Sincronizar ICS. Reemplaza solo los eventos importados. Admite hasta 2 MiB, fecha de inicio, hora original y título, sin expandir repeticiones ni convertir zonas horarias.
 - **K-Quotes** usa los subrayados ya guardados en el formato de anotaciones actual. **K-Random** busca en título, autor, palabras clave y ruta. El filtro de duración supone dos minutos por página y excluye libros sin paginación conocida.
+
+## Conexión con Windows
+
+Usa [tools/KApps-PC.ps1](tools/KApps-PC.ps1) en PowerShell con un Kindle ya emparejado mediante OpenSSH. El ZIP incluye el script en PC. Activa wifi y SSH en KOReader, sustituye IP_KINDLE por la dirección del lector y ejecuta el comando elegido desde la carpeta del script. Puedes ajustar la clave y el puerto con -Key y -Port.
+
+```powershell
+.\KApps-PC.ps1 -Mode Dashboard -Kindle IP_KINDLE -Status "Compilando"
+.\KApps-PC.ps1 -Mode Send -Kindle IP_KINDLE
+.\KApps-PC.ps1 -Mode Receive -Kindle IP_KINDLE
+```
+
+Dashboard envía CPU, memoria, disco, número de procesos, tiempo encendido y un mensaje opcional cada 30 segundos hasta pulsar Ctrl+C. Con -Once solo envía una muestra. K-Dashboard conserva la última en disco e indica si está desactualizada. Send envía el texto del portapapeles de Windows. Pulsa Desde PC en K-Clipboard para recogerlo. Para el sentido inverso pulsa Hacia PC y ejecuta Receive. Los archivos de intercambio son de texto plano (máximo 32 KiB). Los textos fijados se guardan en los ajustes y en las copias de seguridad. Evita fijar secretos.
+
+## Personalización y herramientas
+
+- K-Studio cambia la cuadrícula, iconos, paneles comunes y widgets de K-Desk. El archivo JSON guarda la distribución y el estilo, sin la fuente ni la selección de widgets. K-Fonts permite probar fuentes instaladas. Estos ajustes se aplican dentro de K-Apps y conservan la tipografía de los libros y la interfaz global de SimpleUI.
+- En K-Explorer marca los archivos, entra en la carpeta de destino y pulsa Copiar aquí. Se omiten los nombres existentes y los metadatos de lectura. K-Logs exporta el registro filtrado en el lector. Revísalo antes de compartirlo.
+- K-Pet usa las estadísticas guardadas y puede aparecer en la pantalla de información de K-Sleep. K-Diagnostics incluye pruebas visuales, cuadrícula táctil, sensor de batería y una comprobación opcional de DNS.
+- K-Magic envía las búsquedas de cartas a [Scryfall](https://scryfall.com). Los textos y precios corresponden a una edición concreta en el momento de la consulta. Las imágenes necesitan conexión. Los mazos y las puntuaciones son locales. Es una herramienta no oficial e independiente de Wizards of the Coast y Scryfall.
 
 ## Instalación
 
@@ -46,19 +72,19 @@ Las diez apps K- requieren **Apps 1.3** o posterior. Actualiza primero el lanzad
 2. Conecta el Kindle por USB, o por wifi con el servidor SSH de KOReader activado.
 3. Ve a **Herramientas → Tienda de apps para KOReader** y pulsa **Instalar**.
 4. Reinicia KOReader (por wifi el programa te ofrece un botón; por USB, expulsa el Kindle y reinicia KOReader en él).
-5. Abre **Apps** y toca **+** para instalar las apps que quieras (mira más abajo).
+5. Abre **K-Apps** y toca **+** para instalar las apps que quieras (mira más abajo).
 
 ### Opción 2: copiar las carpetas a mano
 
 1. Copia las carpetas `.koplugin` que quieras en `koreader/plugins/`. `kapps.koplugin` hace falta para ver la cuadrícula; el resto de apps la necesitan.
 2. Reinicia KOReader.
-3. Abre la cuadrícula desde el menú de herramientas → **Apps**.
+3. Abre la cuadrícula desde el menú de herramientas → **K-Apps**.
 
-Con SimpleUI, el lanzador registra además una acción **Apps**: añádela a la barra inferior en los ajustes de SimpleUI y las apps se abren dentro de la interfaz, con la barra visible. Sin SimpleUI se abren a pantalla completa.
+Con SimpleUI, el lanzador registra además una acción **K-Apps**: añádela a la barra inferior en los ajustes de SimpleUI y las apps se abren dentro de la interfaz, con la barra visible. Sin SimpleUI se abren a pantalla completa.
 
 ### Instalar más apps desde el lector
 
-Con el lanzador instalado, toca **+** arriba en la cuadrícula de **Apps**. Verás todas las apps de este repositorio con su versión y si ya la tienes o hay una actualización. Toca **Instalar** o **Actualizar** y reinicia KOReader. El propio lanzador sale el primero, así que la tienda también se actualiza a sí misma. Necesita wifi y solo se conecta cuando abres esa pantalla. Las apps se descargan de GitHub a una carpeta temporal, se comprueban y solo entonces se mueven a `koreader/plugins/`.
+Con el lanzador instalado, toca **+** arriba en la cuadrícula de **K-Apps**. Verás todas las apps de este repositorio con su versión y si ya la tienes o hay una actualización. Toca **Instalar** o **Actualizar** y reinicia KOReader. El propio lanzador sale el primero, así que la tienda también se actualiza a sí misma. Necesita wifi y solo se conecta cuando abres esa pantalla. Las apps se descargan de GitHub a una carpeta temporal, se comprueban y solo entonces se mueven a `koreader/plugins/`.
 
 Para quitar una app, mantenla pulsada en la cuadrícula → **Borrar**, o borra su carpeta.
 
@@ -95,8 +121,8 @@ Para que tu app salga en la tienda **+**, regenera `apps.json` con `python tools
 
 ## Notas
 
-- **Kiosco** lee el RSS público de cada web y, si solo trae un resumen, la página de la noticia. Algunas webs bloquean esa página; en esas ediciones se guarda el resumen y se indica. Las noticias son de sus medios: esto es un lector para uso personal. Los feeds cambian; si una fuente deja de funcionar, abre un issue.
-- **Modo oscuro.** Kiosco puede quitar el modo oscuro mientras lees noticias para que las fotos no salgan en negativo. Reposo muestra las imágenes con sus colores reales.
+- **K-Newsstand** lee el RSS público de cada web y, si solo trae un resumen, la página de la noticia. Algunas webs bloquean esa página; en esas ediciones se guarda el resumen y se indica. Las noticias son de sus medios: esto es un lector para uso personal. Los feeds cambian; si una fuente deja de funcionar, abre un issue.
+- **Modo oscuro.** K-Newsstand puede quitar el modo oscuro mientras lees noticias para que las fotos no salgan en negativo. K-Sleep muestra las imágenes con sus colores reales.
 - Las apps solo tocan los ajustes de KOReader y sus archivos en `koreader/` y `documents/`. No necesitan acceso root.
 
 ## Licencia

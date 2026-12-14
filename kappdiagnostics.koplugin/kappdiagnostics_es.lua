@@ -1,0 +1,18 @@
+return {
+    ["Update Apps to version 1.4 and restart KOReader."] = "Actualiza Apps a la versión 1.4 y reinicia KOReader.",
+    ["Passed"] = "Correcto",
+    ["Check"] = "Revisar",
+    ["Not tested"] = "Sin probar",
+    ["Tap each target · %d/16"] = "Toca cada casilla · %d/16",
+    ["Test the entire grid"] = "Prueba toda la cuadrícula",
+    ["Report a missed target"] = "Registrar fallo táctil",
+    ["Pixel and grayscale test"] = "Píxeles y escala de grises",
+    ["Tap through black, white, gray and 16 shades. Look for stuck pixels and uneven areas."] = "Toca para pasar por negro, blanco, gris y 16 tonos. Busca píxeles fijos y zonas irregulares.",
+    ["Did all test patterns look correct?"] = "¿Se ven bien todos los patrones?",
+    ["Touch grid"] = "Cuadrícula táctil",
+    ["Check battery sensor"] = "Comprobar sensor de batería",
+    ["Check Wi-Fi and DNS"] = "Comprobar wifi y DNS",
+    ["Resolving example.org…"] = "Resolviendo example.org…",
+    ["Check Wi-Fi or DNS."] = "Revisa el wifi o el DNS.",
+    ["Reset results"] = "Borrar resultados",
+}

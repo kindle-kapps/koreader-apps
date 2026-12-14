@@ -9,7 +9,7 @@ An app is a regular plugin whose _meta.lua has `kapp = true`. Optional fields:
 To open it, the launcher calls `onKAppLaunch()` on the plugin instance.
 
 With SimpleUI installed, the screen opens inside its interface (top bar and
-tab bar visible) through its BarInjection API, and "Apps" becomes available
+tab bar visible) through its BarInjection API, and "K-Apps" becomes available
 as a tab.
 --]]--
 
@@ -208,7 +208,8 @@ function AppCell:init()
         Tap = { GestureRange:new{ ges = "tap", range = function() return self.dimen end } },
         Hold = { GestureRange:new{ ges = "hold", range = function() return self.dimen end } },
     }
-    local icon_size = Screen:scaleBySize(self.width > Screen:scaleBySize(160) and 60 or 50)
+    local theme = G_reader_settings:readSetting("kapps_style") or {}
+    local icon_size = Screen:scaleBySize(theme.icon or (self.width > Screen:scaleBySize(160) and 60 or 50))
     local text_w = self.width - Screen:scaleBySize(10)
     local sub = " "
     if self.app.pinned then sub = _("Pinned app")
@@ -335,7 +336,7 @@ function AppsScreen:buildContent()
             dimen = Geom:new{ w = inner_w, h = header_h },
             VerticalGroup:new{
                 align = "left",
-                TextWidget:new{ text = "Apps", face = Font:getFace("cfont", 28), bold = true },
+                TextWidget:new{ text = "K-Apps", face = Font:getFace("cfont", 28), bold = true },
                 TextWidget:new{
                     text = count == 1 and _("1 app installed") or string.format(_("%d apps installed"), count),
                     face = Font:getFace("x_smallinfofont"),
@@ -551,7 +552,7 @@ local KApps = WidgetContainer:extend{
 
 function KApps:init()
     Dispatcher:registerAction(ACTION_ID, {
-        category = "none", event = "KAppsOpen", title = "Apps", general = true,
+        category = "none", event = "KAppsOpen", title = "K-Apps", general = true,
     })
     self.ui.menu:registerToMainMenu(self)
     -- Register now, not in nextTick: SimpleUI removes tabs whose action it does
@@ -565,7 +566,7 @@ function KApps:registerWithSimpleUI()
     if not (ok and type(QA) == "table" and QA.register) then return end
     QA.register{
         id = ACTION_ID,
-        label = "Apps",
+        label = "K-Apps",
         icon = self.path .. "/icons/apps.svg",
         kind = "navigate",
         execute = function() self:onKAppsOpen() end,
@@ -590,7 +591,7 @@ end
 
 function KApps:addToMainMenu(menu_items)
     menu_items.kapps = {
-        text = "Apps",
+        text = "K-Apps",
         sorting_hint = "tools",
         callback = function() self:onKAppsOpen() end,
     }

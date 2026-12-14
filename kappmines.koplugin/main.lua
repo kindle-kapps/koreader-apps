@@ -164,7 +164,7 @@ function MinesScreen:build()
     local width, height, inner, board_height, title_h, sub_h, controls_h, gap = self:layout()
     local title_row = OverlapGroup:new{
         dimen = Geom:new{ w = inner, h = title_h },
-        label(_("Minesweeper"), inner, title_h, 28, true, nil, true),
+        label("K-Minesweeper", inner, title_h, 28, true, nil, true),
     }
     if not self.plugin.with_bars then
         title_row[2] = IconButton:new{

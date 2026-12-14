@@ -8,4 +8,12 @@ return {
     ["%.2f %% per hour, including sleep"] = "%.2f %% por hora, incluido el reposo",
     ["Learning your usage"] = "Calculando autonomía",
     ["Needs 30 minutes and a 2% drop"] = "Hace falta media hora y una bajada del 2 %",
+    ["Battery"] = "Batería",
+    ["Device"] = "Dispositivo",
+    ["RAM · %.0f of %.0f MiB used"] = "RAM · %.0f de %.0f MiB en uso",
+    ["%.2f GiB available"] = "%.2f GiB disponibles",
+    ["Load (1, 5, 15 min) · %s"] = "Carga (1, 5, 15 min) · %s",
+    ["Thermal sensor"] = "Sensor térmico",
+    ["Uptime"] = "Tiempo encendido",
+    ["Processes"] = "Procesos",
 }

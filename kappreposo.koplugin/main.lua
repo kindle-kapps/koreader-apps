@@ -312,6 +312,16 @@ local function renderInfo()
     local canvas = Blitbuffer.new(W, H, Blitbuffer.TYPE_BB8)
     canvas:fill(Blitbuffer.COLOR_WHITE)
     page:paintTo(canvas, 0, 0)
+    local pet = G_reader_settings:readSetting("kapppet_profile")
+    if pet and pet.sleep then
+        local ok, sprite = pcall(require, "kapppet_sprite")
+        if ok then
+            local companion = sprite(pet.hat, seconds and seconds > 0, pet.grown)
+            local size = companion:getSize()
+            local y = H - foot:getSize().h - Screen:scaleBySize(54) - size.h
+            if y > content:getSize().h then companion:paintTo(canvas, math.floor((W-size.w)/2), y) end
+        end
+    end
     -- In night mode the information screen is inverted too: black background and
     -- light text, but the cover keeps its real colors.
     if G_reader_settings:isTrue("night_mode") then
@@ -580,7 +590,7 @@ function ReposoScreen:build()
 
     local title = VerticalGroup:new{
         align = "left",
-        TextWidget:new{ text = _("Sleep screen"), face = Font:getFace("cfont", 28), bold = true },
+        TextWidget:new{ text = "K-Sleep", face = Font:getFace("cfont", 28), bold = true },
         TextWidget:new{ text = _("What you will see when the screen turns off"), face = Font:getFace("cfont", 15), fgcolor = gray },
     }
     local title_row = title

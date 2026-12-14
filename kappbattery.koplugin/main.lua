@@ -43,17 +43,70 @@ App.onResume = App.onSuspend
 App.onCharging = App.onSuspend
 App.onNotCharging = App.onSuspend
 
+local function read(path)
+    local f=io.open(path,"r")
+    if not f then return "" end
+    local text=f:read(16384)
+    f:close()
+    return text or ""
+end
+
+local function system(p, processes)
+    local device=require("device")
+    local memory=read("/proc/meminfo")
+    local function kb(key) return tonumber(memory:match(key..":%s*(%d+)")) or 0 end
+    local total,free=kb("MemTotal"),kb("MemAvailable")
+    if free==0 then free=kb("MemFree")+kb("Buffers")+kb("Cached") end
+    local temp=tonumber(read("/sys/class/thermal/thermal_zone0/temp"))
+    local uptime=tonumber(read("/proc/uptime"):match("[%d.]+"))
+    local cpu=read("/proc/cpuinfo")
+    local firmware=read("/etc/prettyversion.txt"):match("[^\n]+")
+    p:row({device.model or "Kindle",nil,firmware or require("version"):getCurrentRevision()})
+    if total>0 then
+        p:row({string.format(_("RAM · %.0f of %.0f MiB used"),(total-free)/1024,total/1024),nil,nil,false,18,1-free/total})
+    end
+    local disk=require("util").diskUsage("/mnt/us")
+    if disk.total and disk.total>0 then
+        p:row({string.format(_("%.2f GiB available"),disk.available/2^30),nil,nil,false,18,disk.used/disk.total})
+    end
+    local load=read("/proc/loadavg"):match("^[%d. ]+")
+    p:row({cpu:match("model name%s*:%s*([^\n]+)") or cpu:match("Hardware%s*:%s*([^\n]+)") or "CPU",
+        function() p:view("CPU",cpu:gsub("Serial%s*:[^\n]*","")) end,
+        string.format(_("Load (1, 5, 15 min) · %s"),load or "—")})
+    if temp then p:row({string.format("%.1f °C",temp>1000 and temp/1000 or temp),nil,_("Thermal sensor")}) end
+    if uptime then p:row({string.format("%d h %02d min",uptime/3600,uptime/60%60),nil,_("Uptime")}) end
+    p:row({_("Processes"),processes})
+end
+
 function App:onKAppLaunch()
     local ok, Panel = pcall(require, "kapps_panel")
     if not ok then
         UIManager:show(require("ui/widget/infomessage"):new{ text = _("Update Apps to version 1.3 and restart KOReader.") })
         return true
     end
-    local p = Panel.open(self, "K-Battery")
+    local p = Panel.open(self, "K-System")
+    local tab=1
+    local function switch(n) tab=n; p.page=1; p:refresh() end
     function p:render()
         local history = sample()
         local last = history[#history]
-        self:row({_("Update"), function() self:refresh() end})
+        self:row({_("Update"), function() self:refresh() end},
+            {_("Battery"),function() switch(1) end,nil,tab==1},
+            {_("Device"),function() switch(2) end,nil,tab==2})
+        if tab==2 then
+            system(self,function()
+                local tasks={}
+                for pid in require("libs/libkoreader-lfs").dir("/proc") do
+                    if pid:match("^%d+$") then
+                        local name=read("/proc/"..pid.."/status"):match("Name:%s*([^\n]+)")
+                        if name then tasks[#tasks+1]=name.."   ·   "..pid end
+                    end
+                end
+                table.sort(tasks)
+                self:view(_("Processes"),table.concat(tasks,"\n"))
+            end)
+            return
+        end
         if not last then self:row(_("Battery unavailable")); return end
         self:row({last.level.." %", nil, last.charging and _("Charging") or _("On battery"), false, 30, last.level/100})
         local first = last

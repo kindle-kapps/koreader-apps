@@ -24,7 +24,7 @@ function Cell:onTap()
     return true
 end
 
-local Panel = Input:extend{ covers_fullscreen=true }
+local Panel = Input:extend{ version=1.4, covers_fullscreen=true }
 function Panel.open(app, title)
     local name = app.name .. "_screen"
     local ok, sui = pcall(require, "infra/sui_core")
@@ -55,21 +55,31 @@ end
 local function cell(spec, w, h)
     if type(spec) ~= "table" then spec = {spec} end
     local content = V:new{ align="center" }
-    local function label(s, size, bold)
+    local function label(s, size, bold, font)
+        local face
+        if font then
+            local ok, f = pcall(Font.getFace,Font,font,size)
+            if ok then face=f end
+        end
         content[#content+1] = Text:new{ text=tostring(s):gsub("%s+", " "), max_width=w-px(12),
-            face=Font:getFace("cfont", size), bold=bold,
+            face=face or Font:getFace("cfont", size), bold=bold and not face,
             fgcolor=bold and BB.COLOR_BLACK or BB.COLOR_DARK_GRAY }
     end
-    label(spec[1], spec[5] or 19, true)
+    local theme = G_reader_settings:readSetting("kapps_style") or {}
+    if spec.widget then
+        content[1] = spec.widget
+    else
+        label(spec[1], spec[5] or theme.size or 19, true, spec.font or (not spec[5] and theme.font))
+    end
     if spec[3] then label(spec[3], 15, false) end
     if spec[6] then
         content[#content+1] = require("ui/widget/progresswidget"):new{
             width=math.floor(w*0.86), height=px(8), percentage=spec[6] }
     end
-    local border = spec[4] and Size.border.thick or (spec[2] and Size.border.thin or 0)
+    local border = (spec[4] or (theme.contrast and spec[2])) and Size.border.thick or (spec[2] and Size.border.thin or 0)
     return Cell:new{ action=spec[2], dimen=rect(w,h),
-        Frame:new{ padding=0, margin=px(2), bordersize=border, radius=Size.radius.button,
-            color=spec[4] and BB.COLOR_BLACK or BB.COLOR_DARK_GRAY,
+        Frame:new{ padding=0, margin=px(2), bordersize=border, radius=theme.square and 0 or Size.radius.button,
+            color=(spec[4] or theme.contrast) and BB.COLOR_BLACK or BB.COLOR_DARK_GRAY,
             Center:new{ dimen=rect(w-2*(border+px(2)), h-2*(border+px(2))), content } } }
 end
 

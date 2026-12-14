@@ -118,4 +118,44 @@ panel.poll()
 assert(not visible and panel.rows[#panel.rows][1][1]==received)
 panel:cleanup()
 assert(not running)
+-- Store identifiers must survive the rename to keep installed data and pins.
+Panel.version=1.4
+for id, title in pairs({battery="K-System", storage="K-Explorer", hoy="K-Dashboard",
+        calc="K-Calculator", doom="K-DOOM", mines="K-Minesweeper", prensa="K-Newsstand", reposo="K-Sleep"}) do
+    local meta=dofile("kapp"..id..".koplugin/_meta.lua")
+    assert(meta.fullname==title and meta.kapp_name_en==title)
+end
+launch("studio")
+tap(1,2)
+assert(settings.kapps_prefs.columns==4 and not settings.kapps_prefs.show_version)
+tap(7,2)
+assert(settings.kapps_hidden_widgets.book)
+tap(8,1)
+assert(settings.kapps_prefs.columns==3 and not settings.kapps_hidden_widgets.book)
+
+launch("magic")
+tap(1,3)
+tap(3,3)
+assert(settings.kappmagic_data.life[1]==21)
+tap(7,3)
+assert(settings.kappmagic_data.life[1]==20 and settings.kappmagic_data.damage["2-1"]==1)
+tap(7,1)
+assert(settings.kappmagic_data.life[1]==21)
+tap(2,1)
+tap(2,2)
+assert(settings.kappmagic_data.players==3 and settings.kappmagic_data.life[1]==40)
+
+local clip="Sample"
+package.loaded.device.input={getClipboardText=function() return clip end,setClipboardText=function(v) clip=v end}
+package.loaded.datastorage={getSettingsDir=function() return "fixtures" end}
+launch("clipboard")
+tap(2,2)
+tap(2,2)
+assert(#settings.kappclipboard_saved==1)
+tap(2,3)
+assert(clip=="")
+tap(5,1)
+assert(clip=="Sample")
+tap(5,2)
+assert(#settings.kappclipboard_saved==0)
 print("Panel tests passed")

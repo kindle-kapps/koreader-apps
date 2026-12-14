@@ -1,0 +1,16 @@
+return {
+    ["Update Apps to version 1.4 and restart KOReader."] = "Actualiza Apps a la versión 1.4 y reinicia KOReader.",
+    ["A quiet morning · 123"] = "Mañana de otoño · 123",
+    ["Back"] = "Volver",
+    ["Unfavorite"] = "Quitar de favoritas",
+    ["Favorite"] = "Añadir a favoritas",
+    ["Use in K-Apps panels"] = "Usar en los paneles de K-Apps",
+    ["All fonts"] = "Todas",
+    ["Favorites"] = "Favoritas",
+    ["Sample"] = "Muestra",
+    ["Preview text"] = "Texto de prueba",
+    ["Cancel"] = "Cancelar",
+    ["Save"] = "Guardar",
+    ["Default"] = "Restablecer",
+    ["No fonts here"] = "Sin fuentes",
+}

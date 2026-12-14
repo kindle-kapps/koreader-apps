@@ -1,11 +1,11 @@
 return {
-    fullname = "K-Storage",
-    description = [[Consulta espacio por formato, archivos grandes y copias idénticas sin borrar nada.]],
+    fullname = "K-Explorer",
+    description = [[Explora y copia documentos por lotes, compara duplicados y analiza el espacio.]],
     kapp = true,
     kapp_order = 100,
-    kapp_version = "1.0",
+    kapp_version = "1.1",
     kapp_author = "u0f",
     kapp_icon = "icon.svg",
-    kapp_name_en = "K-Storage",
-    kapp_description_en = [[Inspect space by format, large files and identical copies without deleting anything.]],
+    kapp_name_en = "K-Explorer",
+    kapp_description_en = [[Browse and copy documents in batches, compare duplicates and analyze storage.]],
 }

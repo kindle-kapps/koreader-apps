@@ -746,7 +746,7 @@ function NewsstandScreen:buildContent()
                 dimen = Geom:new{ w = inner_w, h = header_h },
                 VerticalGroup:new{
                     align = "left",
-                    TextWidget:new{ text = _("Newsstand"), face = Font:getFace("cfont", 28), bold = true },
+                    TextWidget:new{ text = "K-Newsstand", face = Font:getFace("cfont", 28), bold = true },
                     TextWidget:new{
                         text = string.format(_("%d newspapers and magazines"), #Edition.PAPERS),
                         face = Font:getFace("cfont", 15), fgcolor = gray,
@@ -1000,7 +1000,7 @@ local Newsstand = WidgetContainer:extend{
 
 function Newsstand:init()
     Dispatcher:registerAction("kappprensa_open", {
-        category = "none", event = "KAppLaunchPrensa", title = _("Newsstand"), general = true,
+        category = "none", event = "KAppLaunchPrensa", title = "K-Newsstand", general = true,
     })
     local ok_ui, UI = pcall(require, "infra/sui_core")
     if ok_ui and UI.BarInjection and UI.BarInjection.register then

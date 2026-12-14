@@ -93,7 +93,7 @@ function DoomScreen:build()
     local width = outer_width - 2 * margin
     local title = OverlapGroup:new{
         dimen = Geom:new{ w = width, h = scale(42) },
-        TextWidget:new{ text = _("DOOM"), face = Font:getFace("cfont", scale(28)), bold = true },
+        TextWidget:new{ text = "K-DOOM", face = Font:getFace("cfont", scale(28)), bold = true },
     }
     if not self.plugin.with_bars then
         title[2] = IconButton:new{

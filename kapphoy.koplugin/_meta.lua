@@ -1,11 +1,11 @@
 return {
-    fullname = "Hoy",
-    description = [[Resumen del día: hora, batería, lo que estás leyendo y cuánto has leído hoy.]],
-    kapp_name_en = "Today",
-    kapp_description_en = [[Your day at a glance: time, battery, what you are reading and how much you have read today.]],
+    fullname = "K-Dashboard",
+    description = [[Actividad, estado y consumo del PC por SSH.]],
+    kapp_name_en = "K-Dashboard",
+    kapp_description_en = [[Live PC metrics, status and recent activity over SSH.]],
     kapp = true,
     kapp_order = 10,
-    kapp_version = "1.2",
+    kapp_version = "2.0",
     kapp_author = "u0f",
     kapp_icon = "icon.svg",
 }

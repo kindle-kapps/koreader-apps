@@ -1,0 +1,15 @@
+return {
+    ["Update Apps to version 1.4 and restart KOReader."] = "Actualiza Apps a la versión 1.4 y reinicia KOReader.",
+    ["All"] = "Todo",
+    ["Warnings"] = "Avisos",
+    ["Errors"] = "Errores",
+    ["Search"] = "Buscar",
+    ["Clear filter"] = "Quitar filtro",
+    ["Cancel"] = "Cancelar",
+    ["Reload"] = "Recargar",
+    ["Export"] = "Exportar",
+    ["Save matching entries in documents? They may contain private data."] = "¿Guardar las entradas filtradas en documents? Pueden contener datos privados.",
+    ["File exists"] = "El archivo ya existe",
+    ["Export failed"] = "Error de exportación",
+    ["Matches: %d · last 128 KiB"] = "Coincidencias: %d · últimos 128 KiB",
+}

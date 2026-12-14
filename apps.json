@@ -2,17 +2,17 @@
  "format": 1,
  "launcher": {
   "id": "kapps",
-  "name": "Apps",
+  "name": "K-Apps",
   "description": "Lanzador de apps: muestra en una cuadrícula los plugins marcados como app (kapp = true en su _meta.lua) e instala más desde la tienda.",
-  "name_en": "Apps",
+  "name_en": "K-Apps",
   "description_en": "App launcher: shows the plugins marked as apps (kapp = true in their _meta.lua) in a grid and installs more from the store.",
-  "version": "1.3",
+  "version": "1.4",
   "author": "u0f",
   "icon": "icons/apps.svg",
   "files": [
    {
     "path": "_meta.lua",
-    "size": 586
+    "size": 590
    },
    {
     "path": "icons/app.svg",
@@ -28,7 +28,7 @@
    },
    {
     "path": "kapps_panel.lua",
-    "size": 8426
+    "size": 8893
    },
    {
     "path": "kapps_store.lua",
@@ -36,7 +36,7 @@
    },
    {
     "path": "main.lua",
-    "size": 26946
+    "size": 27041
    }
   ]
  },
@@ -72,18 +72,18 @@
   },
   {
    "id": "kappbattery",
-   "name": "K-Battery",
-   "description": "Historial de batería, ritmo de descarga y autonomía estimada.",
-   "name_en": "K-Battery",
-   "description_en": "Battery history, discharge rate and remaining time.",
-   "version": "1.0",
+   "name": "K-System",
+   "description": "Historial de batería, memoria, CPU, temperatura, espacio y procesos.",
+   "name_en": "K-System",
+   "description_en": "Battery history, memory, CPU, temperature, storage and processes.",
+   "version": "1.1",
    "author": "u0f",
    "icon": "icon.svg",
    "order": 70,
    "files": [
     {
      "path": "_meta.lua",
-     "size": 358
+     "size": 376
     },
     {
      "path": "icon.svg",
@@ -91,28 +91,28 @@
     },
     {
      "path": "kappbattery_es.lua",
-     "size": 557
+     "size": 924
     },
     {
      "path": "main.lua",
-     "size": 3203
+     "size": 5711
     }
    ]
   },
   {
    "id": "kappcalc",
-   "name": "Calculadora",
+   "name": "K-Calculator",
    "description": "Calculadora sencilla con teclas grandes: suma, resta, multiplicación, división y porcentajes.",
-   "name_en": "Calculator",
+   "name_en": "K-Calculator",
    "description_en": "Simple calculator with big keys: addition, subtraction, multiplication, division and percentages.",
-   "version": "1.1",
+   "version": "1.2",
    "author": "u0f",
    "icon": "icon.svg",
    "order": 40,
    "files": [
     {
      "path": "_meta.lua",
-     "size": 439
+     "size": 442
     },
     {
      "path": "icon.svg",
@@ -128,7 +128,7 @@
     },
     {
      "path": "main.lua",
-     "size": 10547
+     "size": 10546
     }
    ]
   },
@@ -162,19 +162,48 @@
    ]
   },
   {
+   "id": "kappclipboard",
+   "name": "K-Clipboard",
+   "description": "Edita y fija textos, intercámbialos con el PC y comparte por QR.",
+   "name_en": "K-Clipboard",
+   "description_en": "Edit and pin text snippets, exchange text with a PC and share by QR.",
+   "version": "1.0",
+   "author": "u0f",
+   "icon": "icon.svg",
+   "order": 200,
+   "files": [
+    {
+     "path": "_meta.lua",
+     "size": 382
+    },
+    {
+     "path": "icon.svg",
+     "size": 243
+    },
+    {
+     "path": "kappclipboard_es.lua",
+     "size": 982
+    },
+    {
+     "path": "main.lua",
+     "size": 3592
+    }
+   ]
+  },
+  {
    "id": "kappdesk",
    "name": "K-Desk",
-   "description": "Reloj, tiempo a petición, agenda, tareas y objetivo de lectura.",
+   "description": "Lectura diaria, progreso del libro, reloj, tiempo y agenda.",
    "name_en": "K-Desk",
-   "description_en": "Live clock, weather on request, events, tasks and reading goal.",
-   "version": "1.0",
+   "description_en": "Daily reading, book progress, clock, weather and agenda.",
+   "version": "1.1",
    "author": "u0f",
    "icon": "icon.svg",
    "order": 90,
    "files": [
     {
      "path": "_meta.lua",
-     "size": 365
+     "size": 353
     },
     {
      "path": "icon.svg",
@@ -182,28 +211,57 @@
     },
     {
      "path": "kappdesk_es.lua",
-     "size": 592
+     "size": 666
     },
     {
      "path": "main.lua",
-     "size": 4260
+     "size": 6139
+    }
+   ]
+  },
+  {
+   "id": "kappdiagnostics",
+   "name": "K-Diagnostics",
+   "description": "Prueba grises, zonas táctiles, batería y wifi con un informe local.",
+   "name_en": "K-Diagnostics",
+   "description_en": "Test screen shades, touch targets, battery and Wi-Fi with a local report.",
+   "version": "1.0",
+   "author": "u0f",
+   "icon": "icon.svg",
+   "order": 170,
+   "files": [
+    {
+     "path": "_meta.lua",
+     "size": 395
+    },
+    {
+     "path": "icon.svg",
+     "size": 234
+    },
+    {
+     "path": "kappdiagnostics_es.lua",
+     "size": 1075
+    },
+    {
+     "path": "main.lua",
+     "size": 4863
     }
    ]
   },
   {
    "id": "kappdoom",
-   "name": "DOOM",
+   "name": "K-DOOM",
    "description": "Juega a DOOM o Freedoom en el Kindle y vuelve a KOReader al salir.",
-   "name_en": "DOOM",
+   "name_en": "K-DOOM",
    "description_en": "Play DOOM or Freedoom on Kindle and return to KOReader when you quit.",
-   "version": "1.0",
+   "version": "1.1",
    "author": "u0f",
    "icon": "icon.svg",
    "order": 60,
    "files": [
     {
      "path": "_meta.lua",
-     "size": 369
+     "size": 373
     },
     {
      "path": "icon.svg",
@@ -223,53 +281,140 @@
     },
     {
      "path": "main.lua",
-     "size": 10626
+     "size": 10625
+    }
+   ]
+  },
+  {
+   "id": "kappfonts",
+   "name": "K-Fonts",
+   "description": "Prueba fuentes instaladas, guarda favoritas y aplica una a los paneles.",
+   "name_en": "K-Fonts",
+   "description_en": "Preview installed fonts, save favorites and apply a panel font.",
+   "version": "1.0",
+   "author": "u0f",
+   "icon": "icon.svg",
+   "order": 190,
+   "files": [
+    {
+     "path": "_meta.lua",
+     "size": 375
+    },
+    {
+     "path": "icon.svg",
+     "size": 250
+    },
+    {
+     "path": "kappfonts_es.lua",
+     "size": 622
+    },
+    {
+     "path": "main.lua",
+     "size": 2889
     }
    ]
   },
   {
    "id": "kapphoy",
-   "name": "Hoy",
-   "description": "Resumen del día: hora, batería, lo que estás leyendo y cuánto has leído hoy.",
-   "name_en": "Today",
-   "description_en": "Your day at a glance: time, battery, what you are reading and how much you have read today.",
-   "version": "1.2",
+   "name": "K-Dashboard",
+   "description": "Actividad, estado y consumo del PC por SSH.",
+   "name_en": "K-Dashboard",
+   "description_en": "Live PC metrics, status and recent activity over SSH.",
+   "version": "2.0",
    "author": "u0f",
    "icon": "icon.svg",
    "order": 10,
    "files": [
     {
      "path": "_meta.lua",
-     "size": 406
+     "size": 344
     },
     {
      "path": "icon.svg",
-     "size": 359
+     "size": 251
     },
     {
      "path": "kapphoy_es.lua",
-     "size": 829
+     "size": 867
     },
     {
      "path": "main.lua",
-     "size": 7851
+     "size": 3619
+    }
+   ]
+  },
+  {
+   "id": "kapplogs",
+   "name": "K-Logs",
+   "description": "Filtra, busca y exporta entradas recientes del registro de KOReader.",
+   "name_en": "K-Logs",
+   "description_en": "Inspect, search and export recent KOReader log entries.",
+   "version": "1.0",
+   "author": "u0f",
+   "icon": "icon.svg",
+   "order": 180,
+   "files": [
+    {
+     "path": "_meta.lua",
+     "size": 362
+    },
+    {
+     "path": "icon.svg",
+     "size": 238
+    },
+    {
+     "path": "kapplogs_es.lua",
+     "size": 693
+    },
+    {
+     "path": "main.lua",
+     "size": 3379
+    }
+   ]
+  },
+  {
+   "id": "kappmagic",
+   "name": "K-Magic",
+   "description": "Busca cartas y precios en Scryfall, organiza mazos y controla partidas multijugador.",
+   "name_en": "K-Magic",
+   "description_en": "Find cards and prices on Scryfall, manage decks and track multiplayer games.",
+   "version": "1.0",
+   "author": "u0f",
+   "icon": "icon.svg",
+   "order": 220,
+   "files": [
+    {
+     "path": "_meta.lua",
+     "size": 401
+    },
+    {
+     "path": "icon.svg",
+     "size": 243
+    },
+    {
+     "path": "kappmagic_es.lua",
+     "size": 1311
+    },
+    {
+     "path": "main.lua",
+     "size": 7690
     }
    ]
   },
   {
    "id": "kappmines",
-   "name": "Buscaminas",
+   "name": "K-Minesweeper",
    "description": "Descubre las casillas seguras, marca las minas y mejora tus tiempos.",
-   "name_en": "Minesweeper",
+   "name_en": "K-Minesweeper",
    "description_en": "Reveal safe squares, flag mines, and beat your best times.",
-   "version": "1.2",
+   "version": "1.3",
    "author": "u0f",
    "icon": "icon.svg",
    "order": 50,
    "files": [
     {
      "path": "_meta.lua",
-     "size": 373
+     "size": 378
     },
     {
      "path": "icon.svg",
@@ -305,24 +450,57 @@
     },
     {
      "path": "main.lua",
-     "size": 22474
+     "size": 22473
+    }
+   ]
+  },
+  {
+   "id": "kapppet",
+   "name": "K-Pet",
+   "description": "Cría una mascota leyendo, desbloquea accesorios y sigue tu progreso diario.",
+   "name_en": "K-Pet",
+   "description_en": "Raise a pixel companion by reading, unlock outfits and track daily progress.",
+   "version": "1.0",
+   "author": "u0f",
+   "icon": "icon.svg",
+   "order": 210,
+   "files": [
+    {
+     "path": "_meta.lua",
+     "size": 389
+    },
+    {
+     "path": "icon.svg",
+     "size": 254
+    },
+    {
+     "path": "kapppet_es.lua",
+     "size": 1228
+    },
+    {
+     "path": "kapppet_sprite.lua",
+     "size": 1057
+    },
+    {
+     "path": "main.lua",
+     "size": 3459
     }
    ]
   },
   {
    "id": "kappprensa",
-   "name": "Kiosco",
+   "name": "K-Newsstand",
    "description": "Periódicos y revistas: léelos en línea o descárgalos como libro para leer sin conexión. Tu favorito se descarga solo cada día cuando hay wifi.",
-   "name_en": "Newsstand",
+   "name_en": "K-Newsstand",
    "description_en": "Newspapers and magazines: read them online or download them as a book to read offline. Your favorite downloads by itself every day when there is wifi.",
-   "version": "1.2",
+   "version": "1.3",
    "author": "u0f",
    "icon": "icon.svg",
    "order": 20,
    "files": [
     {
      "path": "_meta.lua",
-     "size": 539
+     "size": 546
     },
     {
      "path": "icon.svg",
@@ -334,7 +512,7 @@
     },
     {
      "path": "main.lua",
-     "size": 41526
+     "size": 41524
     },
     {
      "path": "prensa_edition.lua",
@@ -402,18 +580,18 @@
   },
   {
    "id": "kappreposo",
-   "name": "Reposo",
+   "name": "K-Sleep",
    "description": "Elige qué muestra el Kindle al apagar la pantalla: la portada del libro, tu progreso, información del Kindle, una imagen de internet o tus propias imágenes.",
-   "name_en": "Sleep screen",
+   "name_en": "K-Sleep",
    "description_en": "Choose what the Kindle shows when the screen turns off: the book cover, your progress, Kindle information, an image from the internet or your own images.",
-   "version": "1.2",
+   "version": "1.3",
    "author": "u0f",
    "icon": "icon.svg",
    "order": 30,
    "files": [
     {
      "path": "_meta.lua",
-     "size": 556
+     "size": 552
     },
     {
      "path": "icon.svg",
@@ -449,24 +627,24 @@
     },
     {
      "path": "main.lua",
-     "size": 33235
+     "size": 33728
     }
    ]
   },
   {
    "id": "kappstorage",
-   "name": "K-Storage",
-   "description": "Consulta espacio por formato, archivos grandes y copias idénticas sin borrar nada.",
-   "name_en": "K-Storage",
-   "description_en": "Inspect space by format, large files and identical copies without deleting anything.",
-   "version": "1.0",
+   "name": "K-Explorer",
+   "description": "Explora y copia documentos por lotes, compara duplicados y analiza el espacio.",
+   "name_en": "K-Explorer",
+   "description_en": "Browse and copy documents in batches, compare duplicates and analyze storage.",
+   "version": "1.1",
    "author": "u0f",
    "icon": "icon.svg",
    "order": 100,
    "files": [
     {
      "path": "_meta.lua",
-     "size": 412
+     "size": 402
     },
     {
      "path": "icon.svg",
@@ -474,11 +652,40 @@
     },
     {
      "path": "kappstorage_es.lua",
-     "size": 582
+     "size": 1314
     },
     {
      "path": "main.lua",
-     "size": 3870
+     "size": 8106
+    }
+   ]
+  },
+  {
+   "id": "kappstudio",
+   "name": "K-Studio",
+   "description": "Personaliza la cuadrícula, iconos, tipografía y contraste de K-Apps y comparte temas.",
+   "name_en": "K-Studio",
+   "description_en": "Style K-Apps with grid, icon, typography and contrast presets and share themes.",
+   "version": "1.0",
+   "author": "u0f",
+   "icon": "icon.svg",
+   "order": 240,
+   "files": [
+    {
+     "path": "_meta.lua",
+     "size": 409
+    },
+    {
+     "path": "icon.svg",
+     "size": 288
+    },
+    {
+     "path": "kappstudio_es.lua",
+     "size": 1138
+    },
+    {
+     "path": "main.lua",
+     "size": 4915
     }
    ]
   },

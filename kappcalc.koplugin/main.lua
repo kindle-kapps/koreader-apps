@@ -165,7 +165,7 @@ function CalcScreen:build()
     local inner = w - 2 * side
     local gap = Screen:scaleBySize(8)
 
-    local title = TextWidget:new{ text = _("Calculator"), face = Font:getFace("cfont", 28), bold = true }
+    local title = TextWidget:new{ text = "K-Calculator", face = Font:getFace("cfont", 28), bold = true }
     local title_h = math.max(title:getSize().h, Screen:scaleBySize(42))
     local title_row = OverlapGroup:new{ dimen = Geom:new{ w = inner, h = title_h }, title }
     if not self.plugin.with_bars then
