@@ -1,0 +1,18 @@
+return {
+    ["Update Apps to version 1.3 and restart KOReader."] = "Actualiza Apps a la versión 1.3 y reinicia KOReader.",
+    ["Tasks"] = "Tareas",
+    ["Shopping"] = "Compra",
+    ["Habits"] = "Hábitos",
+    ["Cancel"] = "Cancelar",
+    ["Save"] = "Guardar",
+    ["Add"] = "Añadir",
+    ["Show all"] = "Ver todo",
+    ["Pending only"] = "Solo pendientes",
+    ["Done"] = "Hecho",
+    ["Edit"] = "Editar",
+    ["Undo"] = "Deshacer",
+    ["Complete"] = "Completar",
+    ["Delete"] = "Borrar",
+    ["Delete “%s”?"] = "¿Borrar «%s»?",
+    ["Nothing here yet"] = "Lista vacía",
+}

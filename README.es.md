@@ -15,6 +15,26 @@ Hecho y probado en un Kindle de 8.ª generación (600×800) con jailbreak, KORea
 | `kappcalc.koplugin` | **Calculadora**. Una calculadora sencilla con teclas grandes: +, −, ×, ÷, porcentaje y cambio de signo, respetando la prioridad de las operaciones. Tras **=**, el siguiente operador sigue a partir del resultado. |
 | `kappmines.koplugin` | **Buscaminas**. Descubre las casillas seguras, marca las minas y mejora tus tiempos. Elige una dificultad o personaliza el tablero. |
 | `kappdoom.koplugin` | **DOOM**. Juega a DOOM, DOOM II o Freedoom en el Kindle básico de 8.ª generación con arranque automático de KOReader. Consulta la [instalación del motor](https://github.com/u0f/kindle-doom#install). |
+| `kappbattery.koplugin` | **K-Battery**. Historial de batería, ritmo de descarga y autonomía estimada. |
+| `kappwrapped.koplugin` | **K-Wrapped**. Tu año lector con gráficas por mes, rachas, día récord y libros más leídos. |
+| `kappdesk.koplugin` | **K-Desk**. Reloj, tiempo a petición, agenda, tareas y objetivo de lectura. |
+| `kappstorage.koplugin` | **K-Storage**. Consulta espacio por formato, archivos grandes y copias idénticas sin borrar nada. |
+| `kapptransfer.koplugin` | **K-Transfer**. Recibe libros mediante QR y un navegador en una red wifi de confianza. |
+| `kappbackup.koplugin` | **K-Backup**. Crea copias locales fechadas del progreso guardado, notas, ajustes, estadísticas y KApps. |
+| `kapptodo.koplugin` | **K-Todo**. Tareas, compra y hábitos diarios con filtros y edición. |
+| `kappcalendar.koplugin` | **K-Calendar**. Calendario mensual, eventos locales y sincronización manual desde documents/calendar.ics. |
+| `kappquotes.koplugin` | **K-Quotes**. Explora subrayados, busca notas y redescubre una cita al día. |
+| `kapprandom.koplugin` | **K-Random**. Elige un libro al azar según estado, tema y tiempo restante estimado. |
+
+Las diez apps K- requieren **Apps 1.3** o posterior. Actualiza primero el lanzador y reinicia KOReader. Estas apps buscan libros en `/mnt/us/documents` del Kindle.
+
+- **K-Battery** guarda hasta 240 muestras, cada media hora mientras KOReader está activo y en cambios de suspensión y carga. La estimación incluye el reposo. Hace falta una bajada de dos puntos en al menos media hora.
+- **K-Wrapped** y **K-Desk** leen las estadísticas guardadas. El recuento anual incluye libros empezados. En K-Desk, toca la meta para cambiarla. El reloj se actualiza con el lector despierto. Solo si solicitas el tiempo se envía la ciudad a wttr.in. La agenda y las tareas se comparten con K-Calendar y K-Todo.
+- **K-Storage** analiza los documentos sin borrar nada. Al pulsar Duplicados compara por SHA-256 los archivos no vacíos del mismo tamaño. Puede tardar con colecciones grandes.
+- **K-Transfer** recibe un libro por envío de hasta 128 MiB. Inicia la recepción, muestra el QR y escanéalo desde el móvil en la misma red. Usa una red de confianza porque HTTP no cifra el envío. El enlace caduca a los diez minutos, al salir o al suspender. No sobrescribe archivos.
+- **K-Backup** crea carpetas en `koreader/backups` con los datos ya guardados, ajustes generales, ajustes Lua de primer nivel, estadísticas, metadatos de lectura y plugins KApps. No incluye los libros ni la carpeta SSH. Los ajustes pueden contener datos privados. Copia la carpeta fechada al ordenador. Para restaurar, cierra KOReader, conserva una copia del estado actual y copia los archivos deseados a sus rutas equivalentes en `koreader` y `documents`. Las carpetas .partial están incompletas.
+- **K-Calendar** vuelve a leer `documents/calendar.ics` al tocar Sincronizar ICS. Reemplaza solo los eventos importados. Admite hasta 2 MiB, fecha de inicio, hora original y título, sin expandir repeticiones ni convertir zonas horarias.
+- **K-Quotes** usa los subrayados ya guardados en el formato de anotaciones actual. **K-Random** busca en título, autor, palabras clave y ruta. El filtro de duración supone dos minutos por página y excluye libros sin paginación conocida.
 
 ## Instalación
 

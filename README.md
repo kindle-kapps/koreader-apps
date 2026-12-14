@@ -15,6 +15,26 @@ Built and tested on a jailbroken Kindle (8th gen, 600×800) running KOReader 202
 | `kappcalc.koplugin` | **Calculadora** ("Calculator"). A simple calculator with big keys: +, −, ×, ÷, percent and sign change, with the usual operator precedence. After **=**, the next operator continues from the result. |
 | `kappmines.koplugin` | **Buscaminas** ("Minesweeper"). Reveal safe squares, flag mines, and beat your best times. Choose a preset or build a custom board. |
 | `kappdoom.koplugin` | **DOOM**. Play DOOM, DOOM II or Freedoom on the 8th-generation Kindle Basic with KOReader autostart. See the [engine setup](https://github.com/u0f/kindle-doom#install). |
+| `kappbattery.koplugin` | **K-Battery**. Battery history, discharge rate and remaining time. |
+| `kappwrapped.koplugin` | **K-Wrapped**. Year in reading with monthly charts, streaks, busiest day and top books. |
+| `kappdesk.koplugin` | **K-Desk**. Live clock, weather on request, events, tasks and reading goal. |
+| `kappstorage.koplugin` | **K-Storage**. Inspect space by format, large files and identical copies without deleting anything. |
+| `kapptransfer.koplugin` | **K-Transfer**. Receive books via QR and a local browser on trusted Wi-Fi. |
+| `kappbackup.koplugin` | **K-Backup**. Create dated local copies of saved progress, annotations, settings, statistics and KApps. |
+| `kapptodo.koplugin` | **K-Todo**. Tasks, shopping and daily habits with filters and editing. |
+| `kappcalendar.koplugin` | **K-Calendar**. Monthly calendar, local events and manual sync from documents/calendar.ics. |
+| `kappquotes.koplugin` | **K-Quotes**. Browse saved highlights, search your notes and revisit a daily quote. |
+| `kapprandom.koplugin` | **K-Random**. Pick a book by reading status, topic and estimated time remaining. |
+
+The ten K- apps require **Apps 1.3** or later. Update the launcher first and restart KOReader. These apps look for books under `/mnt/us/documents` on Kindle.
+
+- **K-Battery** keeps up to 240 samples, taken every half hour while active and on sleep and charging events. The estimate includes sleep and needs a drop of two points over at least half an hour.
+- **K-Wrapped** and **K-Desk** use saved statistics. Annual counts include unfinished books. Tap the goal in K-Desk to change it. The clock updates while awake. Weather requests send the entered city to wttr.in only on demand. Tasks and events come from K-Todo and K-Calendar.
+- **K-Storage** scans documents without deleting files. Duplicates compares SHA-256 hashes of nonempty files with matching sizes and can take time on large libraries.
+- **K-Transfer** receives one book per upload, up to 128 MiB. Start receiving and scan the QR code on the same trusted Wi-Fi network. HTTP is unencrypted. The link expires after ten minutes, on close or on suspend. Existing files are never replaced.
+- **K-Backup** creates dated folders under `koreader/backups` with saved reading metadata, general settings, top-level Lua settings, statistics and KApps plugins. Books and the SSH folder are excluded. Settings may contain private information. Copy the dated folder to a computer. To restore, close KOReader, keep a copy of the current data and copy selected files back to matching paths under `koreader` and `documents`. Folders ending in .partial are incomplete.
+- **K-Calendar** rereads `documents/calendar.ics` on Sync ICS, replacing only imported events. Supports up to 2 MiB, start date, original time and summary, without recurrence expansion or time zone conversion.
+- **K-Quotes** uses saved highlights in the current annotation format. **K-Random** searches title, author, keywords and path. Time filters assume two minutes per page and exclude books without a known page count.
 
 ## Install
 

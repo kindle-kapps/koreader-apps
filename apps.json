@@ -6,7 +6,7 @@
   "description": "Lanzador de apps: muestra en una cuadrícula los plugins marcados como app (kapp = true en su _meta.lua) e instala más desde la tienda.",
   "name_en": "Apps",
   "description_en": "App launcher: shows the plugins marked as apps (kapp = true in their _meta.lua) in a grid and installs more from the store.",
-  "version": "1.2",
+  "version": "1.3",
   "author": "u0f",
   "icon": "icons/apps.svg",
   "files": [
@@ -27,6 +27,10 @@
     "size": 4331
    },
    {
+    "path": "kapps_panel.lua",
+    "size": 8426
+   },
+   {
     "path": "kapps_store.lua",
     "size": 22212
    },
@@ -37,6 +41,64 @@
   ]
  },
  "apps": [
+  {
+   "id": "kappbackup",
+   "name": "K-Backup",
+   "description": "Crea copias locales fechadas del progreso guardado, notas, ajustes, estadísticas y KApps.",
+   "name_en": "K-Backup",
+   "description_en": "Create dated local copies of saved progress, annotations, settings, statistics and KApps.",
+   "version": "1.0",
+   "author": "u0f",
+   "icon": "icon.svg",
+   "order": 120,
+   "files": [
+    {
+     "path": "_meta.lua",
+     "size": 422
+    },
+    {
+     "path": "icon.svg",
+     "size": 231
+    },
+    {
+     "path": "kappbackup_es.lua",
+     "size": 973
+    },
+    {
+     "path": "main.lua",
+     "size": 4528
+    }
+   ]
+  },
+  {
+   "id": "kappbattery",
+   "name": "K-Battery",
+   "description": "Historial de batería, ritmo de descarga y autonomía estimada.",
+   "name_en": "K-Battery",
+   "description_en": "Battery history, discharge rate and remaining time.",
+   "version": "1.0",
+   "author": "u0f",
+   "icon": "icon.svg",
+   "order": 70,
+   "files": [
+    {
+     "path": "_meta.lua",
+     "size": 358
+    },
+    {
+     "path": "icon.svg",
+     "size": 246
+    },
+    {
+     "path": "kappbattery_es.lua",
+     "size": 557
+    },
+    {
+     "path": "main.lua",
+     "size": 3203
+    }
+   ]
+  },
   {
    "id": "kappcalc",
    "name": "Calculadora",
@@ -67,6 +129,64 @@
     {
      "path": "main.lua",
      "size": 10547
+    }
+   ]
+  },
+  {
+   "id": "kappcalendar",
+   "name": "K-Calendar",
+   "description": "Calendario mensual, eventos locales y sincronización manual desde documents/calendar.ics.",
+   "name_en": "K-Calendar",
+   "description_en": "Monthly calendar, local events and manual sync from documents/calendar.ics.",
+   "version": "1.0",
+   "author": "u0f",
+   "icon": "icon.svg",
+   "order": 140,
+   "files": [
+    {
+     "path": "_meta.lua",
+     "size": 412
+    },
+    {
+     "path": "icon.svg",
+     "size": 260
+    },
+    {
+     "path": "kappcalendar_es.lua",
+     "size": 853
+    },
+    {
+     "path": "main.lua",
+     "size": 5473
+    }
+   ]
+  },
+  {
+   "id": "kappdesk",
+   "name": "K-Desk",
+   "description": "Reloj, tiempo a petición, agenda, tareas y objetivo de lectura.",
+   "name_en": "K-Desk",
+   "description_en": "Live clock, weather on request, events, tasks and reading goal.",
+   "version": "1.0",
+   "author": "u0f",
+   "icon": "icon.svg",
+   "order": 90,
+   "files": [
+    {
+     "path": "_meta.lua",
+     "size": 365
+    },
+    {
+     "path": "icon.svg",
+     "size": 241
+    },
+    {
+     "path": "kappdesk_es.lua",
+     "size": 592
+    },
+    {
+     "path": "main.lua",
+     "size": 4260
     }
    ]
   },
@@ -223,6 +343,64 @@
    ]
   },
   {
+   "id": "kappquotes",
+   "name": "K-Quotes",
+   "description": "Explora subrayados, busca notas y redescubre una cita al día.",
+   "name_en": "K-Quotes",
+   "description_en": "Browse saved highlights, search your notes and revisit a daily quote.",
+   "version": "1.0",
+   "author": "u0f",
+   "icon": "icon.svg",
+   "order": 150,
+   "files": [
+    {
+     "path": "_meta.lua",
+     "size": 374
+    },
+    {
+     "path": "icon.svg",
+     "size": 246
+    },
+    {
+     "path": "kappquotes_es.lua",
+     "size": 516
+    },
+    {
+     "path": "main.lua",
+     "size": 2411
+    }
+   ]
+  },
+  {
+   "id": "kapprandom",
+   "name": "K-Random",
+   "description": "Elige un libro al azar según estado, tema y tiempo restante estimado.",
+   "name_en": "K-Random",
+   "description_en": "Pick a book by reading status, topic and estimated time remaining.",
+   "version": "1.0",
+   "author": "u0f",
+   "icon": "icon.svg",
+   "order": 160,
+   "files": [
+    {
+     "path": "_meta.lua",
+     "size": 379
+    },
+    {
+     "path": "icon.svg",
+     "size": 274
+    },
+    {
+     "path": "kapprandom_es.lua",
+     "size": 963
+    },
+    {
+     "path": "main.lua",
+     "size": 3698
+    }
+   ]
+  },
+  {
    "id": "kappreposo",
    "name": "Reposo",
    "description": "Elige qué muestra el Kindle al apagar la pantalla: la portada del libro, tu progreso, información del Kindle, una imagen de internet o tus propias imágenes.",
@@ -272,6 +450,126 @@
     {
      "path": "main.lua",
      "size": 33235
+    }
+   ]
+  },
+  {
+   "id": "kappstorage",
+   "name": "K-Storage",
+   "description": "Consulta espacio por formato, archivos grandes y copias idénticas sin borrar nada.",
+   "name_en": "K-Storage",
+   "description_en": "Inspect space by format, large files and identical copies without deleting anything.",
+   "version": "1.0",
+   "author": "u0f",
+   "icon": "icon.svg",
+   "order": 100,
+   "files": [
+    {
+     "path": "_meta.lua",
+     "size": 412
+    },
+    {
+     "path": "icon.svg",
+     "size": 239
+    },
+    {
+     "path": "kappstorage_es.lua",
+     "size": 582
+    },
+    {
+     "path": "main.lua",
+     "size": 3870
+    }
+   ]
+  },
+  {
+   "id": "kapptodo",
+   "name": "K-Todo",
+   "description": "Tareas, compra y hábitos diarios con filtros y edición.",
+   "name_en": "K-Todo",
+   "description_en": "Tasks, shopping and daily habits with filters and editing.",
+   "version": "1.0",
+   "author": "u0f",
+   "icon": "icon.svg",
+   "order": 130,
+   "files": [
+    {
+     "path": "_meta.lua",
+     "size": 354
+    },
+    {
+     "path": "icon.svg",
+     "size": 264
+    },
+    {
+     "path": "kapptodo_es.lua",
+     "size": 589
+    },
+    {
+     "path": "main.lua",
+     "size": 2601
+    }
+   ]
+  },
+  {
+   "id": "kapptransfer",
+   "name": "K-Transfer",
+   "description": "Recibe libros mediante QR y un navegador en una red wifi de confianza.",
+   "name_en": "K-Transfer",
+   "description_en": "Receive books via QR and a local browser on trusted Wi-Fi.",
+   "version": "1.1",
+   "author": "u0f",
+   "icon": "icon.svg",
+   "order": 110,
+   "files": [
+    {
+     "path": "_meta.lua",
+     "size": 375
+    },
+    {
+     "path": "icon.svg",
+     "size": 234
+    },
+    {
+     "path": "kapptransfer_es.lua",
+     "size": 675
+    },
+    {
+     "path": "kapptransfer_server.lua",
+     "size": 5131
+    },
+    {
+     "path": "main.lua",
+     "size": 4055
+    }
+   ]
+  },
+  {
+   "id": "kappwrapped",
+   "name": "K-Wrapped",
+   "description": "Tu año lector con gráficas por mes, rachas, día récord y libros más leídos.",
+   "name_en": "K-Wrapped",
+   "description_en": "Year in reading with monthly charts, streaks, busiest day and top books.",
+   "version": "1.0",
+   "author": "u0f",
+   "icon": "icon.svg",
+   "order": 80,
+   "files": [
+    {
+     "path": "_meta.lua",
+     "size": 397
+    },
+    {
+     "path": "icon.svg",
+     "size": 235
+    },
+    {
+     "path": "kappwrapped_es.lua",
+     "size": 497
+    },
+    {
+     "path": "main.lua",
+     "size": 4573
     }
    ]
   }
