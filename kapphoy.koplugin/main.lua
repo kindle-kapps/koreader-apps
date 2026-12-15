@@ -42,15 +42,22 @@ function App:onKAppLaunch()
         end
     end
     read()
+    local function mirror()
+        UIManager:show(require("kapphoy_mirror"):new{
+            hint=_("Start sharing in Kindle Manager. Tap to exit."),
+        },"full")
+    end
     function p:render()
-        self:row({_("Refresh"),function() read();self:refresh() end},
+        self.extra={{_("Refresh"),function() read();self:refresh() end},
             {paused and _("Resume") or _("Pause"),function() paused=not paused;self:refresh() end},
-            {_("Setup"),function() self:view("K-Dashboard",_("Run tools/KApps-PC.ps1 on Windows with -Mode Dashboard -Kindle followed by the reader address. Use -Status for a message. Stop with Ctrl+C.")) end})
+            {_("Setup"),function() self:view("K-Dashboard",_("Open K-Apps in Kindle Manager and start PC stats or screen sharing. Tap the shared screen to return.")) end}}
+        self:row({_("PC screen"),mirror,role="primary"},{paused and _("Resume") or _("Pause"),self.extra[2][2],role="tools"})
+        if not Panel.options then self:row(self.extra[1],self.extra[3]) end
         local d=samples[1]
-        if not d then self:row(_("Waiting for the PC companion"));return end
+        if not d then self:row(_("Waiting for the PC companion")); self:row({_("Setup"),self.extra[3][2],role="primary"}); return end
         local age=os.time()-d.at
         local state=math.abs(age)>math.max(90,3*d.interval) and _("Stale data") or _("Recent data")
-        self:row({state,nil,os.date("%d/%m %H:%M:%S",d.at)})
+        self:row({paused and _("Pause") or state,nil,os.date("%d/%m %H:%M:%S",d.at),role="hero"})
         for _i,key in ipairs({"cpu","ram","disk"}) do
             local value=math.min(100,d[key])
             self:row({(key=="disk" and _("System drive") or key:upper()).."   "..value.." %",nil,nil,false,20,value/100})
@@ -67,11 +74,16 @@ function App:onKAppLaunch()
     end
     local function poll()
         if p.closed then return end
-        if not paused and UIManager:getTopmostVisibleWidget()==p then read();p:refresh() end
-        UIManager:scheduleIn(15,poll)
+        if not paused and UIManager:getTopmostVisibleWidget()==p then
+            local prev=samples[1]
+            read()
+            local d=samples[1]
+            if prev~=d or (d and os.time()-d.at>=math.max(90,3*d.interval) and os.time()-d.at<math.max(90,3*d.interval)+16) then p:refresh() end
+        end
+        UIManager:scheduleIn(5,poll)
     end
     function p:cleanup() UIManager:unschedule(poll) end
-    UIManager:scheduleIn(15,poll)
+    UIManager:scheduleIn(5,poll)
     p:show()
     return true
 end

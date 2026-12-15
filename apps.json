@@ -6,7 +6,7 @@
   "description": "Lanzador de apps: muestra en una cuadrícula los plugins marcados como app (kapp = true en su _meta.lua) e instala más desde la tienda.",
   "name_en": "K-Apps",
   "description_en": "App launcher: shows the plugins marked as apps (kapp = true in their _meta.lua) in a grid and installs more from the store.",
-  "version": "1.6",
+  "version": "1.7",
   "author": "u0f",
   "icon": "icons/apps.svg",
   "files": [
@@ -36,7 +36,7 @@
    },
    {
     "path": "main.lua",
-    "size": 29842
+    "size": 30688
    },
    {
     "path": "previews/kappbackup.png",
@@ -65,6 +65,10 @@
    {
     "path": "previews/kappdiagnostics.png",
     "size": 13859
+   },
+   {
+    "path": "previews/kappdiscover.png",
+    "size": 12996
    },
    {
     "path": "previews/kappdoom.png",
@@ -107,8 +111,16 @@
     "size": 9953
    },
    {
+    "path": "previews/kappremote.png",
+    "size": 14306
+   },
+   {
     "path": "previews/kappreposo.png",
     "size": 20941
+   },
+   {
+    "path": "previews/kappriftbound.png",
+    "size": 11184
    },
    {
     "path": "previews/kapps.png",
@@ -129,6 +141,10 @@
    {
     "path": "previews/kapptransfer.png",
     "size": 10145
+   },
+   {
+    "path": "previews/kappwiki.png",
+    "size": 9086
    },
    {
     "path": "previews/kappwrapped.png",
@@ -345,6 +361,35 @@
    ]
   },
   {
+   "id": "kappdiscover",
+   "name": "K-Discover",
+   "description": "Explora libros en Open Library, lee sinopsis y guarda tu lista de deseos.",
+   "name_en": "K-Discover",
+   "description_en": "Explore books on Open Library, read summaries and save a wishlist.",
+   "version": "1.0",
+   "author": "u0f",
+   "icon": "icon.svg",
+   "order": 250,
+   "files": [
+    {
+     "path": "_meta.lua",
+     "size": 386
+    },
+    {
+     "path": "icon.svg",
+     "size": 285
+    },
+    {
+     "path": "kappdiscover_es.lua",
+     "size": 1127
+    },
+    {
+     "path": "main.lua",
+     "size": 5888
+    }
+   ]
+  },
+  {
    "id": "kappdoom",
    "name": "K-DOOM",
    "description": "Juega a DOOM o Freedoom en el Kindle y vuelve a KOReader al salir.",
@@ -413,17 +458,17 @@
   {
    "id": "kapphoy",
    "name": "K-Dashboard",
-   "description": "Actividad, estado y consumo del PC por SSH.",
+   "description": "Estadísticas del PC y pantalla compartida desde Kindle Manager.",
    "name_en": "K-Dashboard",
-   "description_en": "Live PC metrics, status and recent activity over SSH.",
-   "version": "2.0",
+   "description_en": "Live PC metrics and screen sharing from Kindle Manager.",
+   "version": "2.1",
    "author": "u0f",
    "icon": "icon.svg",
    "order": 10,
    "files": [
     {
      "path": "_meta.lua",
-     "size": 344
+     "size": 367
     },
     {
      "path": "icon.svg",
@@ -431,11 +476,15 @@
     },
     {
      "path": "kapphoy_es.lua",
-     "size": 867
+     "size": 1231
+    },
+    {
+     "path": "kapphoy_mirror.lua",
+     "size": 2354
     },
     {
      "path": "main.lua",
-     "size": 3619
+     "size": 4272
     }
    ]
   },
@@ -683,6 +732,35 @@
    ]
   },
   {
+   "id": "kappremote",
+   "name": "K-Remote",
+   "description": "Controla música, presentaciones y ventanas del PC por SSH.",
+   "name_en": "K-Remote",
+   "description_en": "Control media, slides and windows on your PC over SSH.",
+   "version": "1.1",
+   "author": "u0f",
+   "icon": "icon.svg",
+   "order": 270,
+   "files": [
+    {
+     "path": "_meta.lua",
+     "size": 356
+    },
+    {
+     "path": "icon.svg",
+     "size": 247
+    },
+    {
+     "path": "kappremote_es.lua",
+     "size": 1383
+    },
+    {
+     "path": "main.lua",
+     "size": 5069
+    }
+   ]
+  },
+  {
    "id": "kappreposo",
    "name": "K-Sleep",
    "description": "Elige qué muestra el Kindle al apagar la pantalla: la portada del libro, tu progreso, información del Kindle, una imagen de internet o tus propias imágenes.",
@@ -732,6 +810,39 @@
     {
      "path": "main.lua",
      "size": 33728
+    }
+   ]
+  },
+  {
+   "id": "kappriftbound",
+   "name": "K-Riftbound",
+   "description": "Lleva el marcador de un duelo 1 contra 1, busca cartas en Riftcodex y crea mazos.",
+   "name_en": "K-Riftbound",
+   "description_en": "Track a 1v1 duel, find cards on Riftcodex and build decks.",
+   "version": "1.0",
+   "author": "u0f",
+   "icon": "icon.svg",
+   "order": 280,
+   "files": [
+    {
+     "path": "_meta.lua",
+     "size": 388
+    },
+    {
+     "path": "icon.svg",
+     "size": 244
+    },
+    {
+     "path": "kappriftbound_board.lua",
+     "size": 4748
+    },
+    {
+     "path": "kappriftbound_es.lua",
+     "size": 2265
+    },
+    {
+     "path": "main.lua",
+     "size": 8620
     }
    ]
   },
@@ -852,6 +963,35 @@
     {
      "path": "main.lua",
      "size": 4055
+    }
+   ]
+  },
+  {
+   "id": "kappwiki",
+   "name": "K-Wiki",
+   "description": "Busca en Wikipedia en español o inglés y guarda artículos sin conexión.",
+   "name_en": "K-Wiki",
+   "description_en": "Search Wikipedia in English or Spanish and save articles offline.",
+   "version": "1.0",
+   "author": "u0f",
+   "icon": "icon.svg",
+   "order": 260,
+   "files": [
+    {
+     "path": "_meta.lua",
+     "size": 379
+    },
+    {
+     "path": "icon.svg",
+     "size": 283
+    },
+    {
+     "path": "kappwiki_es.lua",
+     "size": 1120
+    },
+    {
+     "path": "main.lua",
+     "size": 6306
     }
    ]
   },

@@ -666,6 +666,23 @@ end
 function KApps:onKAppsOpen()
     -- If already open (e.g. when tapping the tab again), do not duplicate it.
     if self.screen and UIManager:isWidgetShown(self.screen) then return true end
+    -- Apply one pending Manager change while KOReader owns its live settings.
+    local path=require("datastorage"):getSettingsDir().."/kapps-manager.json"
+    local file=io.open(path,"rb")
+    if file then
+        local raw=file:read(4096)
+        file:close()
+        local ok,c=pcall(require("json").decode,raw)
+        if ok and type(c)=="table" then
+            if c.columns==3 or c.columns==4 then setPref("columns",c.columns) end
+            if c.sort=="default" or c.sort=="name" or c.sort=="recent" then setPref("sort",c.sort) end
+            if type(c.versions)=="boolean" then setPref("show_version",c.versions) end
+            if c.language=="auto" or c.language=="es" or c.language=="en" then
+                G_reader_settings:saveSetting("kapps_language",c.language)
+            end
+            os.remove(path)
+        end
+    end
     self.screen = AppsScreen:new{ launcher = self }
     UIManager:show(self.screen)
     return true

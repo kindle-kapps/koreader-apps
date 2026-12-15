@@ -1,11 +1,11 @@
 return {
     fullname = "K-Dashboard",
-    description = [[Actividad, estado y consumo del PC por SSH.]],
+    description = [[Estadísticas del PC y pantalla compartida desde Kindle Manager.]],
     kapp_name_en = "K-Dashboard",
-    kapp_description_en = [[Live PC metrics, status and recent activity over SSH.]],
+    kapp_description_en = [[Live PC metrics and screen sharing from Kindle Manager.]],
     kapp = true,
     kapp_order = 10,
-    kapp_version = "2.0",
+    kapp_version = "2.1",
     kapp_author = "u0f",
     kapp_icon = "icon.svg",
 }

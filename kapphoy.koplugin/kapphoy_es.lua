@@ -1,4 +1,7 @@
 return {
+    ["PC screen"] = "Pantalla del PC",
+    ["Start sharing in Kindle Manager. Tap to exit."] = "Comparte desde Kindle Manager. Toca para salir.",
+    ["Open K-Apps in Kindle Manager and start PC stats or screen sharing. Tap the shared screen to return."] = "Abre K-Apps en Kindle Manager y activa estadísticas o comparte pantalla. Toca la pantalla para volver.",
     ["Update Apps to version 1.4 and restart KOReader."] = "Actualiza Apps a la versión 1.4 y reinicia KOReader.",
     ["Refresh"] = "Actualizar",
     ["Resume"] = "Continuar",

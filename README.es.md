@@ -32,6 +32,14 @@ Hecho y probado en un Kindle de 8.ª generación (600×800) con jailbreak, KORea
 | `kapptodo.koplugin` | **K-Todo**. Tareas, compra y hábitos diarios con filtros y edición. |
 | `kapptransfer.koplugin` | **K-Transfer**. Recibe libros mediante QR y un navegador en una red wifi de confianza. |
 | `kappwrapped.koplugin` | **K-Wrapped**. Tu año lector con gráficas por mes, rachas, día récord y libros más leídos. |
+| `kappdiscover.koplugin` | **K-Discover**. Busca títulos, autores, géneros e ISBN en Open Library. Guarda tu lista de deseos y lee las sinopsis disponibles. |
+| `kappwiki.koplugin` | **K-Wiki**. Busca en Wikipedia en español o inglés y guarda el texto de los artículos para leer sin conexión. |
+| `kappremote.koplugin` | **K-Remote**. Controla música, presentaciones y ventanas de Windows con un panel de seis botones personalizables. |
+| `kappriftbound.koplugin` | **K-Riftbound**. Lleva el marcador de un duelo 1 contra 1, busca cartas en Riftcodex, guarda favoritas y crea mazos. |
+
+En K-Riftbound, toca un nombre para cambiarlo. Cada jugador toca su izquierda para restar y su derecha para sumar. Toca un campo para tomar o soltar el control. Los puntos se anotan a mano, incluido el último. Busca cartas por su nombre en inglés. Las cartas guardadas conservan el texto sin conexión. Las imágenes necesitan wifi.
+
+K-Discover y K-Wiki envían las búsquedas al servicio elegido cuando lo solicitas. Abre la sinopsis antes de guardar el libro para conservarla sin conexión. K-Wiki guarda el texto en la carpeta de ajustes de KOReader. Elimina la copia local para volver a descargar el artículo actualizado.
 
 Actualiza primero el lanzador a **K-Apps 1.4** y reinicia KOReader. Se conservan los identificadores, las apps fijadas y los ajustes. K-System sustituye a K-Battery y K-Explorer a K-Storage. El resumen de Hoy pasa a K-Desk. El antiguo plugin de Hoy ofrece ahora K-Dashboard para el PC. La biblioteca está en `/mnt/us/documents`.
 
@@ -45,13 +53,20 @@ Actualiza primero el lanzador a **K-Apps 1.4** y reinicia KOReader. Se conservan
 
 ## Conexión con Windows
 
+En [Kindle Manager](https://github.com/u0f/kindle-manager) 0.5.0 o posterior, abre **K-Apps → Conexión con PC** para enviar estadísticas, compartir una ventana, activar K-Remote o intercambiar texto sin usar la terminal. Para ver una ventana en el lector, elige **K-Dashboard → Pantalla del PC**. Pulsa Detener en Manager para finalizar el envío. El catálogo y la configuración del lanzador están en la misma sección.
+
+### Alternativa por terminal
+
 Usa [tools/KApps-PC.ps1](tools/KApps-PC.ps1) en PowerShell con un Kindle ya emparejado mediante OpenSSH. El ZIP incluye el script en PC. Activa wifi y SSH en KOReader, sustituye IP_KINDLE por la dirección del lector y ejecuta el comando elegido desde la carpeta del script. Puedes ajustar la clave y el puerto con -Key y -Port.
 
 ```powershell
 .\KApps-PC.ps1 -Mode Dashboard -Kindle IP_KINDLE -Status "Compilando"
 .\KApps-PC.ps1 -Mode Send -Kindle IP_KINDLE
 .\KApps-PC.ps1 -Mode Receive -Kindle IP_KINDLE
+.\KApps-PC.ps1 -Mode Remote -Kindle IP_KINDLE
 ```
+
+Remote funciona hasta que pulses Ctrl+C. Deja en primer plano la aplicación que quieras controlar. Los botones de presentación envían teclas a la ventana activa. Usa `-DryRun` para ver las acciones sin pulsar teclas. En **Mi panel → Editar**, toca un botón y elige su sustituto en un perfil. Solo se admiten los atajos predefinidos en el script.
 
 Dashboard envía CPU, memoria, disco, número de procesos, tiempo encendido y un mensaje opcional cada 30 segundos hasta pulsar Ctrl+C. Con -Once solo envía una muestra. K-Dashboard conserva la última en disco e indica si está desactualizada. Send envía el texto del portapapeles de Windows. Pulsa Desde PC en K-Clipboard para recogerlo. Para el sentido inverso pulsa Hacia PC y ejecuta Receive. Los archivos de intercambio son de texto plano (máximo 32 KiB). Los textos fijados se guardan en los ajustes y en las copias de seguridad. Evita fijar secretos.
 
