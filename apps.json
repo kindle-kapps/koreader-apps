@@ -6,7 +6,7 @@
   "description": "Lanzador de apps: muestra en una cuadrícula los plugins marcados como app (kapp = true en su _meta.lua) e instala más desde la tienda.",
   "name_en": "K-Apps",
   "description_en": "App launcher: shows the plugins marked as apps (kapp = true in their _meta.lua) in a grid and installs more from the store.",
-  "version": "1.4",
+  "version": "1.6",
   "author": "u0f",
   "icon": "icons/apps.svg",
   "files": [
@@ -24,7 +24,7 @@
    },
    {
     "path": "kapps_es.lua",
-    "size": 4331
+    "size": 6218
    },
    {
     "path": "kapps_panel.lua",
@@ -32,11 +32,107 @@
    },
    {
     "path": "kapps_store.lua",
-    "size": 22212
+    "size": 29056
    },
    {
     "path": "main.lua",
-    "size": 27041
+    "size": 29842
+   },
+   {
+    "path": "previews/kappbackup.png",
+    "size": 6858
+   },
+   {
+    "path": "previews/kappbattery.png",
+    "size": 11788
+   },
+   {
+    "path": "previews/kappcalc.png",
+    "size": 11335
+   },
+   {
+    "path": "previews/kappcalendar.png",
+    "size": 12434
+   },
+   {
+    "path": "previews/kappclipboard.png",
+    "size": 12581
+   },
+   {
+    "path": "previews/kappdesk.png",
+    "size": 17970
+   },
+   {
+    "path": "previews/kappdiagnostics.png",
+    "size": 13859
+   },
+   {
+    "path": "previews/kappdoom.png",
+    "size": 9504
+   },
+   {
+    "path": "previews/kappfonts.png",
+    "size": 23564
+   },
+   {
+    "path": "previews/kapphoy.png",
+    "size": 15191
+   },
+   {
+    "path": "previews/kapplogs.png",
+    "size": 13415
+   },
+   {
+    "path": "previews/kappmagic.png",
+    "size": 8091
+   },
+   {
+    "path": "previews/kappmines.png",
+    "size": 7746
+   },
+   {
+    "path": "previews/kapppet.png",
+    "size": 14069
+   },
+   {
+    "path": "previews/kappprensa.png",
+    "size": 31709
+   },
+   {
+    "path": "previews/kappquotes.png",
+    "size": 10419
+   },
+   {
+    "path": "previews/kapprandom.png",
+    "size": 9953
+   },
+   {
+    "path": "previews/kappreposo.png",
+    "size": 20941
+   },
+   {
+    "path": "previews/kapps.png",
+    "size": 19085
+   },
+   {
+    "path": "previews/kappstorage.png",
+    "size": 12960
+   },
+   {
+    "path": "previews/kappstudio.png",
+    "size": 14475
+   },
+   {
+    "path": "previews/kapptodo.png",
+    "size": 13117
+   },
+   {
+    "path": "previews/kapptransfer.png",
+    "size": 10145
+   },
+   {
+    "path": "previews/kappwrapped.png",
+    "size": 15480
    }
   ]
  },

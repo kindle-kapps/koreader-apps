@@ -30,8 +30,6 @@ local InfoMessage = require("ui/widget/infomessage")
 local InputContainer = require("ui/widget/container/inputcontainer")
 local LeftContainer = require("ui/widget/container/leftcontainer")
 local NetworkMgr = require("ui/network/manager")
-local OverlapGroup = require("ui/widget/overlapgroup")
-local RightContainer = require("ui/widget/container/rightcontainer")
 local Size = require("ui/size")
 local TextBoxWidget = require("ui/widget/textboxwidget")
 local TextWidget = require("ui/widget/textwidget")
@@ -241,7 +239,7 @@ function StoreScreen:init()
         self.key_events.Close = { { Device.input.group.Back } }
     end
     self.ges_events.Swipe = { GestureRange:new{ ges = "swipe", range = function() return self.dimen end } }
-    self.page = 1
+    self.page, self.tab = 1, 1
     self.apps = nil
     self.status = _("Connecting to GitHub…")
     self.body = FrameContainer:new{
@@ -262,7 +260,9 @@ function StoreScreen:contentHeight()
 end
 
 function StoreScreen:refresh()
+    local previous = self.body[1]
     self.body[1] = self:build()
+    previous:free()
     UIManager:setDirty(self, "ui")
 end
 
@@ -279,10 +279,14 @@ function StoreScreen:load()
             -- App icons (small), cached.
             mkdirs(ICON_CACHE)
             for _k, app in ipairs(list) do
-                if app.icon and safePath(app.icon) and app.icon:match("%.svg$") then
-                    local file = ICON_CACHE .. "/" .. app.id .. ".svg"
-                    local svg = fetch(RAW .. app.id .. ".koplugin/" .. app.icon)
-                    if svg and writeFile(file, svg) then app.icon_file = file end
+                if not self.installed[app.id] and safePath(app.icon) and app.icon:match("%.svg$") then
+                    local file = ICON_CACHE .. "/" .. app.id .. "-" .. tostring(app.version):gsub("[^%w.]", "") .. ".svg"
+                    if lfs.attributes(file, "mode") == "file" then
+                        app.icon_file = file
+                    else
+                        local svg = fetch(RAW .. app.id .. ".koplugin/" .. app.icon)
+                        if svg and writeFile(file, svg) then app.icon_file = file end
+                    end
                 end
             end
             return list
@@ -327,215 +331,351 @@ function StoreScreen:install(app, installed)
     end)
 end
 
-function StoreScreen:buildCard(app, installed, w, h)
-    local pad = Screen:scaleBySize(10)
-    local icon_sz = Screen:scaleBySize(48)
-    local btn_w = Screen:scaleBySize(120)
-    local text_w = w - 2 * pad - 2 * Size.border.thin - icon_sz - btn_w - 2 * pad
+local function px(n) return Screen:scaleBySize(n) end
+local function gap(n) return VerticalSpan:new{ width = n } end
+local function space(n) return HorizontalSpan:new{ width = n } end
+local function center(w, h, child)
+    return CenterContainer:new{ dimen = Geom:new{ w = w, h = h }, child }
+end
 
-    local by = {}
-    local update = installed and installed.version and versionNewer(app.version, installed.version)
-    if update then by[#by + 1] = "v" .. installed.version .. " → v" .. app.version
-    elseif app.version then by[#by + 1] = "v" .. app.version end
-    if app.author then by[#by + 1] = string.format(_("by %s"), app.author) end
-    local state, action
-    if update then
-        state = _("Update available")
-        action = _("Update")
-    elseif installed then
-        state = _("Installed")
-    else
-        action = _("Install")
-    end
-    if state then by[#by + 1] = state end
-
-    local icon = installed and installed.icon or app.icon_file or (self.launcher.path .. "/icons/app.svg")
-    local right
-    if action then
-        right = Button:new{
-            text = action, width = btn_w,
-            bordersize = Size.border.thick, radius = Size.radius.button,
-            text_font_size = 16, text_font_bold = true,
-            callback = function() self:install(app, installed) end,
-        }
-    else
-        right = TextWidget:new{
-            text = "✓", face = Font:getFace("cfont", 22),
-            fgcolor = Blitbuffer.COLOR_DARK_GRAY,
-        }
-    end
-    local inner_h = h - 2 * pad - 2 * Size.border.thin
-    local info = VerticalGroup:new{
-        align = "left",
-        TextWidget:new{ text = title(app), face = Font:getFace("cfont", 19), bold = true, max_width = text_w },
-        VerticalSpan:new{ width = Screen:scaleBySize(2) },
-        TextBoxWidget:new{
-            text = table.concat(by, " · "), face = Font:getFace("x_smallinfofont"),
-            fgcolor = Blitbuffer.COLOR_DARK_GRAY, width = text_w,
-            height = Screen:scaleBySize(48), height_adjust = true, height_overflow_show_ellipsis = true,
-        },
-        VerticalSpan:new{ width = Screen:scaleBySize(4) },
-    }
-    local desc_h = math.max(Screen:scaleBySize(20), inner_h - info:getSize().h)
-    info = VerticalGroup:new{
-        align = "left",
-        info,
-        TextBoxWidget:new{
-            text = description(app), face = Font:getFace("cfont", 15), width = text_w,
-            height = desc_h, height_overflow_show_ellipsis = true,
-        },
-    }
-    return FrameContainer:new{
-        width = w, height = h,
-        padding = pad, margin = 0,
-        bordersize = Size.border.thin, color = Blitbuffer.COLOR_GRAY,
-        radius = Size.radius.window,
-        background = Blitbuffer.COLOR_WHITE,
-        HorizontalGroup:new{
-            align = "top",
-            ImageWidget:new{
-                file = icon, width = icon_sz, height = icon_sz, is_icon = true, alpha = true,
-            },
-            HorizontalSpan:new{ width = pad },
-            info,
-            HorizontalSpan:new{ width = pad },
-            CenterContainer:new{ dimen = Geom:new{ w = btn_w, h = inner_h }, right },
-        },
+local function label(text, size, w, bold, color)
+    return TextWidget:new{
+        text = text, face = Font:getFace("cfont", size), max_width = w,
+        bold = bold, fgcolor = color or Blitbuffer.COLOR_BLACK,
     }
 end
 
-function StoreScreen:build()
-    local w, h = Screen:getWidth(), self:contentHeight()
-    local side = Screen:scaleBySize(16)
-    local inner_w = w - 2 * side
-    local installed = {}
-    for _k, a in ipairs(self.scan()) do installed[a.name] = a end
-    -- The launcher itself is not a grid app: read its version separately.
-    local ok_meta, meta = pcall(dofile, self.launcher.path .. "/_meta.lua")
-    installed.kapps = {
-        dir = self.launcher.path,
-        version = ok_meta and type(meta) == "table" and meta.kapp_version or "0",
-        icon = self.launcher.path .. "/icons/apps.svg",
+local gray = Blitbuffer.COLOR_DARK_GRAY
+local function frame(child, selected, radius)
+    return FrameContainer:new{
+        padding = 0, margin = 0, bordersize = Size.border.thin,
+        radius = radius or Size.radius.window, color = selected and Blitbuffer.COLOR_BLACK or Blitbuffer.COLOR_GRAY,
+        background = selected and Blitbuffer.COLOR_BLACK or Blitbuffer.COLOR_WHITE, child,
     }
+end
+
+local TapArea = InputContainer:extend{}
+function TapArea:init()
+    local size = self[1]:getSize()
+    self.dimen = Geom:new{ w = size.w, h = size.h }
+    self.ges_events.Tap = { GestureRange:new{ ges = "tap", range = function() return self.dimen end } }
+end
+function TapArea:onTap()
+    self.callback()
+    return true
+end
+
+local function tap(child, callback)
+    return TapArea:new{ child, callback = callback }
+end
+
+local function action(text, w, selected, callback)
+    local inner = w - 2 * Size.border.thin
+    return tap(frame(center(inner, px(42), label(text, 16, inner - px(6), true,
+        selected and Blitbuffer.COLOR_WHITE or Blitbuffer.COLOR_BLACK)), selected, Size.radius.button), callback)
+end
+
+local function updateAvailable(app, local_app)
+    return local_app and local_app.version and versionNewer(app.version, local_app.version)
+end
+
+local function version(app, local_app)
+    if updateAvailable(app, local_app) then
+        return "v" .. local_app.version .. " → v" .. app.version
+    end
+    local v = local_app and local_app.version or app.version
+    return v and ("v" .. v) or ""
+end
+
+-- Keep local-only plugins manageable even when the network is unavailable.
+function StoreScreen:inventory()
+    self.installed, self.catalog = {}, {}
+    for _i, app in ipairs(self.apps or {}) do self.catalog[app.id] = app end
+    local installed = self.scan()
+    local ok, meta = pcall(dofile, self.launcher.path .. "/_meta.lua")
+    if ok and type(meta) == "table" then
+        installed[#installed + 1] = {
+            name = "kapps", title = meta.fullname, title_en = meta.kapp_name_en,
+            description = meta.description, description_en = meta.kapp_description_en,
+            version = meta.kapp_version, author = meta.kapp_author, dir = self.launcher.path,
+            icon = self.launcher.path .. "/icons/apps.svg",
+        }
+    end
+    self.library, self.updates = {}, {}
+    for _i, item in ipairs(installed) do
+        local id = item.name
+        self.installed[id] = item
+        local app = self.catalog[id] or {
+            id = id, name = item.title, name_en = item.title_en, version = item.version,
+            description = item.description, description_en = item.description_en, author = item.author,
+        }
+        self.catalog[id] = app
+        self.library[#self.library + 1] = app
+        if updateAvailable(app, item) then self.updates[#self.updates + 1] = app end
+    end
+    local function byName(a, b) return title(a) < title(b) end
+    table.sort(self.library, byName)
+    table.sort(self.updates, byName)
+    if self.detail and not self.catalog[self.detail] then self.detail, self.zoom = nil, false end
+end
+
+local collections = {
+    { "Reading", "kappprensa", "kappquotes", "kapprandom" },
+    { "Plan your day", "kappdesk", "kapptodo", "kappcalendar" },
+    { "Games", "kapppet", "kappmines", "kappdoom" },
+    { "Tools", "kappcalc", "kappclipboard", "kappmagic" },
+    { "Personalization", "kappreposo", "kappstudio", "kappfonts" },
+    { "Files and backups", "kappstorage", "kapptransfer", "kappbackup" },
+    { "Activity and battery", "kappwrapped", "kappbattery", "kapphoy" },
+    { "Maintenance", "kappdiagnostics", "kapplogs", "kapps" },
+}
+
+function StoreScreen:shelves()
+    local rows, remaining = {}, {}
+    for _i, app in ipairs(self.apps) do remaining[app.id] = app end
+    for _i, group in ipairs(collections) do
+        local row = { heading = _(group[1]) }
+        for j = 2, #group do
+            local id = group[j]
+            if remaining[id] then
+                row[#row + 1], remaining[id] = remaining[id], nil
+            end
+        end
+        if #row > 0 then rows[#rows + 1] = row end
+    end
+    local extra
+    for _i, app in ipairs(self.apps) do
+        if remaining[app.id] then
+            if not extra or #extra == 3 then
+                extra = { heading = _("More apps") }
+                rows[#rows + 1] = extra
+            end
+            extra[#extra + 1] = app
+        end
+    end
+    return rows
+end
+
+function StoreScreen:icon(app, size)
+    local item = self.installed[app.id]
+    return ImageWidget:new{
+        file = item and item.icon or app.icon_file or self.launcher.path .. "/icons/app.svg",
+        width = size, height = size, is_icon = true, alpha = true,
+    }
+end
+
+-- Bundled 600 × 800 samples are available offline. Unknown apps use their icon.
+function StoreScreen:preview(app, w, h)
+    local file = self.launcher.path .. "/previews/" .. app.id .. ".png"
+    if not app.id:match("^[%w_]+$") or lfs.attributes(file, "mode") ~= "file" then return end
+    local width = math.floor(math.min(w, h * 0.75))
+    return ImageWidget:new{ file = file, width = width, height = math.floor(width * 4 / 3), is_icon = true }
+end
+
+function StoreScreen:card(app, w, h)
+    local item = self.installed[app.id]
+    local update = updateAvailable(app, item)
+    local state = update and _("Update available") or item and _("Installed") or _("Install")
+    local inside = w - 2 * Size.border.thin
+    local caption = VerticalGroup:new{ align = "center",
+        HorizontalGroup:new{ align = "center", self:icon(app, px(21)), space(px(5)),
+            label(title(app), 16, inside - px(32), true),
+        },
+        label(state, 14, inside, update, gray),
+    }
+    local image_h = h - caption:getSize().h - px(12) - 2 * Size.border.thin
+    local image = self:preview(app, inside - px(12), image_h)
+        or self:icon(app, math.min(px(64), image_h))
+    return tap(frame(VerticalGroup:new{ align = "center",
+        gap(px(6)), center(inside, image_h, image), caption, gap(px(6)),
+    }), function() self.detail = app.id; self:refresh() end)
+end
+
+function StoreScreen:actions(app, w)
+    local item = self.installed[app.id]
+    local update = updateAvailable(app, item)
+    local buttons = HorizontalGroup:new{}
+    if item and app.id ~= "kapps" then
+        local width = update and math.floor((w - px(10)) / 2) or w
+        buttons[1] = action(_("Uninstall"), width, false, function()
+            self.launcher:confirmDelete(self, item)
+        end)
+        if update then
+            buttons[2] = space(px(10))
+            w = w - width - px(10)
+        end
+    end
+    if update or not item then
+        buttons[#buttons + 1] = action(update and _("Update") or _("Install"), w, true,
+            function() self:install(app, item) end)
+    elseif app.id == "kapps" then
+        buttons[1] = center(w, px(42), label(_("Installed"), 16, w, true, gray))
+    end
+    return buttons
+end
+
+function StoreScreen:details(app, w, h)
+    local item = self.installed[app.id]
+    local by = { version(app, item) }
+    if app.author then by[#by + 1] = string.format(_("by %s"), app.author) end
+    if type(app.downloads) == "number" and app.downloads >= 0 then
+        by[#by + 1] = app.downloads == 1 and _("1 download") or string.format(_("%d downloads"), app.downloads)
+    end
+    local wide = w > h
+    local column = wide and math.floor(w * 0.55) or w
+    local text_w = column - px(70)
+    local info = VerticalGroup:new{ align = "left",
+        HorizontalGroup:new{ align = "center", self:icon(app, px(56)), space(px(14)),
+            VerticalGroup:new{ align = "left",
+                label(title(app), 23, text_w, true),
+                label(table.concat(by, "  ·  "), 15, text_w, false, gray),
+            },
+        },
+        gap(px(16)), self:actions(app, column), gap(px(18)),
+        label(_("About this app"), 18, column, true), gap(px(6)),
+        TextBoxWidget:new{ text = description(app), width = column, face = Font:getFace("cfont", 17) },
+    }
+    local pw, ph = wide and w - column - px(16) or w, wide and h or h - info:getSize().h - px(14)
+    if ph < px(80) then return info end
+    local image = self:preview(app, pw - px(10), ph - px(42))
+    if not image then return info end
+    local sample = tap(center(pw, ph, VerticalGroup:new{ align = "center",
+        frame(image), gap(px(6)), label(_("Tap to enlarge"), 14, pw, false, gray),
+    }), function() self.zoom = true; self:refresh() end)
+    if wide then return HorizontalGroup:new{ align = "top", info, space(px(16)), sample } end
+    return VerticalGroup:new{ info, gap(px(14)), sample }
+end
+function StoreScreen:row(app, w, h)
+    local item = self.installed[app.id]
+    local right = px(124)
+    local text_w = w - right - px(98)
+    local content = HorizontalGroup:new{ align = "center",
+        space(px(12)), self:icon(app, px(44)), space(px(12)),
+        LeftContainer:new{ dimen = Geom:new{ w = text_w, h = h - 2 * Size.border.thin },
+            VerticalGroup:new{ align = "left",
+                label(title(app), 18, text_w, true),
+                label(version(app, item), 15, text_w, false, gray),
+            },
+        },
+        space(px(14)),
+        center(right, px(44), label(_("Details"), 15, right, true)),
+        space(px(14)),
+    }
+    return tap(frame(content), function() self.detail = app.id; self:refresh() end)
+end
+
+function StoreScreen:listing(w, h)
+    local browse = self.tab == 1
+    local items = self.tab == 2 and self.library or self.updates
+    if browse and self.apps then items = self:shelves() end
+    local offline = self.tab ~= 2 and not self.apps
+    self.pages = 1
+    if offline or #items == 0 then
+        local msg = offline and self.status or (browse and _("No apps available.")
+            or self.tab == 2 and _("No apps installed.") or _("Everything is up to date."))
+        local box = VerticalGroup:new{ align = "center",
+            TextBoxWidget:new{ text = msg, face = Font:getFace("cfont", 18),
+                width = math.floor(w * 0.85), alignment = "center" },
+        }
+        if offline and self.status ~= _("Connecting to GitHub…") then
+            box[2] = gap(px(16))
+            box[3] = action(_("Try again"), px(180), true, function() self:load() end)
+        end
+        return center(w, h, box)
+    end
+    local per = math.max(1, math.floor(h / px(browse and 212 or 86)))
+    self.pages = math.ceil(#items / per)
+    self.page = math.min(self.page, self.pages)
+    local first = (self.page - 1) * per + 1
+    local list = VerticalGroup:new{ align = "left" }
+    local row_h = math.floor(h / per)
+    for i = first, math.min(#items, first + per - 1) do
+        local row = items[i]
+        if browse then
+            local heading = label(row.heading, 18, w, true)
+            local cards = HorizontalGroup:new{}
+            local width = math.floor((w - px(20)) / 3)
+            for j, app in ipairs(row) do
+                if j > 1 then cards[#cards + 1] = space(px(10)) end
+                cards[#cards + 1] = self:card(app, width, row_h - heading:getSize().h - px(18))
+            end
+            list[#list + 1] = VerticalGroup:new{ align = "left",
+                gap(px(10)), heading, gap(px(6)), cards,
+            }
+        else
+            list[#list + 1] = gap(px(8))
+            list[#list + 1] = self:row(row, w, row_h - px(8))
+        end
+    end
+    return list
+end
+
+function StoreScreen:build()
+    self:inventory()
+    local width, h = Screen:getWidth(), self:contentHeight()
+    local side = px(16)
+    local w = width - 2 * side
+    local app = self.catalog[self.detail]
+    if self.zoom and app then
+        local image = self:preview(app, width, h)
+        if image then return tap(center(width, h, image), function() self:onClose() end) end
+    end
     local count = self.apps and #self.apps or 0
     if self.apps and self.apps[1] and self.apps[1].is_launcher then count = count - 1 end
-
-    local icon_sz = Screen:scaleBySize(34)
-    local header_h = Screen:scaleBySize(64)
-    local subtitle = self.apps
-        and (count == 1 and _("1 app available") or string.format(_("%d apps available"), count))
+    local subtitle = self.apps and (count == 1 and _("1 app available") or string.format(_("%d apps available"), count))
         or string.format(_("From %s"), REPO)
-    local header = OverlapGroup:new{
-        dimen = Geom:new{ w = inner_w, h = header_h },
-        LeftContainer:new{
-            dimen = Geom:new{ w = inner_w, h = header_h },
-            VerticalGroup:new{
-                align = "left",
-                TextWidget:new{ text = _("Add apps"), face = Font:getFace("cfont", 28), bold = true },
-                TextWidget:new{ text = subtitle, face = Font:getFace("cfont", 15), fgcolor = Blitbuffer.COLOR_DARK_GRAY },
-            },
-        },
-        RightContainer:new{
-            dimen = Geom:new{ w = inner_w, h = header_h },
-            IconButton:new{
-                icon = "close", width = icon_sz, height = icon_sz,
-                padding = Size.padding.default,
-                callback = function() self:onClose() end,
-            },
-        },
-    }
-    local top = VerticalGroup:new{
-        align = "left",
-        VerticalSpan:new{ width = Screen:scaleBySize(6) },
-        header,
-        VerticalSpan:new{ width = Screen:scaleBySize(10) },
-    }
-    local footer_h = Screen:scaleBySize(54)
-    local list_h = h - top:getSize().h - footer_h
-
-    local list = VerticalGroup:new{ align = "left" }
-    local pages = 1
-    if not self.apps then
-        local msg = self.status or ""
-        local box = VerticalGroup:new{
-            align = "center",
-            TextBoxWidget:new{
-                text = msg, face = Font:getFace("cfont", 18),
-                width = math.floor(inner_w * 0.85), alignment = "center",
-            },
-        }
-        if self.status ~= _("Connecting to GitHub…") then
-            box = VerticalGroup:new{
-                align = "center",
-                box,
-                VerticalSpan:new{ width = Screen:scaleBySize(16) },
-                Button:new{
-                    text = _("Try again"), width = Screen:scaleBySize(180),
-                    radius = Size.radius.button, text_font_size = 16,
-                    callback = function() self:load() end,
+    local top = VerticalGroup:new{ align = "left", gap(px(6)) }
+    if app then
+        top[2] = action(_("‹ Store"), px(128), false, function() self:onClose() end)
+        top[3] = gap(px(18))
+    else
+        local size = px(34)
+        top[2] = HorizontalGroup:new{ align = "center",
+            LeftContainer:new{ dimen = Geom:new{ w = w - px(54), h = px(66) },
+                VerticalGroup:new{ align = "left",
+                    label(_("App store"), 28, w - px(54), true),
+                    label(subtitle, 15, w - px(54), false, gray),
                 },
-            }
-        end
-        list[1] = CenterContainer:new{ dimen = Geom:new{ w = inner_w, h = list_h }, box }
-    elseif #self.apps == 0 then
-        list[1] = CenterContainer:new{
-            dimen = Geom:new{ w = inner_w, h = list_h },
-            TextWidget:new{ text = _("No apps available."), face = Font:getFace("cfont", 18) },
-        }
-    else
-        local gap = Screen:scaleBySize(8)
-        local card_h = Screen:scaleBySize(150)
-        local per_page = math.max(1, math.floor((list_h + gap) / (card_h + gap)))
-        pages = math.max(1, math.ceil(#self.apps / per_page))
-        self.page = math.min(math.max(1, self.page), pages)
-        local first = (self.page - 1) * per_page + 1
-        for i = first, math.min(#self.apps, first + per_page - 1) do
-            if i > first then list[#list + 1] = VerticalSpan:new{ width = gap } end
-            local app = self.apps[i]
-            list[#list + 1] = self:buildCard(app, installed[app.id], inner_w, card_h)
-        end
-    end
-    self.pages = pages
-
-    local footer
-    if pages > 1 then
-        local nav_w = Screen:scaleBySize(64)
-        footer = HorizontalGroup:new{
-            Button:new{
-                text = "‹", width = nav_w, bordersize = 0, text_font_size = 26,
-                enabled = self.page > 1,
-                callback = function() self:goPage(-1) end,
             },
-            TextWidget:new{ text = string.format("  %d / %d  ", self.page, pages), face = Font:getFace("smallinfofont") },
-            Button:new{
-                text = "›", width = nav_w, bordersize = 0, text_font_size = 26,
-                enabled = self.page < pages,
-                callback = function() self:goPage(1) end,
-            },
+            IconButton:new{ icon = "close", width = size, height = size, padding = px(6),
+                callback = function() self:onClose() end },
         }
-    else
-        footer = TextWidget:new{
-            text = self.apps and _("After installing or updating, restart KOReader") or " ",
-            face = Font:getFace("x_smallinfofont"), fgcolor = Blitbuffer.COLOR_DARK_GRAY,
-        }
+        local tabs = HorizontalGroup:new{}
+        local names = { _("Explore"), _("Installed apps"), _("Updates") }
+        if #self.updates > 0 then names[3] = string.format(_("Updates (%d)"), #self.updates) end
+        local unit = math.floor((w - px(12)) * 0.29)
+        for i, name in ipairs(names) do
+            if i > 1 then tabs[#tabs + 1] = space(px(6)) end
+            tabs[#tabs + 1] = action(name, i == 3 and w - px(12) - 2 * unit or unit, self.tab == i, function()
+                self.tab, self.page = i, 1
+                self:refresh()
+            end)
+        end
+        top[3] = tabs
     end
-
+    local footer_h = app and 0 or px(54)
+    local available = h - top:getSize().h - footer_h
+    local list = app and self:details(app, w, available) or self:listing(w, available)
+    local body = VerticalGroup:new{ align = "left", top, list, gap(math.max(0, available - list:getSize().h)) }
+    if not app and self.pages > 1 then
+        body[4] = center(w, footer_h, HorizontalGroup:new{
+            Button:new{ text = "‹", width = px(64), bordersize = 0, text_font_size = 26,
+                enabled = self.page > 1, callback = function() self:goPage(-1) end },
+            label(string.format("  %d / %d  ", self.page, self.pages), 16, px(124)),
+            Button:new{ text = "›", width = px(64), bordersize = 0, text_font_size = 26,
+                enabled = self.page < self.pages, callback = function() self:goPage(1) end },
+        })
+    elseif not app then
+        body[4] = gap(footer_h)
+    end
     return FrameContainer:new{
-        width = w, height = h,
-        padding = 0, padding_left = side, padding_right = side,
-        bordersize = 0, margin = 0,
-        background = Blitbuffer.COLOR_WHITE,
-        VerticalGroup:new{
-            align = "left",
-            top,
-            list,
-            VerticalSpan:new{ width = math.max(0, list_h - list:getSize().h) },
-            CenterContainer:new{ dimen = Geom:new{ w = inner_w, h = footer_h }, footer },
-        },
+        width = width, height = h, padding = 0, padding_left = side, padding_right = side,
+        bordersize = 0, margin = 0, background = Blitbuffer.COLOR_WHITE, body,
     }
 end
 
 function StoreScreen:goPage(delta)
+    if self.detail then return end
     local p = math.min(math.max(1, self.page + delta), self.pages or 1)
     if p ~= self.page then
         self.page = p
@@ -549,6 +689,11 @@ function StoreScreen:onSwipe(_arg, ges)
 end
 
 function StoreScreen:onClose()
+    if self.detail then
+        if self.zoom then self.zoom = false else self.detail = nil end
+        self:refresh()
+        return true
+    end
     UIManager:close(self)
     if self.on_close then self.on_close() end
     return true

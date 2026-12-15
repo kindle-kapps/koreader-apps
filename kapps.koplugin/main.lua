@@ -33,7 +33,6 @@ local InfoMessage = require("ui/widget/infomessage")
 local InputContainer = require("ui/widget/container/inputcontainer")
 local InputDialog = require("ui/widget/inputdialog")
 local LeftContainer = require("ui/widget/container/leftcontainer")
-local LineWidget = require("ui/widget/linewidget")
 local OverlapGroup = require("ui/widget/overlapgroup")
 local RightContainer = require("ui/widget/container/rightcontainer")
 local Size = require("ui/size")
@@ -76,7 +75,7 @@ local function getPrefs()
     return {
         sort = p.sort or "default",        -- default | name | recent
         columns = p.columns or 3,          -- 3 | 4
-        show_version = p.show_version ~= false,
+        show_version = p.show_version == true,
     }
 end
 
@@ -202,6 +201,34 @@ local AppCell = InputContainer:extend{
     on_tap = nil, on_hold = nil,
 }
 
+local function px(n) return Screen:scaleBySize(n) end
+
+local captions = {
+    kapphoy = "PC monitor",
+    kappprensa = "News and magazines",
+    kappreposo = "Sleep screen",
+    kappcalc = "Calculator",
+    kappmines = "Minesweeper",
+    kappdoom = "Action game",
+    kappbattery = "Battery and CPU",
+    kappwrapped = "Year in books",
+    kappdesk = "Daily overview",
+    kappstorage = "File manager",
+    kapptransfer = "Send books",
+    kappbackup = "Backups",
+    kapptodo = "Tasks and habits",
+    kappcalendar = "Calendar",
+    kappquotes = "Highlights",
+    kapprandom = "Pick a book",
+    kappdiagnostics = "Device tests",
+    kapplogs = "System logs",
+    kappfonts = "Typefaces",
+    kappclipboard = "Clipboard",
+    kapppet = "Reading pet",
+    kappmagic = "Cards and decks",
+    kappstudio = "Themes and icons",
+}
+
 function AppCell:init()
     self.dimen = Geom:new{ w = self.width, h = self.height }
     self.ges_events = {
@@ -209,33 +236,47 @@ function AppCell:init()
         Hold = { GestureRange:new{ ges = "hold", range = function() return self.dimen end } },
     }
     local theme = G_reader_settings:readSetting("kapps_style") or {}
-    local icon_size = Screen:scaleBySize(theme.icon or (self.width > Screen:scaleBySize(160) and 60 or 50))
-    local text_w = self.width - Screen:scaleBySize(10)
-    local sub = " "
-    if self.app.pinned then sub = _("Pinned app")
-    elseif self.show_version and self.app.version then sub = "v" .. self.app.version end
-    self[1] = CenterContainer:new{
-        dimen = Geom:new{ w = self.width, h = self.height },
-        VerticalGroup:new{
-            align = "center",
-            svgIcon(self.app.icon, icon_size),
-            VerticalSpan:new{ width = Screen:scaleBySize(8) },
-            TextBoxWidget:new{
-                text = appTitle(self.app),
-                face = Font:getFace("cfont", 17),
-                bold = true,
-                width = text_w,
-                alignment = "center",
-                height = Screen:scaleBySize(44),
-                height_adjust = true,
-                height_overflow_show_ellipsis = true,
-            },
-            TextWidget:new{
-                text = sub,
-                face = Font:getFace("x_smallinfofont"),
-                max_width = text_w,
-                fgcolor = Blitbuffer.COLOR_DARK_GRAY,
-            },
+    local compact = self.width < px(155)
+    local border = self.app.pinned and Size.border.thick or Size.border.thin
+    local w, h = self.width - 2 * border, self.height - 2 * border
+    local sub = captions[self.app.name] and _(captions[self.app.name]) or self.app.author or ""
+    if self.show_version and self.app.version then sub = "v" .. self.app.version end
+    local text = VerticalGroup:new{
+        align = "center",
+        TextWidget:new{
+            text = appTitle(self.app), face = Font:getFace("cfont", compact and 15 or 18),
+            bold = true, max_width = w - px(8),
+        },
+        VerticalSpan:new{ width = px(2) },
+        TextWidget:new{
+            text = sub, face = Font:getFace("cfont", compact and 13 or 15),
+            max_width = w - px(8),
+            fgcolor = theme.contrast and Blitbuffer.COLOR_BLACK or Blitbuffer.Color8(85),
+        },
+    }
+    local tile = math.min(px(compact and 72 or 88), h - text:getSize().h - px(22))
+    local icon = math.min(px(theme.icon or (compact and 46 or 58)), tile - px(8))
+    local pinned = self.app.pinned
+    local badge = FrameContainer:new{
+        padding = 0, margin = 0, bordersize = 0,
+        radius = theme.square and 0 or math.floor(tile / 4),
+        background = pinned and Blitbuffer.COLOR_BLACK or Blitbuffer.Color8(238),
+        CenterContainer:new{
+            dimen = Geom:new{ w = tile, h = tile },
+            svgIcon(self.app.icon, icon),
+        },
+    }
+    if pinned then
+        badge.background = Blitbuffer.COLOR_WHITE
+        badge.invert = true
+    end
+    self[1] = FrameContainer:new{
+        padding = 0, margin = 0, bordersize = border,
+        color = (pinned or theme.contrast) and Blitbuffer.COLOR_BLACK or Blitbuffer.Color8(187),
+        radius = theme.square and 0 or Size.radius.window,
+        CenterContainer:new{
+            dimen = Geom:new{ w = w, h = h },
+            VerticalGroup:new{ align = "center", badge, VerticalSpan:new{ width = px(9) }, text },
         },
     }
 end
@@ -243,17 +284,32 @@ end
 function AppCell:onTap() self.on_tap(self.app); return true end
 function AppCell:onHold() self.on_hold(self.app); return true end
 
-local function chip(text, selected, callback, width)
-    return Button:new{
-        text = text,
-        width = width,
-        bordersize = selected and Size.border.thick or Size.border.thin,
-        radius = Size.radius.button,
-        text_font_bold = selected,
-        text_font_size = 16,
-        padding_v = Size.padding.small,
-        callback = callback,
+local Chip = InputContainer:extend{}
+function Chip:init()
+    self.dimen = Geom:new{ w = self.width, h = px(42) }
+    self.ges_events = {
+        Tap = { GestureRange:new{ ges = "tap", range = function() return self.dimen end } },
     }
+    local b = Size.border.thin
+    self[1] = FrameContainer:new{
+        bordersize = b, padding = 0, margin = 0, radius = Size.radius.button,
+        color = self.selected and Blitbuffer.COLOR_BLACK or Blitbuffer.COLOR_GRAY,
+        background = self.selected and Blitbuffer.COLOR_BLACK or Blitbuffer.COLOR_WHITE,
+        CenterContainer:new{
+            dimen = Geom:new{ w = self.width - 2 * b, h = self.dimen.h - 2 * b },
+            TextWidget:new{
+                text = self.text, face = Font:getFace("cfont", 16), bold = true,
+                max_width = self.width - px(10),
+                fgcolor = self.selected and Blitbuffer.COLOR_WHITE or Blitbuffer.COLOR_BLACK,
+            },
+        },
+    }
+end
+
+function Chip:onTap() self.callback(); return true end
+
+local function chip(text, selected, callback, width)
+    return Chip:new{ text = text, selected = selected, callback = callback, width = width }
 end
 
 -- ── Screen ──────────────────────────────────────────────────────────────
@@ -264,8 +320,20 @@ local AppsScreen = InputContainer:extend{
     launcher = nil,
 }
 
+function AppsScreen:onSwipe(_arg, ges)
+    local step = ges.direction == "west" and 1 or ges.direction == "east" and -1
+    if not step then return false end
+    local page = self.page + step
+    if page >= 1 and page <= self.pages then
+        self.page = page
+        self:refresh()
+    end
+    return true
+end
+
 function AppsScreen:init()
     self.dimen = Geom:new{ x = 0, y = 0, w = Screen:getWidth(), h = Screen:getHeight() }
+    self.ges_events.Swipe = { GestureRange:new{ ges = "swipe", range = self.dimen } }
     if Device:hasKeys() then
         self.key_events.Close = { { Device.input.group.Back } }
     end
@@ -297,19 +365,16 @@ end
 function AppsScreen:buildContent()
     local w, h = Screen:getWidth(), self:contentHeight()
     local prefs = getPrefs()
-    local side = Screen:scaleBySize(14)
+    local side = px(16)
     local inner_w = w - 2 * side
     local all = scanApps(self.launcher.path)
     local apps = filterAndSort(all, self.filter, self.query, prefs.sort)
 
     -- Header: title and counter on the left; add, search and settings on the right.
     local icon_sz = Screen:scaleBySize(34)
-    local actions = HorizontalGroup:new{
-        IconButton:new{
-            icon = "plus", width = icon_sz, height = icon_sz,
-            padding = Size.padding.default,
-            callback = function() self.launcher:openStore(self) end,
-        },
+    local actions = HorizontalGroup:new{ align = "center",
+        chip(_("Store"), false, function() self.launcher:openStore(self) end, px(104)),
+        HorizontalSpan:new{ width = px(10) },
         IconButton:new{
             icon = "appbar.search", width = icon_sz, height = icon_sz,
             padding = Size.padding.default,
@@ -328,7 +393,7 @@ function AppsScreen:buildContent()
             callback = function() self:onClose() end,
         }
     end
-    local header_h = Screen:scaleBySize(64)
+    local header_h = px(66)
     local count = #all
     local header = OverlapGroup:new{
         dimen = Geom:new{ w = inner_w, h = header_h },
@@ -374,20 +439,18 @@ function AppsScreen:buildContent()
         end, inner_w)
     end
     top[#top + 1] = VerticalSpan:new{ width = Screen:scaleBySize(10) }
-    top[#top + 1] = LineWidget:new{
-        dimen = Geom:new{ w = inner_w, h = Size.line.medium },
-        background = Blitbuffer.COLOR_LIGHT_GRAY,
-    }
 
     -- Paginated grid.
     local footer_h = Screen:scaleBySize(54)
     local grid_h = h - top:getSize().h - footer_h
     local cols = prefs.columns
-    local cell_w = math.floor(inner_w / cols)
-    local cell_h = Screen:scaleBySize(cols >= 4 and 145 or 160)
-    local rows = math.max(1, math.floor(grid_h / cell_h))
+    local gutter = px(10)
+    local cell_w = math.floor((inner_w - gutter * (cols - 1)) / cols)
+    local rows = math.max(1, math.floor((grid_h + gutter) / px(cols >= 4 and 143 or 158)))
+    local cell_h = math.floor((grid_h - (rows - 1) * gutter) / rows)
     local per_page = rows * cols
     local pages = math.max(1, math.ceil(#apps / per_page))
+    self.pages = pages
     self.page = math.min(math.max(1, self.page), pages)
 
     local grid = VerticalGroup:new{ align = "left" }
@@ -415,7 +478,10 @@ function AppsScreen:buildContent()
         for i = first, math.min(#apps, first + per_page - 1) do
             if (i - first) % cols == 0 then
                 row = HorizontalGroup:new{}
+                if #grid > 0 then grid[#grid + 1] = VerticalSpan:new{ width = gutter } end
                 grid[#grid + 1] = row
+            else
+                row[#row + 1] = HorizontalSpan:new{ width = gutter }
             end
             row[#row + 1] = AppCell:new{
                 app = apps[i], width = cell_w, height = cell_h,
