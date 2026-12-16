@@ -68,9 +68,15 @@ UI.face = face
 
 -- ── Primitives ─────────────────────────────────────────────────────────────
 
-function UI.text(text, size, w, bold, color)
+-- One line of text, cut with an ellipsis at w. `font` is an optional font file or face name.
+function UI.text(text, size, w, bold, color, font)
+    local f
+    if font then
+        local ok, custom = pcall(Font.getFace, Font, font, size)
+        if ok and custom then f = custom end
+    end
     return TextWidget:new{
-        text = tostring(text or ""):gsub("%s+", " "), face = face(size), bold = bold,
+        text = tostring(text or ""):gsub("%s+", " "), face = f or face(size), bold = bold and not f,
         max_width = w, fgcolor = color or UI.INK,
     }
 end
@@ -276,7 +282,8 @@ end
 
 -- List row: [icon] title / subtitle ............ [value | trailing widget] [›]
 -- spec: { title=, subtitle=, icon=, glyph=, value=, trailing=widget, check=bool,
---         chevron=bool, on_tap=, on_hold=, height=, strong=bool (bold title), muted=bool }
+--         chevron=bool, on_tap=, on_hold=, height=, strong=bool (bold title), muted=bool,
+--         size= and font= for the title }
 function UI.row(spec, w)
     local h = spec.height or UI.ROW_H
     local left = HorizontalGroup:new{ align = "center" }
@@ -303,7 +310,7 @@ function UI.row(spec, w)
     local text_w = w - lead - right:getSize().w - px(12)
     local color = spec.muted and muted() or UI.INK
     local texts = VerticalGroup:new{ align = "left",
-        UI.text(spec.title, spec.size or 18, text_w, spec.strong, color) }
+        UI.text(spec.title, spec.size or 18, text_w, spec.strong, color, spec.font) }
     if spec.subtitle and spec.subtitle ~= "" then
         texts[2] = UI.vspace(px(2))
         texts[3] = UI.text(spec.subtitle, 14, text_w, false, muted())
