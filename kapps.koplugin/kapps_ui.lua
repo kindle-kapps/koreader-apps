@@ -283,7 +283,7 @@ end
 -- List row: [icon] title / subtitle ............ [value | trailing widget] [›]
 -- spec: { title=, subtitle=, icon=, glyph=, value=, trailing=widget, check=bool,
 --         chevron=bool, on_tap=, on_hold=, height=, strong=bool (bold title), muted=bool,
---         size= and font= for the title }
+--         size= and font= for the title (default: K-Studio's panel text size and K-Fonts' font) }
 function UI.row(spec, w)
     local h = spec.height or UI.ROW_H
     local left = HorizontalGroup:new{ align = "center" }
@@ -310,7 +310,7 @@ function UI.row(spec, w)
     local text_w = w - lead - right:getSize().w - px(12)
     local color = spec.muted and muted() or UI.INK
     local texts = VerticalGroup:new{ align = "left",
-        UI.text(spec.title, spec.size or 18, text_w, spec.strong, color, spec.font) }
+        UI.text(spec.title, spec.size or theme().size or 18, text_w, spec.strong, color, spec.font or theme().font) }
     if spec.subtitle and spec.subtitle ~= "" then
         texts[2] = UI.vspace(px(2))
         texts[3] = UI.text(spec.subtitle, 14, text_w, false, muted())

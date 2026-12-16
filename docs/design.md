@@ -57,7 +57,7 @@ A was chosen; B contributes the hero and stat cards.
 No pure decorative grays: anything lighter than `0xE6` disappears on the Kindle, anything darker than `0x55`
 competes with the text.
 
-**Type** (KOReader's `cfont`, Noto Sans): screen title 26 bold · row title 18 · secondary 14–15 ·
+**Type** (KOReader's `cfont`, Noto Sans): screen title 26 bold · row title 18 (K-Studio's panel text size and the font chosen in K-Fonts apply here) · secondary 14–15 ·
 section label 13 bold uppercase · button 18 bold (16 when small) · hero number 40 bold.
 
 **Spacing and size:** 16 px side margins; header 60 px (70 with subtitle); list row 68 px (76 in the store);
