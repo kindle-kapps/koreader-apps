@@ -81,10 +81,11 @@ function UI.text(text, size, w, bold, color, font)
     }
 end
 
-function UI.paragraph(text, size, w, color, align)
+-- Wrapped text. Pass `bg` (UI.FILL) when it sits on a card: text boxes paint their own background.
+function UI.paragraph(text, size, w, color, align, bg)
     return TextBoxWidget:new{
         text = tostring(text or ""), face = face(size), width = w,
-        fgcolor = color or UI.INK, alignment = align or "left",
+        fgcolor = color or UI.INK, alignment = align or "left", bgcolor = bg,
     }
 end
 
