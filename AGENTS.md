@@ -155,7 +155,7 @@ Commit `apps.json` with the change. The store checks each file's size against th
 
 1. Work on a branch (`feat/...`, `fix/...`), one feature or one fix per pull request.
 2. Add or update tests for what you change. Lua tests are plain LuaJIT scripts that `assert`: put them in `tools/test_*.lua` (whole apps, with stubbed KOReader modules) or `k<appname>.koplugin/k<appname>_*_test.lua` (pure modules). CI runs every file matching those names. A pull request that adds behavior without a test is not finished.
-3. Run the checks locally before pushing: `luajit -bl` on changed files, `for f in tools/test_*.lua */*_test.lua; do luajit "$f"; done`, and `python tools/build_index.py && git diff --exit-code apps.json`. CI runs the same checks on every pull request.
+3. Run the checks locally before pushing: `luajit -bl` on changed files, `sh -ec 'for f in tools/test_*.lua */*_test.lua; do luajit "$f"; done'`, and `python tools/build_index.py && git diff --exit-code apps.json`. CI runs the same checks on every pull request.
 4. Open the pull request with the template in `.github/pull_request_template.md` and fill every section:
    - **What and why**: what changes and why, linking the issue (`Closes #12`).
    - **Screenshots**: before/after captures of everything visible you add or change (Kindle or KOReader emulator, English and Spanish). Write "No visible change" only when nothing on screen changes. Never invent or reuse unrelated captures: if you cannot take them, say so in the pull request and ask the human to add them.
