@@ -34,7 +34,7 @@ Built and tested on a jailbroken Kindle (8th gen, 600×800) running KOReader 202
 | `kappwrapped.koplugin` | **K-Wrapped**. Year in reading with monthly charts, streaks, busiest day and top books. |
 | `kappdiscover.koplugin` | **K-Discover**. Find titles, authors, genres and ISBNs on Open Library. Save a wishlist and read summaries when available. |
 | `kappwiki.koplugin` | **K-Wiki**. Search English or Spanish Wikipedia and save plain-text articles for offline reading. |
-| `kappremote.koplugin` | **K-Remote**. Control Windows media, slides and windows with a customizable six-button pad. |
+| `kappremote.koplugin` | **K-Remote**. Control PC media, slides and windows with a customizable six-button pad. |
 | `kappriftbound.koplugin` | **K-Riftbound**. Track a 1v1 duel, search Riftcodex, save favorites and build deck lists. |
 
 In K-Riftbound, tap a name to rename a player. Each player taps their own left or right side to subtract or add a point. Tap a battlefield to claim or release it. Scoring is manual, including the winning point. Search by English card name. Saved cards retain their text offline. Images require Wi-Fi.
@@ -51,11 +51,11 @@ Update **K-Apps 1.4** first and restart KOReader. Stable plugin IDs retain pins 
 - **K-Calendar** rereads `documents/calendar.ics` on Sync ICS, replacing only imported events. Supports up to 2 MiB, start date, original time and summary, without recurrence expansion or time zone conversion.
 - **K-Quotes** uses saved highlights in the current annotation format. **K-Random** searches title, author, keywords and path. Time filters assume two minutes per page and exclude books without a known page count.
 
-## Windows companion
+## PC companion
 
 In [Kindle Manager](https://github.com/kindle-kapps/kindle-manager) 0.5.0 or later, open **K-Apps → PC connection** to send stats, share a window, activate K-Remote or exchange text. On the reader, open **K-Dashboard → PC screen** to view the window. Click Stop in Manager to end sharing. The app catalog and launcher settings are in the same section.
 
-### Command line alternative
+### Windows
 
 Run [tools/KApps-PC.ps1](tools/KApps-PC.ps1) from PowerShell with a Kindle already paired through OpenSSH. The ZIP puts the script in PC. Enable Wi-Fi and KOReader SSH, replace READER_IP with the reader address and run the desired command from the script folder. Use -Key and -Port to override the existing Kindle key and port.
 
@@ -66,9 +66,20 @@ Run [tools/KApps-PC.ps1](tools/KApps-PC.ps1) from PowerShell with a Kindle alrea
 .\KApps-PC.ps1 -Mode Remote -Kindle READER_IP
 ```
 
+### Linux
+
+Use [tools/kapps-pc.sh](tools/kapps-pc.sh) with Bash and OpenSSH, after pairing and verifying the host key. Enable Wi-Fi and KOReader SSH. Dashboard uses Python 3 for JSON. Install wl-clipboard and wtype on Wayland (requires virtual keyboard support), or xclip or xsel and xdotool on X11. Replace READER_IP with the reader address. Defaults are `--key ~/.ssh/kindle_ed25519` and `--port 2222`. Use `--once` for a single update or `--dry-run` to print shortcuts.
+
+```bash
+./kapps-pc.sh --mode dashboard --kindle READER_IP --status "Build in progress"
+./kapps-pc.sh --mode send --kindle READER_IP
+./kapps-pc.sh --mode receive --kindle READER_IP
+./kapps-pc.sh --mode remote --kindle READER_IP
+```
+
 Remote runs until Ctrl+C. Keep the intended app in front. Slide controls send keys to the focused window. Use `-DryRun` to print actions without pressing keys. In **My pad → Edit**, select a tile, then choose its replacement from a profile. Only the fixed shortcuts in the script are supported.
 
-Dashboard sends aggregate CPU, memory, disk, process count, uptime and optional text every 30 seconds until Ctrl+C. Use -Once for a single update. K-Dashboard keeps the latest snapshot on disk and marks old data. Send copies the current Windows text to the inbox. Tap From PC in K-Clipboard to import it. In the other direction, tap To PC first, then run Receive. Exchange files are plain text (32 KiB maximum). Pinned items are saved in settings and included in backups. Do not pin secrets.
+Dashboard sends aggregate CPU, memory, disk, process count, uptime and optional text every 30 seconds until Ctrl+C. Use -Once for a single update. K-Dashboard keeps the latest snapshot on disk and marks old data. Send copies the current clipboard text to the inbox. Tap From PC in K-Clipboard to import it. In the other direction, tap To PC first, then run Receive. Exchange files are plain text (32 KiB maximum). Pinned items are saved in settings and included in backups. Do not pin secrets.
 
 ## Customization and tools
 
@@ -82,7 +93,7 @@ Dashboard sends aggregate CPU, memory, disk, process count, uptime and optional 
 
 ### Option 1: with Kindle Manager (recommended)
 
-[Kindle Manager](https://github.com/kindle-kapps/kindle-manager) is a Windows app for jailbroken Kindles with KOReader. It installs the store for you, with no folders to copy.
+[Kindle Manager](https://github.com/kindle-kapps/kindle-manager) is a Windows and Linux desktop app for jailbroken Kindles with KOReader. It installs the store for you, with no folders to copy.
 
 1. Download `Kindle-Manager-<version>.exe` from the [latest release](https://github.com/kindle-kapps/kindle-manager/releases/latest) and open it.
 2. Connect the Kindle by USB, or over Wi-Fi with KOReader's SSH server on.
