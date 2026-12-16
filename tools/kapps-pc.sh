@@ -49,7 +49,8 @@ check_size() {
 upload() {
     check_size
     need scp 'openssh-client / openssh-clients / openssh'
-    local part="$folder/$1.$$.part"
+    local part
+    part="$folder/$1.$(cat /proc/sys/kernel/random/uuid).part"
     scp -q -O "${opts[@]}" -P "$port" "$tmp/data" "root@$host:$part"
     reader "test \$(wc -c < $part) -eq $size && mv $part $folder/$1"
 }
@@ -138,7 +139,7 @@ REMOTE
 case $mode in
     send) clipboard > "$tmp/data"; upload kapps-in.txt ;;
     receive)
-        reader "cd $folder && test -f kapps-out.txt && head -c 32769 kapps-out.txt" > "$tmp/data"
+        reader "cd $folder && test -f kapps-out.txt && test ! -L kapps-out.txt && head -c 32769 kapps-out.txt" > "$tmp/data"
         check_size
         clipboard < "$tmp/data"
         digest=$(sha256sum < "$tmp/data")

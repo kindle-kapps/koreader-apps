@@ -4,7 +4,8 @@ set -euo pipefail
 [[ ${GITHUB_ACTIONS:-} == true && -f /.dockerenv ]]
 dir=/mnt/us/koreader/settings
 mkdir -p "$dir" /run/sshd
-mkdir -m 700 -p "$HOME/.ssh"
+mkdir -p "$HOME/.ssh"
+chmod 700 "$HOME/.ssh"
 ssh-keygen -q -t ed25519 -N '' -f "$HOME/.ssh/kindle_ed25519"
 ssh-keygen -q -t ed25519 -N '' -f /tmp/test_host
 printf '[127.0.0.1]:2222 %s\n' "$(cat /tmp/test_host.pub)" > /tmp/test_hosts
@@ -31,8 +32,10 @@ test ! -e "$dir/kapps-out.txt"
 head -c 32769 /dev/zero | tr '\0' a | xclip -selection clipboard
 if pc send; then exit 1; fi
 printf 'Texto\n\n' | cmp - "$dir/kapps-in.txt"
-for action in next invalid; do
-    pc remote --dry-run > /tmp/actions &
+for action in next invalid start; do
+    options=(--dry-run)
+    if [[ $action == start ]]; then options=(); fi
+    pc remote "${options[@]}" > /tmp/actions &
     pid=$!
     for ((i=0;i<100;i++)); do
         if [[ -s $dir/kapps-remote.session ]]; then break; fi
