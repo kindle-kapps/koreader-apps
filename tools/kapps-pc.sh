@@ -37,7 +37,28 @@ need ssh 'openssh-client / openssh-clients / openssh'
 opts=(-o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 -i "$key")
 folder=/mnt/us/koreader/settings
 tmp=$(mktemp -d)
-trap 'rm -f "$tmp/data"; rmdir "$tmp"' EXIT
+# One stable slot per client and mode. Retry an interrupted receive before
+# claiming newer text, and reclaim our own upload after a network outage.
+slot() {
+    need flock util-linux
+    local dir=${XDG_STATE_HOME:-$HOME/.local/state}/kapps-pc
+    mkdir -p "$dir"
+    exec 9>"$dir/$mode.lock"
+    flock -n 9 || die "Transfer already running." "Ya hay una transferencia en curso."
+    if [[ ! -s $dir/$mode.id ]]; then
+        cat /proc/sys/kernel/random/uuid > "$dir/$mode.new"
+        mv "$dir/$mode.new" "$dir/$mode.id"
+    fi
+    id=$(<"$dir/$mode.id")
+    [[ $id =~ ^[0-9a-f-]{36}$ ]] || die "Invalid transfer ID." "Identificador de transferencia no válido."
+}
+part=''
+cleanup() {
+    if [[ $part ]]; then reader "rm -f $part" </dev/null || true; fi
+    rm -f "$tmp/data"
+    rmdir "$tmp"
+}
+trap cleanup EXIT
 wayland=0
 if [[ -n ${WAYLAND_DISPLAY:-} || ${XDG_SESSION_TYPE:-} == wayland ]]; then wayland=1; fi
 
@@ -49,10 +70,13 @@ check_size() {
 upload() {
     check_size
     need scp 'openssh-client / openssh-clients / openssh'
-    local part
-    part="$folder/$1.$(cat /proc/sys/kernel/random/uuid).part"
+    slot
+    part="$folder/$1.$id.part"
+    reader "rm -f $part"
     scp -q -O "${opts[@]}" -P "$port" "$tmp/data" "root@$host:$part"
     reader "test \$(wc -c < $part) -eq $size && mv $part $folder/$1"
+    part=
+    exec 9>&-
 }
 clipboard() {
     if (( wayland )); then
@@ -139,12 +163,17 @@ REMOTE
 case $mode in
     send) clipboard > "$tmp/data"; upload kapps-in.txt ;;
     receive)
-        reader "cd $folder && test -f kapps-out.txt && test ! -L kapps-out.txt && head -c 32769 kapps-out.txt" > "$tmp/data"
+        slot
+        snapshot="$folder/kapps-out.$id.pending"
+        reader "cd $folder && {
+            if [ ! -e $snapshot ]; then
+                test -f kapps-out.txt && test ! -L kapps-out.txt && mv kapps-out.txt $snapshot || exit 1
+            fi
+            test -f $snapshot && test ! -L $snapshot && head -c 32769 $snapshot
+        }" > "$tmp/data"
         check_size
-        clipboard < "$tmp/data"
-        digest=$(sha256sum < "$tmp/data")
-        reader "cd $folder && sha256sum kapps-out.txt | grep -q '^${digest%% *} ' && rm kapps-out.txt" ||
-            die "Check pending text on the reader." "Revisa el texto pendiente en el lector."
+        clipboard 9>&- < "$tmp/data"
+        reader "rm $snapshot" || die "Check pending text on the reader." "Revisa el texto pendiente en el lector."
         ;;
     dashboard)
         need python3 python3

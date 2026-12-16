@@ -29,6 +29,26 @@ printf 'Reply\n' > "$dir/kapps-out.txt"
 pc receive
 xclip -selection clipboard -out | grep -qx Reply
 test ! -e "$dir/kapps-out.txt"
+# Simulate a clipboard failure followed by another message before retry.
+printf 'First' > "$dir/kapps-out.txt"
+if DISPLAY=:9999 pc receive; then exit 1; fi
+printf 'Second' > "$dir/kapps-out.txt"
+pc receive
+xclip -selection clipboard -out | grep -qx First
+grep -qx Second "$dir/kapps-out.txt"
+pc receive
+xclip -selection clipboard -out | grep -qx Second
+# A failed SCP must retire its own partial file.
+mkdir /tmp/fail-scp
+cat > /tmp/fail-scp/scp <<'SH'
+#!/bin/bash
+target=${!#}
+printf partial > "${target#*:}" 2>/dev/null || exit 1
+exit 1
+SH
+chmod +x /tmp/fail-scp/scp
+if PATH="/tmp/fail-scp:$PATH" pc send; then exit 1; fi
+if compgen -G "$dir/kapps-in.txt.*.part"; then exit 1; fi
 head -c 32769 /dev/zero | tr '\0' a | xclip -selection clipboard
 if pc send; then exit 1; fi
 printf 'Texto\n\n' | cmp - "$dir/kapps-in.txt"
