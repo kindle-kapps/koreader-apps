@@ -114,7 +114,7 @@ is text.
   name, one-line description and one pill (*Install*, *Update*, *Open*). Tapping a row opens the app page:
   icon, author and version, one black button, description and the screenshot (tap to enlarge). Uninstall is
   in ⋯.
-- **Apps on `kapps_panel`:** header with back and ⋯, optional tabs, content as rows/hero/stats, the primary
+- **Apps on `kapps_panel`:** header with back (`Panel:back(fn)` turns it into "back to the previous view" for sub-views) and ⋯, optional tabs, content as rows/hero/stats, the primary
   button at the bottom, dots when there is more than one page. The old `Panel:row()` grid still works (cells
   are drawn as soft gray pills) so apps not yet migrated keep working.
 

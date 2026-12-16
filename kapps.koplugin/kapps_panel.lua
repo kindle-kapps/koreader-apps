@@ -44,7 +44,7 @@ end
 function Panel:init()
     self.dimen = rect(Screen:getWidth(), Screen:getHeight())
     self.ges_events.Swipe = { Range:new{ ges="swipe", range=self.dimen } }
-    if Device:hasKeys() then self.key_events.Close = { { Device.input.group.Back } } end
+    if Device:hasKeys() then self.key_events.GoBack = { { Device.input.group.Back } } end
     self.body = Frame:new{ padding=0, margin=0, bordersize=0, background=BB.COLOR_WHITE }
     self[1] = self.body
 end
@@ -71,6 +71,8 @@ function Panel:primary(text, callback) self.bottom = { text=text, callback=callb
 -- Header: one action icon and the ⋯ menu. items: see kapps_ui.menu.
 function Panel:action(icon, callback, glyph) self.head_action = { icon=icon, callback=callback, glyph=glyph } end
 function Panel:menu(items) self.menu_items = items end
+-- Sub-views: the header's back arrow (and the Back key) call fn instead of closing.
+function Panel:back(fn) self.on_back = fn end
 
 -- Legacy cell, restyled: tappable cells are soft gray pills, the selected one black.
 local function cell(spec, w, h)
@@ -134,11 +136,11 @@ function Panel:build()
     local side = UIK.SIDE
     local inner = w-2*side
     self.rows, self.top, self.bottom, self.empty_state = {}, nil, nil, nil
-    self.head_action, self.menu_items = nil, nil
+    self.head_action, self.menu_items, self.on_back = nil, nil, nil
     self:render()
     local menu = self.menu_items
     local head = { UIK.header{ title=self.title, subtitle=self.subtitle, width=inner,
-        back=function() self:onClose() end, action=self.head_action,
+        back=function() self:goBack() end, action=self.head_action,
         menu=menu and function() UIK.menu(self.title, type(menu)=="function" and menu() or menu) end } }
     if self.top then
         head[2] = UIK.tabs(self.top.labels, self.top.selected, self.top.on_select, inner)
@@ -211,6 +213,13 @@ end
 function Panel:show()
     self.body[1] = self:build()
     UI:show(self)
+end
+function Panel:goBack()
+    if self.on_back then self.on_back() else self:onClose() end
+end
+function Panel:onGoBack()
+    self:goBack()
+    return true
 end
 function Panel:onClose()
     UI:close(self)
