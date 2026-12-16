@@ -54,13 +54,27 @@ assert(closed == store and opened == store.installed.kappnew)
 -- The launcher itself cannot be opened from the store.
 assert(store:primaryAction{ id = "kapps", version = "2.0" } == nil)
 
+-- Tapping a row (outside its pill) opens the app's details.
+local UI = require("kapps_ui")
+local row
+UI.row = function(spec) row = spec; return {} end
+UI.pill = function(text, callback) return { text = text, callback = callback } end
+local refreshed
+function store:refresh() refreshed = true end
+store.launcher.path = "kapps.koplugin"
+store:row({ id = "kappnew", version = "2.0", name_en = "New" }, 400)
+assert(row.title == "New" and row.trailing.text == "Open" and not store.detail)
+row.on_tap()
+assert(store.detail == "kappnew" and refreshed)
+store.detail = nil
+
 -- ⋯ menu: Refresh on the lists, Uninstall in an installed app's details.
 local items = store:menu()
 assert(#items == 1 and items[1].text == "Refresh the list")
 items[1].callback()
 assert(loads)
 store.catalog.kappnew = { id = "kappnew" }
-store.detail = "kappnew"
+row.on_tap()
 items = store:menu()
 assert(items[1].text == "Uninstall")
 items[1].callback()

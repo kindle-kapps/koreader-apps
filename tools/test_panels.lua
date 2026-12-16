@@ -11,8 +11,21 @@ package.loaded["ui/uimanager"]={scheduleIn=function() end}
 local panel
 local Panel={documents="fixtures"}
 -- Pop-up menus (long-press) are recorded; choose() taps one of their items.
-Panel.ui={menu=function(title,items) panel.popup=items end,px=function(n) return n end,
-    empty=function(w,h,text) return {empty=text} end}
+-- Widgets built by panel:widget() are recorded as { fn = name, args = {...} }.
+Panel.ui=setmetatable({menu=function(title,items) panel.popup=items end,px=function(n) return n end,
+    upper=string.upper,empty=function(w,h,text) return {empty=text} end},
+    {__index=function(_t,k) return function(...) return {fn=k,args={...}} end end})
+local group={new=function(_self,o) return o end}
+package.loaded["ui/widget/horizontalgroup"]=group
+package.loaded["ui/widget/verticalgroup"]=group
+-- Texts of a recorded widget tree, in order.
+local function texts(w,out)
+    out=out or {}
+    if type(w)~="table" then return out end
+    if w.fn=="text" or w.fn=="paragraph" then out[#out+1]=w.args[1] end
+    for _i,c in ipairs(w.args or w) do texts(c,out) end
+    return out
+end
 Panel.version=2.0
 function Panel.open(app,title)
     panel={page=1,title=title}
@@ -64,7 +77,7 @@ local function targets()
         for i,l in ipairs(panel.top.labels) do out[#out+1]={label=l,tap=function() panel.top.on_select(i) end} end
     end
     if panel.bottom then out[#out+1]={label=panel.bottom.title,tap=panel.bottom.on_tap} end
-    if panel.empty_state and panel.empty_state.button then
+    if #panel.rows==0 and panel.empty_state and panel.empty_state.button then
         out[#out+1]={label=panel.empty_state.button.text,tap=panel.empty_state.button.callback}
     end
     local menu=panel.menu_items
@@ -139,6 +152,21 @@ function Panel.books(fn)
 end
 launch("quotes")
 assert(panel.subtitle=="1 highlight")
+-- The daily card keeps whole UTF-8 characters.
+local function card() return texts(panel.rows[1].build(400))[2] end
+local function daily(text)
+    function Panel.books(fn) fn("sample.epub","Example",{annotations={{drawer="lighten",text=text}}},{}) end
+    launch("quotes")
+    return card()
+end
+assert(daily("Café")=="“Café”" and daily("Cafe")=="“Cafe”")
+assert(daily(("a"):rep(319).."é")=="“"..("a"):rep(319).."”")
+assert(daily(("a"):rep(318).."éb")=="“"..("a"):rep(318).."é”")
+function Panel.books(fn)
+    fn("sample.epub","Example",{doc_pages=20,percent_finished=0.5,
+        annotations={{drawer="lighten",text="Quote"},{text="Bookmark"}}},{})
+end
+launch("quotes")
 press("Quote")
 assert(panel.content:find("Quote"))
 panel.head_action.on_tap()
@@ -279,6 +307,7 @@ assert(#panel.rows==2)
 press("B.otf")
 assert(panel.title=="B" and panel.on_back)
 press("Favorite")
+assert(settings.kappfonts_favorites["fonts/B.otf"]==true)
 press("Use in K-Apps panels")
 assert(settings.kapps_style.font=="fonts/B.otf" and not panel.bottom)
 panel.on_back()
@@ -304,6 +333,19 @@ assert(find("Reading time").row.value=="1 h 40 min")
 assert(find("Days read").row.value=="3" and find("Longest streak (days)").row.value=="2")
 assert(find("Best day").row.subtitle==day(1) and find("Best day").row.value=="1 h 00 min")
 assert(find("1. Book A").row.value=="1 h 06 min")
+-- Year switcher: back one year, then forward again (no arrow past this year).
+local function nav() return panel.rows[1].build(400) end
+assert(texts(nav())[1]==tostring(year) and nav()[3].fn=="hspace")
+nav()[1].args[2]()
+assert(texts(nav())[1]==tostring(year-1) and nav()[3].fn=="iconButton")
+nav()[3].args[2]()
+assert(texts(nav())[1]==tostring(year))
+-- One bar per month, with its time.
+local months={}
+for _i,r in ipairs(panel.rows) do
+    if r.kind=="widget" and r~=panel.rows[1] then months[#months+1]=texts(r.build(400)) end
+end
+assert(#months==12 and months[1][1]=="January" and months[1][2]=="1 h 40 min" and months[2][2]=="0 h 00 min")
 stats={}
 panel:refresh()
 -- The year switcher stays, with the message under it.

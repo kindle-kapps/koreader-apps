@@ -1,6 +1,10 @@
 -- Run from the repository root with LuaJIT. Checks the pure layout helpers of kapps_ui.
 local stub = setmetatable({}, { __index = function(t, k) return function() return t end end })
-package.loaded.device = { screen = { scaleBySize = function(_self, v) return v end } }
+package.loaded.device = {
+    screen = { scaleBySize = function(_self, v) return v end, getWidth = function() return 600 end,
+        getHeight = function() return 800 end },
+    hasKeys = function() return true end, input = { group = { Back = { "Back" } } },
+}
 setmetatable(package.loaded, { __index = function(_t, name)
     if name:match("^ui/") or name:match("^ffi/") then return stub end
 end })
@@ -43,7 +47,10 @@ package.loaded["ui/widget/container/inputcontainer"] = Class
 package.loaded["ui/uimanager"] = { close = function(_self, w) closed = w end }
 local Panel = require("kapps_panel")
 assert(Panel.version >= 2 and Panel.ui == UI)
-local p = Panel:new{ rows = {} }
+local p = Panel:new{ rows = {}, ges_events = {}, key_events = {} }
+-- On devices with keys, Back is bound to GoBack.
+p:init()
+assert(p.key_events.GoBack and p.key_events.GoBack[1][1][1] == "Back")
 local spec = { title = "Reading", value = "50%" }
 p:item(spec)
 p:hero(spec)
