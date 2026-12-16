@@ -6,6 +6,44 @@ A small app system for [KOReader](https://github.com/koreader/koreader) on e-ink
 
 Built and tested on a jailbroken Kindle (8th gen, 600×800) running KOReader 2026.07 with [SimpleUI](https://github.com/doctorhetfield-cmd/simpleui.koplugin). Every app is in English and Spanish: by default they follow KOReader's language, and you can pick one in **K-Apps** → settings → language.
 
+## Download and install
+
+[KApps 2.2.0](https://github.com/kindle-kapps/koreader-apps/releases/tag/v2.2.0) · [SHA-256 checksums](https://github.com/kindle-kapps/koreader-apps/releases/download/v2.2.0/SHA256SUMS.txt)
+
+| Download | Choose this if… |
+|---|---|
+| [Launcher ZIP](https://github.com/kindle-kapps/koreader-apps/releases/download/v2.2.0/KApps-2.2.0-Launcher.zip) | You want the launcher and store to install individual apps over Wi-Fi. |
+| [Full ZIP](https://github.com/kindle-kapps/koreader-apps/releases/download/v2.2.0/KApps-2.2.0-Full.zip) | You want the launcher, all 27 apps and both PC scripts in one download. |
+| [PC ZIP](https://github.com/kindle-kapps/koreader-apps/releases/download/v2.2.0/KApps-2.2.0-PC.zip) | You already have the apps on the reader and only need the [Windows or Linux companion](#pc-companion). |
+
+### Install with Kindle Manager
+
+[Kindle Manager 0.5.0](https://github.com/kindle-kapps/kindle-manager/releases/tag/v0.5.0) installs the launcher on a jailbroken Kindle with KOReader. Choose one 64-bit download. On Linux, run the commands in the download folder.
+
+- **Windows** · Download the [portable executable](https://github.com/kindle-kapps/kindle-manager/releases/download/v0.5.0/Kindle-Manager-0.5.0.exe) and double-click it. The file is unsigned and SmartScreen may show a warning.
+- **Debian or Ubuntu** · Download the [.deb](https://github.com/kindle-kapps/kindle-manager/releases/download/v0.5.0/Kindle-Manager-0.5.0-amd64.deb), run `sudo apt install ./Kindle-Manager-0.5.0-amd64.deb` and open Kindle Manager from the applications menu.
+- **Linux AppImage** · Install FUSE 2, curl, util-linux and the OpenSSH client. Download the [AppImage](https://github.com/kindle-kapps/kindle-manager/releases/download/v0.5.0/Kindle-Manager-0.5.0-x86_64.AppImage), run `chmod +x Kindle-Manager-0.5.0-x86_64.AppImage` and launch it with `./Kindle-Manager-0.5.0-x86_64.AppImage`.
+
+1. Select **Device**. Exit KOReader and connect a USB data cable. On Linux, mount the Kindle in your file manager or use **Mount Kindle** in connection setup. If already paired, you can also use KOReader SSH over Wi-Fi.
+2. Open **K-Apps → Launcher** and select **Install K-Apps**. To choose individual apps, open **K-Apps → App catalog**.
+3. Eject the Kindle if connected by USB and restart KOReader. Open **K-Apps** from the tools menu.
+
+### Install manually from a ZIP
+
+1. Back up your KOReader folder, exit KOReader and connect the reader over USB.
+2. Extract **Launcher** or **Full** on your PC. Copy the extracted `koreader` folder to the root of the reader, merging folders and keeping unrelated plugins. Check that `koreader/plugins/kapps.koplugin/main.lua` exists. Keep `PC/` on the computer.
+3. Eject the reader, restart KOReader and open **Tools → K-Apps**.
+
+With SimpleUI installed, the launcher also registers a **K-Apps** action: add it to the bottom bar in SimpleUI's settings and every app opens inside the interface, with the bar visible. Without SimpleUI the apps open full screen.
+
+### Install more apps from the reader
+
+Once the launcher is installed, tap **+** at the top of the **K-Apps** grid. It lists every app in this repository with its version and whether it is installed or has an update. Tap **Install** or **Update**, then restart KOReader. The launcher itself is listed first, so the store can update itself too. It needs Wi-Fi and only connects when you open that screen. Apps are downloaded from GitHub into a temporary folder, checked, and only then moved to `koreader/plugins/`.
+
+To remove an app, long-press it in the grid → **Borrar** (delete), or delete its folder.
+
+## Apps
+
 | Plugin | What it does |
 |---|---|
 | `kapps.koplugin` | **K-Apps**. App launcher: shows the plugins marked as apps (kapp = true in their _meta.lua) in a grid and installs more from the store. |
@@ -41,7 +79,7 @@ In K-Riftbound, tap a name to rename a player. Each player taps their own left o
 
 K-Discover and K-Wiki send searches to the selected service on demand. Open a summary before saving a book to keep the summary offline. K-Wiki keeps saved text in KOReader settings. Remove a saved copy to load a fresh version.
 
-Update **K-Apps 1.4** first and restart KOReader. Stable plugin IDs retain pins and settings. K-System replaces K-Battery and K-Explorer replaces K-Storage. Today’s reading summary moves to K-Desk. The previous Today plugin now provides K-Dashboard for the PC. The document root on Kindle is `/mnt/us/documents`.
+Update the **K-Apps** launcher first and restart KOReader. Stable plugin IDs retain pins and settings. K-System replaces K-Battery and K-Explorer replaces K-Storage. Today’s reading summary moves to K-Desk. The previous Today plugin now provides K-Dashboard for the PC. The document root on Kindle is `/mnt/us/documents`.
 
 - **K-System** keeps up to 240 samples, taken every half hour while active and on sleep and charging events. The estimate includes sleep and needs a drop of two points over at least half an hour.
 - **K-Wrapped** and **K-Desk** use saved statistics. Annual counts include unfinished books. Tap the goal in K-Desk to change it. The clock updates while awake. Weather requests send the entered city to wttr.in only on demand. Tasks and events come from K-Todo and K-Calendar.
@@ -55,9 +93,19 @@ Update **K-Apps 1.4** first and restart KOReader. Stable plugin IDs retain pins 
 
 In [Kindle Manager](https://github.com/kindle-kapps/kindle-manager) 0.5.0 or later, open **K-Apps → PC connection** to send stats, share a window, activate K-Remote or exchange text. On the reader, open **K-Dashboard → PC screen** to view the window. Click Stop in Manager to end sharing. The app catalog and launcher settings are in the same section.
 
+To use the command line, extract the **PC** or **Full** ZIP on your computer. Both scripts need an SSH key authorized on the Kindle. You can install its public key with **Connection setup → Install key via USB** in Kindle Manager.
+
+Before running either script, enable Wi-Fi and the KOReader SSH server. Open PowerShell or a Linux terminal with the OpenSSH client installed. Replace `READER_IP` with the Kindle’s address. If you use a different port or key, use the same values here and in the script.
+
+```sh
+ssh -p 2222 -i ~/.ssh/kindle_ed25519 root@READER_IP
+```
+
+Compare the fingerprint with the one you trust for this Kindle. If it matches, type `yes` at the first prompt to save the host key in `known_hosts` for that address and port. Type `exit` to disconnect. Both scripts require the saved host key and cannot prompt you to accept it.
+
 ### Windows
 
-Run [tools/KApps-PC.ps1](tools/KApps-PC.ps1) from PowerShell with a Kindle already paired through OpenSSH. The ZIP puts the script in PC. Enable Wi-Fi and KOReader SSH, replace READER_IP with the reader address and run the desired command from the script folder. Use -Key and -Port to override the existing Kindle key and port.
+Enable the Windows OpenSSH Client and open PowerShell in the extracted `PC` folder. From a source checkout, use `tools` instead. Override the defaults with `-Key` and `-Port`. Run one command at a time.
 
 ```powershell
 .\KApps-PC.ps1 -Mode Dashboard -Kindle READER_IP -Status "Build in progress"
@@ -68,20 +116,21 @@ Run [tools/KApps-PC.ps1](tools/KApps-PC.ps1) from PowerShell with a Kindle alrea
 
 ### Linux
 
-Run the examples from `tools/` in the repository (`cd tools`) or `PC/` in the extracted ZIP (`cd PC`).
+Open a terminal in the extracted `PC/` folder or in `tools/` if you cloned this repository. Install Bash, the OpenSSH client, util-linux and Python 3 for Dashboard. On X11, use xclip or xsel for the clipboard and xdotool for shortcuts. On Wayland, install wl-clipboard and wtype. The compositor must support virtual keyboards.
 
-Use [tools/kapps-pc.sh](tools/kapps-pc.sh) with Bash and OpenSSH, after pairing and verifying the host key. Enable Wi-Fi and KOReader SSH. Dashboard uses Python 3 for JSON. Install wl-clipboard and wtype on Wayland (requires virtual keyboard support), or xclip or xsel and xdotool on X11. Replace READER_IP with the reader address. Defaults are `--key ~/.ssh/kindle_ed25519` and `--port 2222`. Use `--once` for a single update or `--dry-run` to print shortcuts.
+Make the script executable once, then choose a command. Use `--key` and `--port` to override the defaults.
 
 ```bash
+chmod +x kapps-pc.sh
 ./kapps-pc.sh --mode dashboard --kindle READER_IP --status "Build in progress"
 ./kapps-pc.sh --mode send --kindle READER_IP
 ./kapps-pc.sh --mode receive --kindle READER_IP
 ./kapps-pc.sh --mode remote --kindle READER_IP
 ```
 
-Remote runs until Ctrl+C. Keep the intended app in front. Slide controls send keys to the focused window. Use `-DryRun` to print actions without pressing keys. In **My pad → Edit**, select a tile, then choose its replacement from a profile. Only the fixed shortcuts in the script are supported.
+Remote runs until Ctrl+C. Keep the intended app in front. Slide controls send keys to the focused window. Use `-DryRun` (Windows) or `--dry-run` (Linux) to print actions without pressing keys. In **My pad → Edit**, select a tile, then choose its replacement from a profile. Only the fixed shortcuts in the script are supported.
 
-Dashboard sends aggregate CPU, memory, disk, process count, uptime and optional text every 30 seconds until Ctrl+C. Use -Once for a single update. K-Dashboard keeps the latest snapshot on disk and marks old data. Send copies the current clipboard text to the inbox. Tap From PC in K-Clipboard to import it. In the other direction, tap To PC first, then run Receive. Exchange files are plain text (32 KiB maximum). Pinned items are saved in settings and included in backups. Do not pin secrets.
+Dashboard sends aggregate CPU, memory, disk, process count, uptime and optional text every 30 seconds until Ctrl+C. Use `-Once` (Windows) or `--once` (Linux) for a single update. K-Dashboard keeps the latest snapshot on disk and marks old data. Send copies the current clipboard text to the inbox. Tap From PC in K-Clipboard to import it. In the other direction, tap To PC first, then run Receive. Exchange files are plain text (32 KiB maximum). Pinned items are saved in settings and included in backups. Do not pin secrets.
 
 ## Customization and tools
 
@@ -90,33 +139,6 @@ Dashboard sends aggregate CPU, memory, disk, process count, uptime and optional 
 - K-Pet uses saved statistics and can appear on K-Sleep’s information screen. K-Diagnostics uses visual checks, a touch grid, the battery sensor and an optional DNS check.
 - In **K-Magic → Game**, tap the left or right half of your life total to subtract or add. Hold for five. Tap your name to edit or rotate your seat. Poison and Commander open separate counters. Commander damage also subtracts life. Use the center menu to choose two to six seats and starting life. History keeps the last 100 changes. Undo reverses one tap.
 - K-Magic sends card searches to [Scryfall](https://scryfall.com). Card text and prices are snapshots of a specific printing. Images require a connection. Decks and game scores are local. Unofficial fan tool, unaffiliated with Wizards of the Coast or Scryfall.
-
-## Install
-
-### Option 1: with Kindle Manager (recommended)
-
-[Kindle Manager](https://github.com/kindle-kapps/kindle-manager) is a Windows and Linux desktop app for jailbroken Kindles with KOReader. It installs the store for you, with no folders to copy.
-
-1. **Linux** — Download the [Linux build](https://github.com/kindle-kapps/kindle-manager/actions/workflows/ci.yml) and extract the artifact. Install with `sudo apt install ./Kindle*.deb` on Debian/Ubuntu and open Kindle Manager, or run `chmod +x ./Kindle*.AppImage` and double-click the AppImage.
-   **Windows** — Download `Kindle-Manager-<version>.exe` from the [latest release](https://github.com/kindle-kapps/kindle-manager/releases/latest) and open it.
-2. Connect the Kindle by USB, or over Wi-Fi with KOReader's SSH server on.
-3. Go to **Tools → App store for KOReader** and click **Install**.
-4. Restart KOReader (the app offers a button on Wi-Fi; on USB, eject the Kindle and restart KOReader on it).
-5. Open **K-Apps** and tap **+** to install the apps you want (see below).
-
-### Option 2: copy the folders by hand
-
-1. Copy the `.koplugin` folders you want into `koreader/plugins/`. `kapps.koplugin` is needed to see the grid; every other app needs it.
-2. Restart KOReader.
-3. Open the grid from the tools menu → **K-Apps**.
-
-With SimpleUI installed, the launcher also registers an **K-Apps** action: add it to the bottom bar in SimpleUI's settings and every app opens inside the interface, with the bar visible. Without SimpleUI the apps open full screen.
-
-### Install more apps from the reader
-
-Once the launcher is installed, tap **+** at the top of the **K-Apps** grid. It lists every app in this repository with its version and whether it is installed or has an update. Tap **Install** or **Update**, then restart KOReader. The launcher itself is listed first, so the store can update itself too. It needs Wi-Fi and only connects when you open that screen. Apps are downloaded from GitHub into a temporary folder, checked, and only then moved to `koreader/plugins/`.
-
-To remove an app, long-press it in the grid → **Borrar** (delete), or delete its folder.
 
 ## Make your own app
 
