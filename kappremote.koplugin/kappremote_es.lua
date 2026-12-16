@@ -1,4 +1,5 @@
 return {
+    ["PC · SSH"] = "PC · SSH",
     ["My pad"] = "Mi panel",
     ["‹ Profiles"] = "‹ Perfiles",
     ["Done"] = "Listo",
