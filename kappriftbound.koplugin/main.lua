@@ -27,7 +27,7 @@ function App:onKAppLaunch()
         local chunks, total = {}, 0
         local request = {
             url=url, redirect=false,
-            headers={["User-Agent"]="KApps/1.0 (https://github.com/u0f/koreader-apps)", Accept=image and "image/png" or "application/json"},
+            headers={["User-Agent"]="KApps/1.0 (https://github.com/kindle-kapps/koreader-apps)", Accept=image and "image/png" or "application/json"},
             sink=function(chunk)
                 if chunk then
                     total=total+#chunk

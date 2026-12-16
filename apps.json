@@ -32,7 +32,7 @@
    },
    {
     "path": "kapps_store.lua",
-    "size": 29056
+    "size": 29074
    },
    {
     "path": "main.lua",
@@ -385,7 +385,7 @@
     },
     {
      "path": "main.lua",
-     "size": 5888
+     "size": 5897
     }
    ]
   },
@@ -410,7 +410,7 @@
     },
     {
      "path": "kappdoom_download.lua",
-     "size": 4728
+     "size": 4737
     },
     {
      "path": "kappdoom_es.lua",
@@ -842,7 +842,7 @@
     },
     {
      "path": "main.lua",
-     "size": 8620
+     "size": 8629
     }
    ]
   },
@@ -991,7 +991,7 @@
     },
     {
      "path": "main.lua",
-     "size": 6306
+     "size": 6315
     }
    ]
   },

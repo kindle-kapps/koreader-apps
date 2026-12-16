@@ -53,7 +53,7 @@ Update **K-Apps 1.4** first and restart KOReader. Stable plugin IDs retain pins 
 
 ## Windows companion
 
-In [Kindle Manager](https://github.com/u0f/kindle-manager) 0.5.0 or later, open **K-Apps → PC connection** to send stats, share a window, activate K-Remote or exchange text. On the reader, open **K-Dashboard → PC screen** to view the window. Click Stop in Manager to end sharing. The app catalog and launcher settings are in the same section.
+In [Kindle Manager](https://github.com/kindle-kapps/kindle-manager) 0.5.0 or later, open **K-Apps → PC connection** to send stats, share a window, activate K-Remote or exchange text. On the reader, open **K-Dashboard → PC screen** to view the window. Click Stop in Manager to end sharing. The app catalog and launcher settings are in the same section.
 
 ### Command line alternative
 
@@ -82,9 +82,9 @@ Dashboard sends aggregate CPU, memory, disk, process count, uptime and optional 
 
 ### Option 1: with Kindle Manager (recommended)
 
-[Kindle Manager](https://github.com/u0f/kindle-manager) is a Windows app for jailbroken Kindles with KOReader. It installs the store for you, with no folders to copy.
+[Kindle Manager](https://github.com/kindle-kapps/kindle-manager) is a Windows app for jailbroken Kindles with KOReader. It installs the store for you, with no folders to copy.
 
-1. Download `Kindle-Manager-<version>.exe` from the [latest release](https://github.com/u0f/kindle-manager/releases/latest) and open it.
+1. Download `Kindle-Manager-<version>.exe` from the [latest release](https://github.com/kindle-kapps/kindle-manager/releases/latest) and open it.
 2. Connect the Kindle by USB, or over Wi-Fi with KOReader's SSH server on.
 3. Go to **Tools → App store for KOReader** and click **Install**.
 4. Restart KOReader (the app offers a button on Wi-Fi; on USB, eject the Kindle and restart KOReader on it).

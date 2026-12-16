@@ -53,7 +53,7 @@ Actualiza primero el lanzador a **K-Apps 1.4** y reinicia KOReader. Se conservan
 
 ## Conexión con Windows
 
-En [Kindle Manager](https://github.com/u0f/kindle-manager) 0.5.0 o posterior, abre **K-Apps → Conexión con PC** para enviar estadísticas, compartir una ventana, activar K-Remote o intercambiar texto sin usar la terminal. Para ver una ventana en el lector, elige **K-Dashboard → Pantalla del PC**. Pulsa Detener en Manager para finalizar el envío. El catálogo y la configuración del lanzador están en la misma sección.
+En [Kindle Manager](https://github.com/kindle-kapps/kindle-manager) 0.5.0 o posterior, abre **K-Apps → Conexión con PC** para enviar estadísticas, compartir una ventana, activar K-Remote o intercambiar texto sin usar la terminal. Para ver una ventana en el lector, elige **K-Dashboard → Pantalla del PC**. Pulsa Detener en Manager para finalizar el envío. El catálogo y la configuración del lanzador están en la misma sección.
 
 ### Alternativa por terminal
 
@@ -82,9 +82,9 @@ Dashboard envía CPU, memoria, disco, número de procesos, tiempo encendido y un
 
 ### Opción 1: con Kindle Manager (recomendada)
 
-[Kindle Manager](https://github.com/u0f/kindle-manager) es un programa para Windows que gestiona Kindles con jailbreak y KOReader. Instala la tienda por ti, sin copiar carpetas.
+[Kindle Manager](https://github.com/kindle-kapps/kindle-manager) es un programa para Windows que gestiona Kindles con jailbreak y KOReader. Instala la tienda por ti, sin copiar carpetas.
 
-1. Descarga `Kindle-Manager-<versión>.exe` de la [última versión](https://github.com/u0f/kindle-manager/releases/latest) y ábrelo.
+1. Descarga `Kindle-Manager-<versión>.exe` de la [última versión](https://github.com/kindle-kapps/kindle-manager/releases/latest) y ábrelo.
 2. Conecta el Kindle por USB, o por wifi con el servidor SSH de KOReader activado.
 3. Ve a **Herramientas → Tienda de apps para KOReader** y pulsa **Instalar**.
 4. Reinicia KOReader (por wifi el programa te ofrece un botón; por USB, expulsa el Kindle y reinicia KOReader en él).

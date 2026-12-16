@@ -8,7 +8,7 @@ local url = require("socket.url")
 
 local Download = {}
 local TAG = "v1.0.1"
-local REPO = "u0f/kindle-doom"
+local REPO = "kindle-kapps/kindle-doom"
 local NAME = "kindle-doom-armel"
 local RELEASE = "https://api.github.com/repos/" .. REPO .. "/releases/tags/" .. TAG
 local ASSET = "https://github.com/" .. REPO .. "/releases/download/" .. TAG .. "/" .. NAME
