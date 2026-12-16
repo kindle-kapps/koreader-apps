@@ -1,5 +1,4 @@
 return {
-    ["Update Apps to version 1.4 and restart KOReader."] = "Actualiza Apps a la versión 1.4 y reinicia KOReader.",
     ["Send text with the PC companion first."] = "Envía texto primero desde la utilidad del PC.",
     ["Use plain text up to 32 KiB."] = "Usa texto plano de hasta 32 KiB.",
     ["Empty clipboard"] = "Portapapeles vacío",
@@ -15,6 +14,12 @@ return {
     ["Ready for the PC companion. The text stays on disk until collected or cleared."] = "Listo para el PC. El texto se guarda en disco hasta recogerlo o borrarlo.",
     ["QR limit: 512 bytes"] = "Límite del QR: 512 bytes",
     ["Clear exchange files"] = "Borrar archivos de intercambio",
-    ["Copy"] = "Copiar",
     ["Unpin"] = "Desfijar",
+    ["In the clipboard"] = "En el portapapeles",
+    ["Long-press a pinned text to unpin it."] = "Mantén pulsado un texto fijado para desfijarlo.",
+    ["Pinned"] = "Fijados",
+    ["Show as QR"] = "Mostrar como QR",
+    ["Tap to copy"] = "Toca para copiar",
+    ["Update Apps to version 2.0 and restart KOReader."] = "Actualiza Apps a la versión 2.0 y reinicia KOReader.",
+    ["Pinned text"] = "Texto fijado",
 }
