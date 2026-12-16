@@ -93,7 +93,15 @@ Actualiza primero el lanzador de **K-Apps** y reinicia KOReader. Se conservan lo
 
 En [Kindle Manager](https://github.com/kindle-kapps/kindle-manager) 0.5.0 o posterior, abre **K-Apps → Conexión con PC** para enviar estadísticas, compartir una ventana, activar K-Remote o intercambiar texto sin usar la terminal. Para ver una ventana en el lector, elige **K-Dashboard → Pantalla del PC**. Pulsa Detener en Manager para finalizar el envío. El catálogo y la configuración del lanzador están en la misma sección.
 
-Para usar la terminal, descomprime el ZIP **PC** o **Full** en el ordenador. Ambos scripts necesitan una clave SSH ya autorizada en el Kindle. Activa la wifi y el servidor SSH de KOReader. Verifica la clave de host del lector con OpenSSH antes de la primera transferencia. Sustituye `IP_KINDLE` por la dirección del Kindle. Por defecto se usan `~/.ssh/kindle_ed25519` y el puerto `2222`.
+Para usar la terminal, descomprime el ZIP **PC** o **Full** en el ordenador. Ambos scripts necesitan una clave SSH autorizada en el Kindle. Puedes instalar la clave pública desde **Asistente de conexión → Instalar clave por USB** en Kindle Manager.
+
+Antes de ejecutar los scripts, activa la wifi y el servidor SSH de KOReader. Abre PowerShell o una terminal de Linux con el cliente de OpenSSH instalado. Sustituye `IP_KINDLE` por la dirección del Kindle. Si usas otro puerto u otra clave, indica los mismos valores aquí y en el script.
+
+```sh
+ssh -p 2222 -i ~/.ssh/kindle_ed25519 root@IP_KINDLE
+```
+
+Compara la huella digital con una de confianza para ese Kindle. Si coincide, escribe `yes` cuando OpenSSH lo solicite para guardar la clave del servidor en `known_hosts` para esa dirección y ese puerto. Escribe `exit` para desconectarte. Ambos scripts requieren que la clave esté guardada y no pueden pedirte que la aceptes.
 
 ### Windows
 

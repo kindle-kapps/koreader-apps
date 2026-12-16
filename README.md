@@ -93,7 +93,15 @@ Update the **K-Apps** launcher first and restart KOReader. Stable plugin IDs ret
 
 In [Kindle Manager](https://github.com/kindle-kapps/kindle-manager) 0.5.0 or later, open **K-Apps → PC connection** to send stats, share a window, activate K-Remote or exchange text. On the reader, open **K-Dashboard → PC screen** to view the window. Click Stop in Manager to end sharing. The app catalog and launcher settings are in the same section.
 
-To use the command line, extract the **PC** or **Full** ZIP on your computer. Both scripts require an SSH key already authorized on the Kindle. Enable Wi-Fi and the KOReader SSH server. Verify the reader’s host key with OpenSSH before the first transfer. Replace `READER_IP` with the Kindle’s address. The defaults are `~/.ssh/kindle_ed25519` and port `2222`.
+To use the command line, extract the **PC** or **Full** ZIP on your computer. Both scripts need an SSH key authorized on the Kindle. You can install its public key with **Connection setup → Install key via USB** in Kindle Manager.
+
+Before running either script, enable Wi-Fi and the KOReader SSH server. Open PowerShell or a Linux terminal with the OpenSSH client installed. Replace `READER_IP` with the Kindle’s address. If you use a different port or key, use the same values here and in the script.
+
+```sh
+ssh -p 2222 -i ~/.ssh/kindle_ed25519 root@READER_IP
+```
+
+Compare the fingerprint with the one you trust for this Kindle. If it matches, type `yes` at the first prompt to save the host key in `known_hosts` for that address and port. Type `exit` to disconnect. Both scripts require the saved host key and cannot prompt you to accept it.
 
 ### Windows
 
