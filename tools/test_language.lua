@@ -4,8 +4,9 @@ local settings = {}
 G_reader_settings = {
     readSetting=function(self,k) return settings[k] end,
 }
-local gettext = {current_lang="C"}
-package.loaded.gettext = gettext
+local env = {}
+local getenv = os.getenv
+os.getenv = function(k) return env[k] end
 
 local helpers = {}
 local list = assert(io.popen("ls -1 *.koplugin/*.lua"))
@@ -23,26 +24,28 @@ end
 list:close()
 assert(next(helpers), "no isSpanish() helpers found")
 
-local function check(case, kapps, language, current, expected)
+local function check(case, kapps, language, lang, expected)
     settings = {kapps_language=kapps, language=language}
-    gettext.current_lang = current
+    -- koreader.sh always exports LC_ALL=en_US.UTF-8; it must not win over LANG.
+    env = {LANG=lang, LC_ALL="en_US.UTF-8"}
     for file, isSpanish in pairs(helpers) do
         assert(isSpanish() == expected, file..": "..case)
     end
 end
 
--- Explicit K-Apps choice wins over KOReader.
-check("kapps_language es", "es", "en", "en_GB", true)
-check("kapps_language en", "en", "es", "es_ES", false)
+-- Explicit K-Apps choice wins over KOReader and the device.
+check("kapps_language es", "es", "en", "en_US.utf8", true)
+check("kapps_language en", "en", "es", "es_ES.utf8", false)
 -- "auto" (or unset) follows KOReader's language setting.
-check("language es", "auto", "es", "C", true)
-check("language en", nil, "en", "es_ES", false)
--- No language setting: KOReader took it from LANG=es_ES.utf8.
-check("gettext es_ES", "auto", nil, "es_ES", true)
-check("gettext es_ES, unset kapps_language", nil, nil, "es_ES", true)
-check("gettext C", "auto", nil, "C", false)
-check("no gettext language", nil, nil, nil, false)
+check("language es", "auto", "es", "en_US.utf8", true)
+check("language en", nil, "en", "es_ES.utf8", false)
+-- No language setting: the device language in LANG, as SimpleUI does.
+check("LANG es_ES", "auto", nil, "es_ES.utf8", true)
+check("LANG es_ES, unset kapps_language", nil, nil, "es_ES.utf8", true)
+check("LANG en_US", "auto", nil, "en_US.utf8", false)
+check("no LANG", nil, nil, nil, false)
 
+os.getenv = getenv
 local n = 0
 for _ in pairs(helpers) do n = n + 1 end
 print("language tests passed ("..n.." helpers)")

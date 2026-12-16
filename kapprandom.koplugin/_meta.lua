@@ -3,7 +3,7 @@ return {
     description = [[Elige un libro al azar según estado, tema y tiempo restante estimado.]],
     kapp = true,
     kapp_order = 160,
-    kapp_version = "2.1",
+    kapp_version = "2.2",
     kapp_author = "u0f",
     kapp_icon = "icon.svg",
     kapp_name_en = "K-Random",
