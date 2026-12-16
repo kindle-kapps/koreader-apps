@@ -51,6 +51,20 @@ To add another language, open an issue first so the helper can be extended for a
 
 ---
 
+## Publish a release
+
+Push one new stable tag from the reviewed commit on `main`. Replace `vX.Y.Z` with the next unused distribution version.
+
+```sh
+git fetch origin main --tags
+git tag -a vX.Y.Z origin/main -m "KApps vX.Y.Z"
+git push origin refs/tags/vX.Y.Z
+```
+
+[CI](.github/workflows/ci.yml) tests the apps and PC scripts before publishing Launcher, Full, PC and `SHA256SUMS.txt`. The tag names the distribution. Individual plugin versions still come from their metadata. Pull requests and pushes to `main` only build a preview (`v0.0.0`). To preview locally, run `python3 tools/package_release.py v0.0.0 ../kapps-preview` from the repository root. It packages the committed files.
+
+The job compares the draft’s uploaded hashes before publishing and never replaces an existing release. If an upload fails, inspect the draft and remove only the incomplete draft before rerunning the failed job on the original tag. Download all three ZIPs and run `sha256sum -c SHA256SUMS.txt` in the same folder to verify them.
+
 ## Contribuir (español)
 
 Se aceptan apps nuevas, correcciones y traducciones. Todo entra con un fork y un pull request (PR). Si trabajas con un agente de IA, indícale [AGENTS.md](AGENTS.md): recoge las convenciones que siguen todas las apps.
@@ -99,3 +113,17 @@ Una app por PR. Las correcciones de una app existente van también en su propio 
 Todo el código va en inglés: comentarios, nombres de variables y funciones, mensajes de log y textos fuente. Todos los textos visibles deben existir en inglés y en español. Los textos se escriben en inglés dentro de `_()`; el español va en `k<nombre>_es.lua`, con el texto en inglés como clave. El idioma sigue el ajuste de **Apps** (automático, Español, English); en automático sigue el idioma de KOReader. Cualquier app de este repositorio trae el pequeño ayudante de diez líneas.
 
 Para añadir otro idioma, abre primero un issue y así se amplía el ayudante para todas las apps a la vez.
+
+### Publicar una versión
+
+Desde el commit revisado de `main`, sube una sola etiqueta nueva. Sustituye `vX.Y.Z` por la siguiente versión disponible del paquete.
+
+```sh
+git fetch origin main --tags
+git tag -a vX.Y.Z origin/main -m "KApps vX.Y.Z"
+git push origin refs/tags/vX.Y.Z
+```
+
+La [CI](.github/workflows/ci.yml) prueba las apps y los scripts de PC antes de publicar Launcher, Full, PC y `SHA256SUMS.txt`. La etiqueta identifica la distribución. Cada plugin conserva la versión de sus metadatos. Los PR y los cambios de `main` solo generan paquetes de prueba (`v0.0.0`). Para probar en local, ejecuta `python3 tools/package_release.py v0.0.0 ../kapps-preview` desde la raíz del repositorio. Usa los archivos del último commit.
+
+El flujo comprueba las sumas del borrador antes de publicarlo y conserva las versiones existentes. Si falla la subida, revisa el borrador y elimina solo el borrador incompleto antes de repetir el trabajo fallido con la etiqueta original. Descarga los tres ZIP y ejecuta `sha256sum -c SHA256SUMS.txt` en la misma carpeta para verificarlos.
