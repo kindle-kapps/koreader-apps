@@ -14,8 +14,6 @@ as a tab.
 --]]--
 
 local Blitbuffer = require("ffi/blitbuffer")
-local Button = require("ui/widget/button")
-local ButtonDialog = require("ui/widget/buttondialog")
 local CenterContainer = require("ui/widget/container/centercontainer")
 local ConfirmBox = require("ui/widget/confirmbox")
 local DataStorage = require("datastorage")
@@ -27,7 +25,6 @@ local Geom = require("ui/geometry")
 local GestureRange = require("ui/gesturerange")
 local HorizontalGroup = require("ui/widget/horizontalgroup")
 local HorizontalSpan = require("ui/widget/horizontalspan")
-local IconButton = require("ui/widget/iconbutton")
 local ImageWidget = require("ui/widget/imagewidget")
 local InfoMessage = require("ui/widget/infomessage")
 local InputContainer = require("ui/widget/container/inputcontainer")
@@ -35,9 +32,6 @@ local InputDialog = require("ui/widget/inputdialog")
 local LeftContainer = require("ui/widget/container/leftcontainer")
 local OverlapGroup = require("ui/widget/overlapgroup")
 local RightContainer = require("ui/widget/container/rightcontainer")
-local Size = require("ui/size")
-local TextBoxWidget = require("ui/widget/textboxwidget")
-local TextWidget = require("ui/widget/textwidget")
 local UIManager = require("ui/uimanager")
 local VerticalGroup = require("ui/widget/verticalgroup")
 local VerticalSpan = require("ui/widget/verticalspan")
@@ -74,7 +68,7 @@ local function getPrefs()
     local p = G_reader_settings:readSetting(PREFS_KEY) or {}
     return {
         sort = p.sort or "default",        -- default | name | recent
-        columns = p.columns or 3,          -- 3 | 4
+        columns = p.columns or 4,          -- 3 | 4
         show_version = p.show_version == true,
     }
 end
@@ -188,128 +182,30 @@ end
 
 -- ── Widgets ───────────────────────────────────────────────────────────────
 
-local function svgIcon(file, size)
-    return ImageWidget:new{
-        file = file, width = size, height = size,
-        is_icon = true, alpha = true,
-    }
-end
+local UIK = require("kapps_ui")
+local px = UIK.px
 
--- One grid cell: icon, name and a small line.
-local AppCell = InputContainer:extend{
-    app = nil, width = nil, height = nil, show_version = true,
-    on_tap = nil, on_hold = nil,
-}
-
-local function px(n) return Screen:scaleBySize(n) end
-
-local captions = {
-    kapphoy = "PC monitor",
-    kappprensa = "News and magazines",
-    kappreposo = "Sleep screen",
-    kappcalc = "Calculator",
-    kappmines = "Minesweeper",
-    kappdoom = "Action game",
-    kappbattery = "Battery and CPU",
-    kappwrapped = "Year in books",
-    kappdesk = "Daily overview",
-    kappstorage = "File manager",
-    kapptransfer = "Send books",
-    kappbackup = "Backups",
-    kapptodo = "Tasks and habits",
-    kappcalendar = "Calendar",
-    kappquotes = "Highlights",
-    kapprandom = "Pick a book",
-    kappdiagnostics = "Device tests",
-    kapplogs = "System logs",
-    kappfonts = "Typefaces",
-    kappclipboard = "Clipboard",
-    kapppet = "Reading pet",
-    kappmagic = "Cards and decks",
-    kappstudio = "Themes and icons",
-}
-
-function AppCell:init()
-    self.dimen = Geom:new{ w = self.width, h = self.height }
-    self.ges_events = {
-        Tap = { GestureRange:new{ ges = "tap", range = function() return self.dimen end } },
-        Hold = { GestureRange:new{ ges = "hold", range = function() return self.dimen end } },
-    }
-    local theme = G_reader_settings:readSetting("kapps_style") or {}
-    local compact = self.width < px(155)
-    local border = self.app.pinned and Size.border.thick or Size.border.thin
-    local w, h = self.width - 2 * border, self.height - 2 * border
-    local sub = captions[self.app.name] and _(captions[self.app.name]) or self.app.author or ""
-    if self.show_version and self.app.version then sub = "v" .. self.app.version end
-    local text = VerticalGroup:new{
-        align = "center",
-        TextWidget:new{
-            text = appTitle(self.app), face = Font:getFace("cfont", compact and 15 or 18),
-            bold = true, max_width = w - px(8),
-        },
-        VerticalSpan:new{ width = px(2) },
-        TextWidget:new{
-            text = sub, face = Font:getFace("cfont", compact and 13 or 15),
-            max_width = w - px(8),
-            fgcolor = theme.contrast and Blitbuffer.COLOR_BLACK or Blitbuffer.Color8(85),
-        },
-    }
-    local tile = math.min(px(compact and 72 or 88), h - text:getSize().h - px(22))
-    local icon = math.min(px(theme.icon or (compact and 46 or 58)), tile - px(8))
-    local pinned = self.app.pinned
+-- Home-screen cell: icon tile and name, like a phone. Tap opens, hold shows details.
+local function appCell(app, w, h, show_version, on_tap, on_hold)
+    local theme = UIK.theme()
+    local tile = math.min(w - px(20), px(w >= px(160) and 96 or 80), h - px(show_version and 56 or 40))
+    local ratio = (theme.icon or 54) / 88
+    local ring = app.pinned and Screen:scaleBySize(3) or 0
+    local icon = ImageWidget:new{ file = app.icon, width = math.floor(tile * ratio), height = math.floor(tile * ratio),
+        is_icon = true, alpha = true }
     local badge = FrameContainer:new{
-        padding = 0, margin = 0, bordersize = 0,
-        radius = theme.square and 0 or math.floor(tile / 4),
-        background = pinned and Blitbuffer.COLOR_BLACK or Blitbuffer.Color8(238),
-        CenterContainer:new{
-            dimen = Geom:new{ w = tile, h = tile },
-            svgIcon(self.app.icon, icon),
-        },
+        padding = 0, margin = 0, bordersize = ring, color = Blitbuffer.COLOR_BLACK,
+        radius = UIK.radius(math.floor(tile / 4.5)), background = UIK.FILL,
+        CenterContainer:new{ dimen = Geom:new{ w = tile - 2 * ring, h = tile - 2 * ring }, icon },
     }
-    if pinned then
-        badge.background = Blitbuffer.COLOR_WHITE
-        badge.invert = true
+    local group = VerticalGroup:new{ align = "center", badge, VerticalSpan:new{ width = px(8) },
+        UIK.text(appTitle(app), w >= px(160) and 16 or 15, w - px(6), true),
+    }
+    if show_version and app.version then
+        group[#group + 1] = UIK.text("v" .. app.version, 13, w - px(6), false, UIK.muted())
     end
-    self[1] = FrameContainer:new{
-        padding = 0, margin = 0, bordersize = border,
-        color = (pinned or theme.contrast) and Blitbuffer.COLOR_BLACK or Blitbuffer.Color8(187),
-        radius = theme.square and 0 or Size.radius.window,
-        CenterContainer:new{
-            dimen = Geom:new{ w = w, h = h },
-            VerticalGroup:new{ align = "center", badge, VerticalSpan:new{ width = px(9) }, text },
-        },
-    }
-end
-
-function AppCell:onTap() self.on_tap(self.app); return true end
-function AppCell:onHold() self.on_hold(self.app); return true end
-
-local Chip = InputContainer:extend{}
-function Chip:init()
-    self.dimen = Geom:new{ w = self.width, h = px(42) }
-    self.ges_events = {
-        Tap = { GestureRange:new{ ges = "tap", range = function() return self.dimen end } },
-    }
-    local b = Size.border.thin
-    self[1] = FrameContainer:new{
-        bordersize = b, padding = 0, margin = 0, radius = Size.radius.button,
-        color = self.selected and Blitbuffer.COLOR_BLACK or Blitbuffer.COLOR_GRAY,
-        background = self.selected and Blitbuffer.COLOR_BLACK or Blitbuffer.COLOR_WHITE,
-        CenterContainer:new{
-            dimen = Geom:new{ w = self.width - 2 * b, h = self.dimen.h - 2 * b },
-            TextWidget:new{
-                text = self.text, face = Font:getFace("cfont", 16), bold = true,
-                max_width = self.width - px(10),
-                fgcolor = self.selected and Blitbuffer.COLOR_WHITE or Blitbuffer.COLOR_BLACK,
-            },
-        },
-    }
-end
-
-function Chip:onTap() self.callback(); return true end
-
-local function chip(text, selected, callback, width)
-    return Chip:new{ text = text, selected = selected, callback = callback, width = width }
+    return UIK.tap(CenterContainer:new{ dimen = Geom:new{ w = w, h = h }, group },
+        function() on_tap(app) end, function() on_hold(app) end)
 end
 
 -- ── Screen ──────────────────────────────────────────────────────────────
@@ -321,6 +217,7 @@ local AppsScreen = InputContainer:extend{
 }
 
 function AppsScreen:onSwipe(_arg, ges)
+    if self.detail then return false end
     local step = ges.direction == "west" and 1 or ges.direction == "east" and -1
     if not step then return false end
     local page = self.page + step
@@ -350,11 +247,7 @@ end
 
 -- Usable height: between SimpleUI's top bar and tab bar, if present.
 function AppsScreen:contentHeight()
-    if self.launcher.with_bars then
-        local ok, UI = pcall(require, "infra/sui_core")
-        if ok and UI.getContentHeight then return UI.getContentHeight() end
-    end
-    return Screen:getHeight()
+    return UIK.contentHeight(self.launcher.with_bars)
 end
 
 function AppsScreen:refresh()
@@ -362,92 +255,65 @@ function AppsScreen:refresh()
     UIManager:setDirty(self, "ui")
 end
 
+-- Search field: a gray pill that opens the keyboard; shows the query and a clear button.
+function AppsScreen:searchBar(w)
+    local h = px(44)
+    local searching = self.query ~= ""
+    local row = HorizontalGroup:new{ align = "center",
+        HorizontalSpan:new{ width = px(14) }, UIK.icon("appbar.search", px(24)), HorizontalSpan:new{ width = px(10) },
+        UIK.text(searching and self.query or _("Search apps"), 16, w - px(110), searching,
+            searching and Blitbuffer.COLOR_BLACK or UIK.muted()),
+    }
+    local field = OverlapGroup:new{ dimen = Geom:new{ w = w, h = h },
+        LeftContainer:new{ dimen = Geom:new{ w = w, h = h }, UIK.tap(FrameContainer:new{
+            padding = 0, margin = 0, bordersize = 0, radius = UIK.radius(math.floor(h / 2)), background = UIK.FILL,
+            LeftContainer:new{ dimen = Geom:new{ w = w, h = h }, row },
+        }, function() self:askSearch() end) },
+    }
+    if searching then
+        field[2] = RightContainer:new{ dimen = Geom:new{ w = w, h = h },
+            UIK.iconButton("close", function() self.query = ""; self.page = 1; self:refresh() end, h) }
+    end
+    return field
+end
+
+function AppsScreen:subtitle(count, shown)
+    local n = self.filter == "all" and self.query == "" and count or shown
+    local apps = n == 1 and _("1 app") or string.format(_("%d apps"), n)
+    if self.filter == "pinned" then return string.format(_("Pinned · %s"), apps) end
+    if self.filter == "new" then return string.format(_("New · %s"), apps) end
+    return apps
+end
+
 function AppsScreen:buildContent()
     local w, h = Screen:getWidth(), self:contentHeight()
-    local prefs = getPrefs()
-    local side = px(16)
+    local side = UIK.SIDE
     local inner_w = w - 2 * side
     local all = scanApps(self.launcher.path)
+    local detail = self.detail
+    if detail then
+        for _k, app in ipairs(all) do if app.name == detail then return self:buildDetails(app, w, h) end end
+        self.detail = nil
+    end
+    local prefs = getPrefs()
     local apps = filterAndSort(all, self.filter, self.query, prefs.sort)
 
-    -- Header: title and counter on the left; add, search and settings on the right.
-    local icon_sz = Screen:scaleBySize(34)
-    local actions = HorizontalGroup:new{ align = "center",
-        chip(_("Store"), false, function() self.launcher:openStore(self) end, px(104)),
-        HorizontalSpan:new{ width = px(10) },
-        IconButton:new{
-            icon = "appbar.search", width = icon_sz, height = icon_sz,
-            padding = Size.padding.default,
-            callback = function() self:askSearch() end,
-        },
-        IconButton:new{
-            icon = "appbar.settings", width = icon_sz, height = icon_sz,
-            padding = Size.padding.default,
-            callback = function() self:showSettings() end,
-        },
+    local header = UIK.header{
+        title = "K-Apps", subtitle = self:subtitle(#all, #apps), width = inner_w,
+        back = not self.launcher.with_bars and function() self:onClose() end or nil,
+        action = { icon = "plus", callback = function() self.launcher:openStore(self) end },
+        menu = function() self:showSettings() end,
     }
-    if not self.launcher.with_bars then
-        actions[#actions + 1] = IconButton:new{
-            icon = "close", width = icon_sz, height = icon_sz,
-            padding = Size.padding.default,
-            callback = function() self:onClose() end,
-        }
-    end
-    local header_h = px(66)
-    local count = #all
-    local header = OverlapGroup:new{
-        dimen = Geom:new{ w = inner_w, h = header_h },
-        LeftContainer:new{
-            dimen = Geom:new{ w = inner_w, h = header_h },
-            VerticalGroup:new{
-                align = "left",
-                TextWidget:new{ text = "K-Apps", face = Font:getFace("cfont", 28), bold = true },
-                TextWidget:new{
-                    text = count == 1 and _("1 app installed") or string.format(_("%d apps installed"), count),
-                    face = Font:getFace("x_smallinfofont"),
-                    fgcolor = Blitbuffer.COLOR_DARK_GRAY,
-                },
-            },
-        },
-        RightContainer:new{ dimen = Geom:new{ w = inner_w, h = header_h }, actions },
-    }
-
-    -- Filters.
-    local chip_w = math.floor((inner_w - 2 * Screen:scaleBySize(8)) / 3)
-    local function setFilter(f)
-        return function() self.filter = f; self.page = 1; self:refresh() end
-    end
-    local filters = HorizontalGroup:new{
-        chip(_("All"), self.filter == "all", setFilter("all"), chip_w),
-        HorizontalSpan:new{ width = Screen:scaleBySize(8) },
-        chip(_("Pinned"), self.filter == "pinned", setFilter("pinned"), chip_w),
-        HorizontalSpan:new{ width = Screen:scaleBySize(8) },
-        chip(_("New"), self.filter == "new", setFilter("new"), chip_w),
-    }
-
-    local top = VerticalGroup:new{
-        align = "left",
-        VerticalSpan:new{ width = Screen:scaleBySize(6) },
-        header,
-        VerticalSpan:new{ width = Screen:scaleBySize(6) },
-        filters,
-    }
-    if self.query ~= "" then
-        top[#top + 1] = VerticalSpan:new{ width = Screen:scaleBySize(8) }
-        top[#top + 1] = chip(string.format(_("Searching «%s»   ✕"), self.query), true, function()
-            self.query = ""; self.page = 1; self:refresh()
-        end, inner_w)
-    end
-    top[#top + 1] = VerticalSpan:new{ width = Screen:scaleBySize(10) }
+    local top = VerticalGroup:new{ align = "left", header, self:searchBar(inner_w), VerticalSpan:new{ width = px(12) } }
 
     -- Paginated grid.
-    local footer_h = Screen:scaleBySize(54)
+    local footer_h = UIK.PAGER_H
     local grid_h = h - top:getSize().h - footer_h
     local cols = prefs.columns
-    local gutter = px(10)
-    local cell_w = math.floor((inner_w - gutter * (cols - 1)) / cols)
-    local rows = math.max(1, math.floor((grid_h + gutter) / px(cols >= 4 and 143 or 158)))
-    local cell_h = math.floor((grid_h - (rows - 1) * gutter) / rows)
+    local cell_w = math.floor(inner_w / cols)
+    local row_h = px(cols >= 4 and 136 or 160) + (prefs.show_version and px(14) or 0)
+    local rows = math.max(1, math.floor(grid_h / row_h))
+    local cell_h = math.floor(grid_h / rows)
     local per_page = rows * cols
     local pages = math.max(1, math.ceil(#apps / per_page))
     self.pages = pages
@@ -455,9 +321,10 @@ function AppsScreen:buildContent()
 
     local grid = VerticalGroup:new{ align = "left" }
     if #apps == 0 then
-        local msg
-        if count == 0 then
-            msg = _("No apps installed yet.\n\nCopy an app folder into koreader/plugins and restart KOReader.")
+        local msg, button
+        if #all == 0 then
+            msg = _("No apps installed yet.")
+            button = { text = _("Add apps"), callback = function() self.launcher:openStore(self) end }
         elseif self.query ~= "" then
             msg = string.format(_("No app matches «%s»."), self.query)
         elseif self.filter == "pinned" then
@@ -465,59 +332,35 @@ function AppsScreen:buildContent()
         else
             msg = string.format(_("No apps installed in the last %d days."), NEW_DAYS)
         end
-        grid[1] = CenterContainer:new{
-            dimen = Geom:new{ w = inner_w, h = grid_h },
-            TextBoxWidget:new{
-                text = msg, face = Font:getFace("cfont", 18),
-                width = math.floor(inner_w * 0.85), alignment = "center",
-            },
-        }
+        if self.filter ~= "all" then
+            button = { text = _("Show all apps"), style = "secondary",
+                callback = function() self.filter = "all"; self.page = 1; self:refresh() end }
+        end
+        grid[1] = UIK.empty(inner_w, grid_h, msg, self.launcher.path .. "/icons/apps.svg", button)
     else
         local first = (self.page - 1) * per_page + 1
         local row
         for i = first, math.min(#apps, first + per_page - 1) do
             if (i - first) % cols == 0 then
                 row = HorizontalGroup:new{}
-                if #grid > 0 then grid[#grid + 1] = VerticalSpan:new{ width = gutter } end
                 grid[#grid + 1] = row
-            else
-                row[#row + 1] = HorizontalSpan:new{ width = gutter }
             end
-            row[#row + 1] = AppCell:new{
-                app = apps[i], width = cell_w, height = cell_h,
-                show_version = prefs.show_version,
-                on_tap = function(app) self.launcher:openApp(app) end,
-                on_hold = function(app) self.launcher:showDetails(self, app) end,
-            }
+            row[#row + 1] = appCell(apps[i], cell_w, cell_h, prefs.show_version,
+                function(app) self.launcher:openApp(app) end,
+                function(app) self:showDetails(app) end)
         end
     end
 
-    -- Footer: pages or a hint.
+    -- Footer: page dots, or a hint when everything fits.
     local footer
     if pages > 1 then
-        local nav_w = Screen:scaleBySize(64)
-        footer = HorizontalGroup:new{
-            Button:new{
-                text = "‹", width = nav_w, bordersize = 0, text_font_size = 26,
-                enabled = self.page > 1,
-                callback = function() self.page = self.page - 1; self:refresh() end,
-            },
-            TextWidget:new{
-                text = string.format("  %d / %d  ", self.page, pages),
-                face = Font:getFace("smallinfofont"),
-            },
-            Button:new{
-                text = "›", width = nav_w, bordersize = 0, text_font_size = 26,
-                enabled = self.page < pages,
-                callback = function() self.page = self.page + 1; self:refresh() end,
-            },
-        }
+        footer = UIK.pager(inner_w, self.page, pages, function(step)
+            self.page = self.page + step
+            self:refresh()
+        end)
     else
-        footer = TextWidget:new{
-            text = #apps > 0 and _("Long-press an app to see its details") or " ",
-            face = Font:getFace("x_smallinfofont"),
-            fgcolor = Blitbuffer.COLOR_DARK_GRAY,
-        }
+        footer = UIK.box(inner_w, footer_h, UIK.text(#apps > 0 and _("Long-press an app to see its details") or " ",
+            14, inner_w, false, UIK.muted()))
     end
 
     return FrameContainer:new{
@@ -530,8 +373,61 @@ function AppsScreen:buildContent()
             top,
             grid,
             VerticalSpan:new{ width = math.max(0, grid_h - grid:getSize().h) },
-            CenterContainer:new{ dimen = Geom:new{ w = inner_w, h = footer_h }, footer },
+            footer,
         },
+    }
+end
+
+function AppsScreen:showDetails(app)
+    self.detail = app.name
+    self:refresh()
+end
+
+-- App details: like a phone's app info page.
+function AppsScreen:buildDetails(app, w, h)
+    local side = UIK.SIDE
+    local inner = w - 2 * side
+    local launcher = self.launcher
+    local function back() self.detail = nil; self:refresh() end
+    local header = UIK.header{ title = "", width = inner, back = back, menu = function()
+        UIK.menu(appTitle(app), {
+            { text = app.pinned and _("Unpin from top") or _("Pin to top"), callback = function()
+                setPinned(app.name, not app.pinned)
+                self:refresh()
+            end },
+            { text = _("Delete"), callback = function() launcher:confirmDelete(self, app) end },
+        })
+    end }
+    local tile = px(88)
+    local by = {}
+    if app.author then by[#by + 1] = string.format(_("by %s"), app.author) end
+    if app.version then by[#by + 1] = "v" .. app.version end
+    local text_w = inner - tile - px(16)
+    local identity = HorizontalGroup:new{ align = "center",
+        UIK.tile(app.icon, tile, app.pinned),
+        HorizontalSpan:new{ width = px(16) },
+        VerticalGroup:new{ align = "left",
+            UIK.text(appTitle(app), 24, text_w, true),
+            UIK.text(table.concat(by, " · "), 15, text_w, false, UIK.muted()),
+            app.pinned and UIK.text(_("Pinned app"), 15, text_w, true) or VerticalSpan:new{ width = 0 },
+        },
+    }
+    local group = VerticalGroup:new{ align = "left", header, VerticalSpan:new{ width = px(8) }, identity,
+        VerticalSpan:new{ width = px(20) },
+        UIK.button(_("Open"), inner, function() back(); launcher:openApp(app) end),
+        VerticalSpan:new{ width = px(8) },
+    }
+    local desc = appDesc(app)
+    if desc and desc ~= "" then
+        group[#group + 1] = UIK.section(_("About this app"), inner)
+        group[#group + 1] = UIK.paragraph(desc, 17, inner)
+        group[#group + 1] = VerticalSpan:new{ width = px(8) }
+    end
+    local date = formatDate(app.installed)
+    if date then group[#group + 1] = UIK.row({ title = _("Installed on"), value = date, divider = false }, inner) end
+    return FrameContainer:new{
+        width = w, height = h, padding = 0, padding_left = side, padding_right = side,
+        bordersize = 0, margin = 0, background = Blitbuffer.COLOR_WHITE, group,
     }
 end
 
@@ -563,48 +459,35 @@ end
 
 function AppsScreen:showSettings()
     local prefs = getPrefs()
-    local function mark(on, text) return (on and "✓ " or "    ") .. text end
-    local dialog
-    local function set(key, value)
-        return function()
-            setPref(key, value)
-            UIManager:close(dialog)
-            self.page = 1
-            self:refresh()
-        end
-    end
     local lang = G_reader_settings:readSetting("kapps_language") or "auto"
-    local function setLang(value)
-        return function()
-            G_reader_settings:saveSetting("kapps_language", value)
-            UIManager:close(dialog)
-            self.page = 1
-            self:refresh()
-        end
+    local function apply(fn)
+        return function() fn(); self.page = 1; self:refresh() end
     end
-    dialog = ButtonDialog:new{
-        title = _("Apps settings"),
-        title_align = "center",
-        buttons = {
-            { { text = mark(prefs.sort == "default", _("Recommended order")), align = "left", callback = set("sort", "default") } },
-            { { text = mark(prefs.sort == "name", _("Alphabetical order")), align = "left", callback = set("sort", "name") } },
-            { { text = mark(prefs.sort == "recent", _("Recently installed first")), align = "left", callback = set("sort", "recent") } },
-            {
-                { text = mark(prefs.columns == 3, _("3 columns")), callback = set("columns", 3) },
-                { text = mark(prefs.columns == 4, _("4 columns")), callback = set("columns", 4) },
-            },
-            { { text = mark(lang == "auto", _("KOReader language")), align = "left", callback = setLang("auto") } },
-            {
-                { text = mark(lang == "es", "Español"), callback = setLang("es") },
-                { text = mark(lang == "en", "English"), callback = setLang("en") },
-            },
-            { { text = mark(prefs.show_version, _("Show version")), align = "left", callback = set("show_version", not prefs.show_version) } },
-        },
-    }
-    UIManager:show(dialog)
+    local function pref(key, value) return apply(function() setPref(key, value) end) end
+    local function filter(f) return apply(function() self.filter = f end) end
+    local function language(v) return apply(function() G_reader_settings:saveSetting("kapps_language", v) end) end
+    UIK.menu(_("Apps settings"), {
+        { text = _("All apps"), checked = self.filter == "all", callback = filter("all") },
+        { text = _("Pinned apps"), checked = self.filter == "pinned", callback = filter("pinned") },
+        { text = string.format(_("Installed in the last %d days"), NEW_DAYS), checked = self.filter == "new", callback = filter("new") },
+        { text = _("Recommended order"), checked = prefs.sort == "default", callback = pref("sort", "default") },
+        { text = _("Alphabetical order"), checked = prefs.sort == "name", callback = pref("sort", "name") },
+        { text = _("Recently installed first"), checked = prefs.sort == "recent", callback = pref("sort", "recent") },
+        { text = _("3 columns"), checked = prefs.columns == 3, callback = pref("columns", 3) },
+        { text = _("4 columns"), checked = prefs.columns == 4, callback = pref("columns", 4) },
+        { text = _("Show version"), checked = prefs.show_version, callback = pref("show_version", not prefs.show_version) },
+        { text = _("KOReader language"), checked = lang == "auto", callback = language("auto") },
+        { text = "Español", checked = lang == "es", callback = language("es") },
+        { text = "English", checked = lang == "en", callback = language("en") },
+    })
 end
 
 function AppsScreen:onClose()
+    if self.detail then
+        self.detail = nil
+        self:refresh()
+        return true
+    end
     UIManager:close(self)
     return true
 end
@@ -710,54 +593,6 @@ function KApps:openApp(app)
         logger.err("kapps: failed to open", app.name, err)
         UIManager:show(InfoMessage:new{ text = string.format(_("«%s» failed to open."), appTitle(app)) })
     end
-end
-
-function KApps:showDetails(screen, app)
-    local lines = { appTitle(app), "" }
-    local by = {}
-    if app.version then by[#by + 1] = string.format(_("Version %s"), app.version) end
-    if app.author then by[#by + 1] = string.format(_("by %s"), app.author) end
-    if #by > 0 then lines[#lines + 1] = table.concat(by, " · ") end
-    local date = formatDate(app.installed)
-    if date then lines[#lines + 1] = string.format(_("Installed on %s"), date) end
-    local desc = appDesc(app)
-    if desc and desc ~= "" then
-        lines[#lines + 1] = ""
-        lines[#lines + 1] = desc
-    end
-
-    local dialog
-    dialog = ButtonDialog:new{
-        title = table.concat(lines, "\n"),
-        title_align = "left",
-        buttons = {
-            { {
-                text = _("Open"),
-                callback = function()
-                    UIManager:close(dialog)
-                    self:openApp(app)
-                end,
-            } },
-            {
-                {
-                    text = app.pinned and _("Unpin from top") or _("Pin to top"),
-                    callback = function()
-                        UIManager:close(dialog)
-                        setPinned(app.name, not app.pinned)
-                        screen:refresh()
-                    end,
-                },
-                {
-                    text = _("Delete"),
-                    callback = function()
-                        UIManager:close(dialog)
-                        self:confirmDelete(screen, app)
-                    end,
-                },
-            },
-        },
-    }
-    UIManager:show(dialog)
 end
 
 function KApps:confirmDelete(screen, app)

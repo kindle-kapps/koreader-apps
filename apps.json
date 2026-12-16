@@ -6,7 +6,7 @@
   "description": "Lanzador de apps: muestra en una cuadrícula los plugins marcados como app (kapp = true en su _meta.lua) e instala más desde la tienda.",
   "name_en": "K-Apps",
   "description_en": "App launcher: shows the plugins marked as apps (kapp = true in their _meta.lua) in a grid and installs more from the store.",
-  "version": "1.7",
+  "version": "2.0",
   "author": "u0f",
   "icon": "icons/apps.svg",
   "files": [
@@ -24,19 +24,23 @@
    },
    {
     "path": "kapps_es.lua",
-    "size": 6218
+    "size": 5015
    },
    {
     "path": "kapps_panel.lua",
-    "size": 8893
+    "size": 13129
    },
    {
     "path": "kapps_store.lua",
-    "size": 29074
+    "size": 24938
+   },
+   {
+    "path": "kapps_ui.lua",
+    "size": 19754
    },
    {
     "path": "main.lua",
-    "size": 30688
+    "size": 25807
    },
    {
     "path": "previews/kappbackup.png",
@@ -124,7 +128,7 @@
    },
    {
     "path": "previews/kapps.png",
-    "size": 19085
+    "size": 15158
    },
    {
     "path": "previews/kappstorage.png",

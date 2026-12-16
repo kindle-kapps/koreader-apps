@@ -112,8 +112,8 @@ Rules:
   end
   ```
   Then size the content with `UI.getContentHeight()` instead of the screen height.
-- Visual language shared by the apps: white background, 16 px side margins (`Screen:scaleBySize(16)`), title 28 bold, gray subtitle 15, small uppercase gray section labels (13 bold), cards with a thin gray border and `Size.radius.window`, the selected card with a thick black border, buttons with `Size.radius.button`. Black and grays only. Always use `Screen:scaleBySize()` for sizes.
-- Pagination with `‹ n / m ›` at the bottom plus swipe east/west, never scrolling lists of unknown length.
+- Visual language: follow [docs/design.md](docs/design.md) and build screens from the shared components in `kapps.koplugin/kapps_ui.lua` (header with back, at most one action and a ⋯ menu; list rows with icon tiles; one black primary button per screen; secondary actions in ⋯). Black and grays only. Always use `Screen:scaleBySize()` for sizes.
+- Pagination with the shared pager (dots, or `n / m` past 8 pages) at the bottom plus swipe east/west, never scrolling lists of unknown length.
 - Every screen needs a way back: bottom bar with SimpleUI, otherwise a close icon or "‹ Volver".
 
 ## Pitfalls (all seen in this repo)

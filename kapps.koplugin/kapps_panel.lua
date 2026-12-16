@@ -13,6 +13,7 @@ local Text = require("ui/widget/textwidget")
 local Font = require("ui/font")
 local BB = require("ffi/blitbuffer")
 local Size = require("ui/size")
+local UIK = require("kapps_ui")
 local function px(n) return Screen:scaleBySize(n) end
 local function rect(w, h) return Geom:new{ x=0, y=0, w=w, h=h } end
 local Cell = Input:extend{}
@@ -24,7 +25,8 @@ function Cell:onTap()
     return true
 end
 
-local Panel = Input:extend{ version=1.4, covers_fullscreen=true }
+local Panel = Input:extend{ version=2.0, covers_fullscreen=true }
+Panel.ui = UIK
 function Panel.open(app, title)
     local name = app.name .. "_screen"
     local ok, sui = pcall(require, "infra/sui_core")
@@ -47,13 +49,36 @@ function Panel:init()
     self[1] = self.body
 end
 
+-- ── Content API, called from render() ──────────────────────────────────────
+-- Legacy grid line: each cell is a string or { label, callback, subtitle, selected, font_size, fraction }.
 function Panel:row(...)
-    self.rows[#self.rows+1] = {...}
+    self.rows[#self.rows+1] = { kind="cells", cells={...} }
 end
+-- Mobile list row, see kapps_ui.row: { title, subtitle, icon, value, check, on_tap, on_hold, ... }
+function Panel:item(spec) spec.kind = "item"; self.rows[#self.rows+1] = spec end
+function Panel:section(text) self.rows[#self.rows+1] = { kind="section", text=text } end
+function Panel:hero(spec) spec.kind = "hero"; self.rows[#self.rows+1] = spec end
+function Panel:stats(list, columns) self.rows[#self.rows+1] = { kind="stats", list=list, columns=columns } end
+function Panel:note(text) self.rows[#self.rows+1] = { kind="note", text=text } end
+function Panel:button(text, callback, style) self.rows[#self.rows+1] = { kind="button", text=text, callback=callback, style=style } end
+-- Any widget: build(width) must return a fresh widget.
+function Panel:widget(build) self.rows[#self.rows+1] = { kind="widget", build=build } end
+function Panel:empty(text, icon, button) self.empty_state = { text=text, icon=icon, button=button } end
+-- Segmented control shown under the header on every page.
+function Panel:tabs(labels, selected, on_select) self.top = { labels=labels, selected=selected, on_select=on_select } end
+-- The single primary action, pinned to the bottom of the screen.
+function Panel:primary(text, callback) self.bottom = { text=text, callback=callback } end
+-- Header: one action icon and the ⋯ menu. items: see kapps_ui.menu.
+function Panel:action(icon, callback, glyph) self.head_action = { icon=icon, callback=callback, glyph=glyph } end
+function Panel:menu(items) self.menu_items = items end
 
--- A cell is a string or { label, callback, subtitle, selected, font_size, fraction }.
+-- Legacy cell, restyled: tappable cells are soft gray pills, the selected one black.
 local function cell(spec, w, h)
     if type(spec) ~= "table" then spec = {spec} end
+    local theme = UIK.theme()
+    local selected = spec[4]
+    local action = spec[2]
+    local fg = selected and BB.COLOR_WHITE or BB.COLOR_BLACK
     local content = V:new{ align="center" }
     local function label(s, size, bold, font)
         local face
@@ -61,69 +86,115 @@ local function cell(spec, w, h)
             local ok, f = pcall(Font.getFace,Font,font,size)
             if ok then face=f end
         end
-        content[#content+1] = Text:new{ text=tostring(s):gsub("%s+", " "), max_width=w-px(12),
+        content[#content+1] = Text:new{ text=tostring(s):gsub("%s+", " "), max_width=w-px(16),
             face=face or Font:getFace("cfont", size), bold=bold and not face,
-            fgcolor=bold and BB.COLOR_BLACK or BB.COLOR_DARK_GRAY }
+            fgcolor=bold and fg or (selected and BB.COLOR_WHITE or UIK.muted()) }
     end
-    local theme = G_reader_settings:readSetting("kapps_style") or {}
     if spec.widget then
         content[1] = spec.widget
     else
-        label(spec[1], spec[5] or theme.size or 19, true, spec.font or (not spec[5] and theme.font))
+        label(spec[1], spec[5] or theme.size or 18, true, spec.font or (not spec[5] and theme.font))
     end
-    if spec[3] then label(spec[3], 15, false) end
+    if spec[3] then label(spec[3], 14, false) end
     if spec[6] then
-        content[#content+1] = require("ui/widget/progresswidget"):new{
-            width=math.floor(w*0.86), height=px(8), percentage=spec[6] }
+        content[#content+1] = require("ui/widget/verticalspan"):new{ width=px(6) }
+        content[#content+1] = UIK.progress(math.floor(w*0.8), spec[6])
     end
-    local border = (spec[4] or (theme.contrast and spec[2])) and Size.border.thick or (spec[2] and Size.border.thin or 0)
-    return Cell:new{ action=spec[2], dimen=rect(w,h),
-        Frame:new{ padding=0, margin=px(2), bordersize=border, radius=theme.square and 0 or Size.radius.button,
-            color=(spec[4] or theme.contrast) and BB.COLOR_BLACK or BB.COLOR_DARK_GRAY,
-            Center:new{ dimen=rect(w-2*(border+px(2)), h-2*(border+px(2))), content } } }
+    local m = px(3)
+    local border = theme.contrast and action and Size.border.thin or 0
+    return Cell:new{ action=action, dimen=rect(w,h), Center:new{ dimen=rect(w,h),
+        Frame:new{ padding=0, margin=0, bordersize=border, radius=UIK.radius(px(12)), color=BB.COLOR_BLACK,
+            background=selected and BB.COLOR_BLACK or (action and UIK.FILL or nil),
+            Center:new{ dimen=rect(w-2*(border+m), h-2*(border+m)), content } } } }
+end
+
+function Panel:buildItem(item, w, legacy_h)
+    local k = item.kind
+    if k == "cells" then
+        local line = H:new{}
+        for i,spec in ipairs(item.cells) do
+            local width = math.floor(w*i/#item.cells)-math.floor(w*(i-1)/#item.cells)
+            line[i] = cell(spec, width, legacy_h)
+        end
+        return line
+    elseif k == "item" then return UIK.row(item, w)
+    elseif k == "section" then return UIK.section(item.text, w)
+    elseif k == "hero" then return V:new{ UIK.hero(item, w), UIK.vspace(px(12)) }
+    elseif k == "stats" then return V:new{ UIK.stats(item.list, w, item.columns), UIK.vspace(px(12)) }
+    elseif k == "note" then return V:new{ UIK.vspace(px(8)), UIK.paragraph(item.text, 15, w, UIK.muted()), UIK.vspace(px(8)) }
+    elseif k == "button" then
+        return V:new{ UIK.vspace(px(8)), UIK.button(item.text, w, item.callback, item.style or "secondary"), UIK.vspace(px(8)) }
+    elseif k == "widget" then return item.build(w)
+    end
 end
 
 function Panel:build()
     local w = Screen:getWidth()
     local h = self.sui and self.sui.getContentHeight() or Screen:getHeight()
-    local inner = w-2*px(16)
-    local head, foot = px(65), px(56)
-    self.rows = {}
+    local side = UIK.SIDE
+    local inner = w-2*side
+    self.rows, self.top, self.bottom, self.empty_state = {}, nil, nil, nil
+    self.head_action, self.menu_items = nil, nil
     self:render()
-    local count = math.max(1, math.floor((h-head)/px(self.row_height or 72)))
-    if #self.rows > count then count = math.max(1, math.floor((h-head-foot)/px(self.row_height or 72))) end
-    self.pages = math.max(1, math.ceil(#self.rows/count))
+    local menu = self.menu_items
+    local head = { UIK.header{ title=self.title, subtitle=self.subtitle, width=inner,
+        back=function() self:onClose() end, action=self.head_action,
+        menu=menu and function() UIK.menu(self.title, type(menu)=="function" and menu() or menu) end } }
+    if self.top then
+        head[2] = UIK.tabs(self.top.labels, self.top.selected, self.top.on_select, inner)
+        head[3] = UIK.vspace(px(8))
+    end
+    local head_h = 0
+    for _k, wdg in ipairs(head) do head_h = head_h + wdg:getSize().h end
+    local bottom
+    if self.bottom then
+        bottom = V:new{ UIK.vspace(px(10)), UIK.button(self.bottom.text, inner, self.bottom.callback), UIK.vspace(px(12)) }
+    end
+    local bottom_h = bottom and bottom:getSize().h or 0
+    local available = h - head_h - bottom_h
+    -- Legacy grids keep their old stretch-to-fill behaviour.
+    local legacy = #self.rows > 0
+    for _k, item in ipairs(self.rows) do if item.kind ~= "cells" then legacy = false end end
+    local legacy_h = px(self.row_height or 72)
+    if legacy then
+        local count = math.max(1, math.floor(available/legacy_h))
+        if #self.rows > count then count = math.max(1, math.floor((available-UIK.PAGER_H)/legacy_h)) end
+        legacy_h = math.min(px(112), math.floor((available-(#self.rows > count and UIK.PAGER_H or 0))/math.max(1,math.min(#self.rows,count))))
+    end
+    local built, heights = {}, {}
+    for i, item in ipairs(self.rows) do
+        built[i] = self:buildItem(item, inner, legacy_h)
+        heights[i] = built[i]:getSize().h
+    end
+    local pages = UIK.paginate(heights, available)
+    if #pages > 1 then pages = UIK.paginate(heights, available - UIK.PAGER_H) end
+    self.pages = #pages
     self.page = math.max(1, math.min(self.page, self.pages))
-    local group = V:new{align="left"}
-    local function add(cells, height)
-        local line = H:new{}
-        for i,spec in ipairs(cells) do
-            local width = math.floor(inner*i/#cells)-math.floor(inner*(i-1)/#cells)
-            line[i] = cell(spec, width, height)
-        end
-        group[#group+1] = line
+    local range = pages[self.page]
+    local group = V:new{ align="left" }
+    for _k, wdg in ipairs(head) do group[#group+1] = wdg end
+    local used = head_h
+    if #self.rows == 0 and self.empty_state then
+        local e = self.empty_state
+        group[#group+1] = UIK.empty(inner, available, e.text, e.icon, e.button)
+        used = used + available
     end
-    local back = px(64)
-    group[1] = H:new{
-        cell({ "‹", function() self:onClose() end, nil, false, 30 }, back, head),
-        cell({self.title, nil, nil, false, 28}, inner-2*back, head),
-        cell({" "}, back, head),
-    }
-    local first = (self.page-1)*count+1
-    local available = h-head-(self.pages > 1 and foot or 0)
-    local height = math.min(px(112), math.floor(available/math.max(1,math.min(#self.rows,count))))
-    for i=first, math.min(#self.rows, first+count-1) do add(self.rows[i], height) end
-    if self.pages > 1 then
-        group[#group+1] = require("ui/widget/verticalspan"):new{ width=available-height*(#group-1) }
-        add({{"‹", function() self:move(-1) end}, self.page.." / "..self.pages,
-            {"›", function() self:move(1) end}}, foot)
+    for i = range[1], range[2] do
+        group[#group+1] = built[i]
+        used = used + heights[i]
     end
-    return Frame:new{ width=w, height=h, padding=0, padding_left=px(16), margin=0, bordersize=0,
+    used = used + bottom_h + (self.pages > 1 and UIK.PAGER_H or 0)
+    group[#group+1] = UIK.vspace(math.max(0, h-used))
+    if self.pages > 1 then group[#group+1] = UIK.pager(inner, self.page, self.pages, function(step) self:move(step) end) end
+    if bottom then group[#group+1] = bottom end
+    return Frame:new{ width=w, height=h, padding=0, padding_left=side, margin=0, bordersize=0,
         background=BB.COLOR_WHITE, group }
 end
 
 function Panel:move(step)
-    self.page = self.page + step
+    local page = math.max(1, math.min(self.pages or 1, self.page + step))
+    if page == self.page then return end
+    self.page = page
     self:refresh()
 end
 function Panel:onSwipe(arg, ges)
