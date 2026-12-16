@@ -121,7 +121,7 @@ function App:onKAppLaunch()
         end
         self:row({_("My pad"),function() tab=4;self:refresh() end},{_("Connect PC"),function()
             self:view("K-Remote",_("In Kindle Manager open K-Apps and start K-Remote. Disable test mode to send shortcuts to the active window."))
-        end,"Windows · SSH"})
+        end,_("PC · SSH")})
     end
     p:show()
     return true
