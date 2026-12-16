@@ -68,6 +68,8 @@ Run [tools/KApps-PC.ps1](tools/KApps-PC.ps1) from PowerShell with a Kindle alrea
 
 ### Linux
 
+Run the examples from `tools/` in the repository (`cd tools`) or `PC/` in the extracted ZIP (`cd PC`).
+
 Use [tools/kapps-pc.sh](tools/kapps-pc.sh) with Bash and OpenSSH, after pairing and verifying the host key. Enable Wi-Fi and KOReader SSH. Dashboard uses Python 3 for JSON. Install wl-clipboard and wtype on Wayland (requires virtual keyboard support), or xclip or xsel and xdotool on X11. Replace READER_IP with the reader address. Defaults are `--key ~/.ssh/kindle_ed25519` and `--port 2222`. Use `--once` for a single update or `--dry-run` to print shortcuts.
 
 ```bash
@@ -95,7 +97,8 @@ Dashboard sends aggregate CPU, memory, disk, process count, uptime and optional 
 
 [Kindle Manager](https://github.com/kindle-kapps/kindle-manager) is a Windows and Linux desktop app for jailbroken Kindles with KOReader. It installs the store for you, with no folders to copy.
 
-1. Download `Kindle-Manager-<version>.exe` from the [latest release](https://github.com/kindle-kapps/kindle-manager/releases/latest) and open it.
+1. **Linux** — Download the [Linux build](https://github.com/kindle-kapps/kindle-manager/actions/workflows/ci.yml) and extract the artifact. Install with `sudo apt install ./Kindle*.deb` on Debian/Ubuntu and open Kindle Manager, or run `chmod +x ./Kindle*.AppImage` and double-click the AppImage.
+   **Windows** — Download `Kindle-Manager-<version>.exe` from the [latest release](https://github.com/kindle-kapps/kindle-manager/releases/latest) and open it.
 2. Connect the Kindle by USB, or over Wi-Fi with KOReader's SSH server on.
 3. Go to **Tools → App store for KOReader** and click **Install**.
 4. Restart KOReader (the app offers a button on Wi-Fi; on USB, eject the Kindle and restart KOReader on it).
