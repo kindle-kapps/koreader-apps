@@ -32,7 +32,7 @@
    },
    {
     "path": "kapps_store.lua",
-    "size": 24973
+    "size": 24985
    },
    {
     "path": "kapps_ui.lua",
@@ -40,7 +40,7 @@
    },
    {
     "path": "main.lua",
-    "size": 25998
+    "size": 26010
    },
    {
     "path": "previews/kappbackup.png",
@@ -182,7 +182,7 @@
     },
     {
      "path": "main.lua",
-     "size": 4563
+     "size": 4575
     }
    ]
   },
@@ -211,7 +211,7 @@
     },
     {
      "path": "main.lua",
-     "size": 5746
+     "size": 5758
     }
    ]
   },
@@ -244,7 +244,7 @@
     },
     {
      "path": "main.lua",
-     "size": 10581
+     "size": 10593
     }
    ]
   },
@@ -273,7 +273,7 @@
     },
     {
      "path": "main.lua",
-     "size": 9003
+     "size": 9015
     }
    ]
   },
@@ -302,7 +302,7 @@
     },
     {
      "path": "main.lua",
-     "size": 4169
+     "size": 4181
     }
    ]
   },
@@ -331,7 +331,7 @@
     },
     {
      "path": "main.lua",
-     "size": 7135
+     "size": 7147
     }
    ]
   },
@@ -360,7 +360,7 @@
     },
     {
      "path": "main.lua",
-     "size": 4898
+     "size": 4910
     }
    ]
   },
@@ -389,7 +389,7 @@
     },
     {
      "path": "main.lua",
-     "size": 5932
+     "size": 5944
     }
    ]
   },
@@ -426,7 +426,7 @@
     },
     {
      "path": "main.lua",
-     "size": 10660
+     "size": 10672
     }
    ]
   },
@@ -455,7 +455,7 @@
     },
     {
      "path": "main.lua",
-     "size": 3567
+     "size": 3579
     }
    ]
   },
@@ -488,7 +488,7 @@
     },
     {
      "path": "main.lua",
-     "size": 4307
+     "size": 4319
     }
    ]
   },
@@ -517,7 +517,7 @@
     },
     {
      "path": "main.lua",
-     "size": 3414
+     "size": 3426
     }
    ]
   },
@@ -554,7 +554,7 @@
     },
     {
      "path": "main.lua",
-     "size": 6448
+     "size": 6460
     }
    ]
   },
@@ -607,7 +607,7 @@
     },
     {
      "path": "main.lua",
-     "size": 22508
+     "size": 22520
     }
    ]
   },
@@ -640,7 +640,7 @@
     },
     {
      "path": "main.lua",
-     "size": 3494
+     "size": 3506
     }
    ]
   },
@@ -669,11 +669,11 @@
     },
     {
      "path": "main.lua",
-     "size": 41559
+     "size": 41571
     },
     {
      "path": "prensa_edition.lua",
-     "size": 27807
+     "size": 27819
     }
    ]
   },
@@ -702,7 +702,7 @@
     },
     {
      "path": "main.lua",
-     "size": 3754
+     "size": 3766
     }
    ]
   },
@@ -731,7 +731,7 @@
     },
     {
      "path": "main.lua",
-     "size": 4054
+     "size": 4066
     }
    ]
   },
@@ -760,7 +760,7 @@
     },
     {
      "path": "main.lua",
-     "size": 5104
+     "size": 5116
     }
    ]
   },
@@ -813,7 +813,7 @@
     },
     {
      "path": "main.lua",
-     "size": 33763
+     "size": 33775
     }
    ]
   },
@@ -846,7 +846,7 @@
     },
     {
      "path": "main.lua",
-     "size": 8664
+     "size": 8676
     }
    ]
   },
@@ -875,7 +875,7 @@
     },
     {
      "path": "main.lua",
-     "size": 8141
+     "size": 8153
     }
    ]
   },
@@ -904,7 +904,7 @@
     },
     {
      "path": "main.lua",
-     "size": 5454
+     "size": 5466
     }
    ]
   },
@@ -933,7 +933,7 @@
     },
     {
      "path": "main.lua",
-     "size": 3569
+     "size": 3581
     }
    ]
   },
@@ -966,7 +966,7 @@
     },
     {
      "path": "main.lua",
-     "size": 4090
+     "size": 4102
     }
    ]
   },
@@ -995,7 +995,7 @@
     },
     {
      "path": "main.lua",
-     "size": 6350
+     "size": 6362
     }
    ]
   },
@@ -1024,7 +1024,7 @@
     },
     {
      "path": "main.lua",
-     "size": 6124
+     "size": 6136
     }
    ]
   }
