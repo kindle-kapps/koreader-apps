@@ -3,7 +3,7 @@ return {
     description = [[Busca cartas y precios en Scryfall, organiza mazos y cuenta vidas en mesa para 2 a 6 jugadores.]],
     kapp = true,
     kapp_order = 220,
-    kapp_version = "1.1",
+    kapp_version = "1.2",
     kapp_author = "u0f",
     kapp_icon = "icon.svg",
     kapp_name_en = "K-Magic",

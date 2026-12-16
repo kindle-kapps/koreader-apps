@@ -3,7 +3,7 @@ local UIManager = require("ui/uimanager")
 local ES = require("kapptodo_es")
 local function isSpanish()
     local lang = G_reader_settings:readSetting("kapps_language")
-    if lang ~= "es" and lang ~= "en" then lang = G_reader_settings:readSetting("language") or "en" end
+    if lang ~= "es" and lang ~= "en" then lang = G_reader_settings:readSetting("language") or (package.loaded.gettext or {}).current_lang or "en" end
     return lang:sub(1, 2) == "es"
 end
 local function _(s)

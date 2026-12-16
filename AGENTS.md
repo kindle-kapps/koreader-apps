@@ -77,7 +77,7 @@ local ES = require("k<appname>_es")
 local function isSpanish()
     local pref = G_reader_settings:readSetting("kapps_language") or "auto"
     if pref == "es" or pref == "en" then return pref == "es" end
-    local lang = G_reader_settings:readSetting("language") or "en"
+    local lang = G_reader_settings:readSetting("language") or (package.loaded.gettext or {}).current_lang or "en"
     return lang:sub(1, 2) == "es"
 end
 -- Translate an English source string; unknown strings are returned as they are.
@@ -89,7 +89,7 @@ end
 
 Rules:
 
-- `kapps_language` is shared by every app (`"auto"`, `"es"`, `"en"`); the launcher's settings change it. Look the language up every time (as above) so a change applies without restart.
+- `kapps_language` is shared by every app (`"auto"`, `"es"`, `"en"`); the launcher's settings change it. On `"auto"` the helper follows KOReader's `language` setting, else the language KOReader loaded at start (`gettext.current_lang`, taken from `LANG` and friends when that setting is absent). Look the language up every time (as above) so a change applies without restart.
 - Sentences with values use templates: `string.format(_("Today: %s"), value)`, never `_("Today: ") .. value`.
 - Plurals: two keys, pick by count.
 - Dates: keep Spanish and English arrays of day and month names and choose with `isSpanish()`. Spanish "domingo, 13 de diciembre", English "Sunday, 13 December".
