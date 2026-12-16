@@ -22,10 +22,34 @@ assert(same(UI.paginate({ 10, 20, 30 }, 100), { { 1, 3 } }))
 assert(same(UI.paginate({ 40, 40, 40, 40 }, 100), { { 1, 2 }, { 3, 4 } }))
 -- An item taller than a page still gets a page of its own.
 assert(same(UI.paginate({ 30, 150, 30 }, 100), { { 1, 1 }, { 2, 2 }, { 3, 3 } }))
+-- A zero-height item does not let the next one share a full page.
+assert(same(UI.paginate({ 0, 150 }, 100), { { 1, 1 }, { 2, 2 } }))
 -- No items: one empty page.
 assert(same(UI.paginate({}, 100), { { 1, 0 } }))
 -- Square corners from K-Studio remove every radius.
 assert(UI.radius(12) == 12)
 G_reader_settings.readSetting = function(_self, key) if key == "kapps_style" then return { square = true } end end
 assert(UI.radius(12) == 0)
+-- Section labels uppercase accented letters too.
+assert(UI.upper("Lo más leído, año") == "LO MÁS LEÍDO, AÑO")
+
+-- Panel: entries keep their own kind, and Back leaves a sub-view before closing.
+local closed
+local Class = {}
+function Class:extend(o) o = o or {}; o.__index = o; return setmetatable(o, { __index = self }) end
+function Class:new(o) return setmetatable(o or {}, self) end
+Class.__index = Class
+package.loaded["ui/widget/container/inputcontainer"] = Class
+package.loaded["ui/uimanager"] = { close = function(_self, w) closed = w end }
+local Panel = require("kapps_panel")
+assert(Panel.version >= 2 and Panel.ui == UI)
+local p = Panel:new{ rows = {} }
+local spec = { title = "Reading", value = "50%" }
+p:item(spec)
+p:hero(spec)
+assert(p.rows[1].kind == "item" and p.rows[2].kind == "hero" and p.rows[2].spec == spec and spec.kind == nil)
+local backs = 0
+p:back(function() backs = backs + 1; p.on_back = nil end)
+assert(p:onGoBack() and backs == 1 and not closed)
+assert(p:onGoBack() and closed == p)
 print("kapps_ui tests passed")

@@ -11,7 +11,8 @@ package.loaded["ui/uimanager"]={scheduleIn=function() end}
 local panel
 local Panel={documents="fixtures"}
 -- Pop-up menus (long-press) are recorded; choose() taps one of their items.
-Panel.ui={menu=function(title,items) panel.popup=items end}
+Panel.ui={menu=function(title,items) panel.popup=items end,px=function(n) return n end,
+    empty=function(w,h,text) return {empty=text} end}
 Panel.version=2.0
 function Panel.open(app,title)
     panel={page=1,title=title}
@@ -55,7 +56,7 @@ local function tap(row,col) panel.rows[row][col][2]() end
 local function targets()
     local out={}
     for _i,r in ipairs(panel.rows) do
-        for _j,label in ipairs({r.title or false,r.label or false,r.value or false}) do
+        for _j,label in ipairs({r.title or false,r.label or false,r.value or false,r.subtitle or false}) do
             if label then out[#out+1]={label=label,tap=r.on_tap,hold=r.on_hold,row=r} end
         end
     end
@@ -83,8 +84,10 @@ local function choose(label)
 end
 local function press(label) find(label,"tap").tap() end
 local function hold(label) find(label,"hold").hold() end
+-- The real panel draws its empty state only when there are no rows.
+local function empty(label) return #panel.rows==0 and panel.empty_state and panel.empty_state.title==label end
 local function shows(label) for _i,t in ipairs(targets()) do if t.label==label then return true end end
-    return panel.empty_state and panel.empty_state.title==label end
+    return empty(label) end
 local power={level=78,getCapacity=function(self) return self.level end,isCharging=function() return false end}
 package.loaded.device={getPowerDevice=function() return power end}
 settings.kappbattery_history={{level=80,charging=false,time=os.time()-3600}}
@@ -95,7 +98,7 @@ tap(1,1)
 assert(panel.rows[3][1][1]=="Learning your usage")
 
 launch("todo")
-assert(panel.empty_state.title=="Nothing here yet")
+assert(empty("Nothing here yet"))
 press("Add task")
 press("Test")
 assert(settings.kapptodo_items[1].done and panel.subtitle=="1 of 1 done")
@@ -114,16 +117,16 @@ assert(find("Test").row.check==false)
 local open=io.open
 io.open=function(path)
     assert(path=="fixtures/calendar.ics")
-    return {read=function() return "BEGIN:VEVENT\r\nDTSTART:20280229T140000\r\nSUMMARY:Tes\r\n t\r\nEND:VEVENT\r\n" end,
+    return {read=function() return "BEGIN:VEVENT\r\nDTSTART:20000229T140000\r\nSUMMARY:Tes\r\n t\r\nEND:VEVENT\r\n" end,
         close=function() end}
 end
 launch("calendar")
 press("Sync ICS")
 press("Sync ICS")
 local events=settings.kappcalendar_events
-assert(#events==1 and events[1].date=="2028-02-29" and events[1].text=="14:00 Test")
+assert(#events==1 and events[1].date=="2000-02-29" and events[1].text=="14:00 Test")
 press("Today")
-assert(panel.empty_state.title=="No events")
+assert(empty("No events"))
 press("Add event")
 assert(#events==2 and shows("Test"))
 panel.on_back()
@@ -252,4 +255,57 @@ assert(clip=="Sample")
 hold("Sample")
 choose("Unpin")
 assert(#settings.kappclipboard_saved==0)
+
+-- K-Desk: today's reading against the goal, capped at 100 %.
+local seconds=1200
+package.loaded["libs/libkoreader-lfs"]={attributes=function() return "file" end}
+package.loaded.docsettings={open=function() return {readSetting=function() end} end}
+package.loaded.readhistory={hist={}}
+package.loaded["lua-ljsqlite3/init"]={open=function() return {close=function() end,
+    rowexec=function(self,sql) return seconds,4 end} end}
+power.level=64
+launch("desk")
+assert(find("66 %").row.title=="20 of 30 min · 4 pages")
+press("66 %")
+assert(settings.kappdesk_goal==45 and find("44 %"))
+seconds=7200
+panel:refresh()
+assert(find("100 %"))
+
+-- K-Fonts: detail view, favorites filter and the panel font.
+package.loaded.fontlist={getFontList=function() return {"fonts/A.ttf","fonts/B.otf","fonts/readme.txt"} end}
+launch("fonts")
+assert(#panel.rows==2)
+press("B.otf")
+assert(panel.title=="B" and panel.on_back)
+press("Favorite")
+press("Use in K-Apps panels")
+assert(settings.kapps_style.font=="fonts/B.otf" and not panel.bottom)
+panel.on_back()
+assert(panel.title=="K-Fonts" and find("★"))
+press("Favorites only")
+assert(#panel.rows==1 and find("B.otf"))
+press("Use the default font in K-Apps panels")
+assert(settings.kapps_style.font==nil)
+
+-- K-Wrapped: a year with reading and an empty one.
+local year=tonumber(os.date("%Y"))
+local function day(n) return os.date("%d/%m",os.time{year=year,month=1,day=n,hour=12}) end
+local stats={ordinal={"001","002","004"},day_label={day(1),day(2),day(4)},[3]={3600,1800,600}}
+package.loaded.logger={warn=function() end}
+package.loaded["lua-ljsqlite3/init"]={open=function() return {close=function() end,
+    rowexec=function(self,sql) if sql:find("DISTINCT") then return 2 end return "21" end,
+    exec=function(self,sql)
+        if sql:find("ordinal") then return stats end
+        return {{"Book A","Book B"},{4000,1400}}
+    end} end}
+launch("wrapped")
+assert(find("Reading time").row.value=="1 h 40 min")
+assert(find("Days read").row.value=="3" and find("Longest streak (days)").row.value=="2")
+assert(find("Best day").row.subtitle==day(1) and find("Best day").row.value=="1 h 00 min")
+assert(find("1. Book A").row.value=="1 h 06 min")
+stats={}
+panel:refresh()
+-- The year switcher stays, with the message under it.
+assert(#panel.rows==2 and panel.rows[2].build(400).empty=="No reading statistics for this year")
 print("Panel tests passed")

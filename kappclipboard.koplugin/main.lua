@@ -76,7 +76,7 @@ function App:onKAppLaunch()
         for i,v in ipairs(saved) do
             self:item{title=v,subtitle=v==s and _("In the clipboard") or _("Tap to copy"),chevron=false,
                 on_tap=function() set(v); self.page=1; self:refresh() end,
-                on_hold=function() Panel.ui.menu(v,{{text=_("Unpin"),callback=function() table.remove(saved,i); save() end}}) end}
+                on_hold=function() Panel.ui.menu(_("Pinned text"),{{text=_("Unpin"),callback=function() table.remove(saved,i); save() end}}) end}
         end
         if #saved>0 then self:note(_("Long-press a pinned text to unpin it.")) end
     end

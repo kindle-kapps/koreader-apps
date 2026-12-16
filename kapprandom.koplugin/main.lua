@@ -46,7 +46,7 @@ function App:onKAppLaunch()
         if #pool>1 and pool[n]==choice then n=n%#pool+1 end
         choice = n and pool[n] or nil
     end
-    local function again() pick(); p:refresh() end
+    local function again() pick(); p.page = 1; p:refresh() end
     pick()
     function p:render()
         if choice then

@@ -36,7 +36,7 @@ function App:onKAppLaunch()
     end
     local function export()
         local json=require("json").encode({columns=prefs.columns or 4,versions=prefs.show_version==true,
-            size=theme.size or 19,icon=theme.icon or 54,contrast=theme.contrast or false,square=theme.square or false})
+            size=theme.size or 18,icon=theme.icon or 54,contrast=theme.contrast or false,square=theme.square or false})
         local f=io.open(file..".tmp","wb")
         if f then
             local ok=f:write(json)
@@ -50,7 +50,7 @@ function App:onKAppLaunch()
             local ok,t=pcall(require("json").decode,f:read(4096) or "")
             f:close()
             if ok and type(t)=="table" and (t.columns==3 or t.columns==4)
-                and (t.size==17 or t.size==19 or t.size==21) and (t.icon==44 or t.icon==54 or t.icon==62) then
+                and (t.size==17 or t.size==18 or t.size==19 or t.size==21) and (t.icon==44 or t.icon==54 or t.icon==62) then
                 preset(t.columns,t.size,t.icon,t.contrast==true,t.square==true,t.versions~=false)
                 return
             end

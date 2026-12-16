@@ -55,9 +55,9 @@ function Panel:row(...)
     self.rows[#self.rows+1] = { kind="cells", cells={...} }
 end
 -- Mobile list row, see kapps_ui.row: { title, subtitle, icon, value, check, on_tap, on_hold, ... }
-function Panel:item(spec) spec.kind = "item"; self.rows[#self.rows+1] = spec end
+function Panel:item(spec) self.rows[#self.rows+1] = { kind="item", spec=spec } end
 function Panel:section(text) self.rows[#self.rows+1] = { kind="section", text=text } end
-function Panel:hero(spec) spec.kind = "hero"; self.rows[#self.rows+1] = spec end
+function Panel:hero(spec) self.rows[#self.rows+1] = { kind="hero", spec=spec } end
 function Panel:stats(list, columns) self.rows[#self.rows+1] = { kind="stats", list=list, columns=columns } end
 function Panel:note(text) self.rows[#self.rows+1] = { kind="note", text=text } end
 function Panel:button(text, callback, style) self.rows[#self.rows+1] = { kind="button", text=text, callback=callback, style=style } end
@@ -119,9 +119,9 @@ function Panel:buildItem(item, w, legacy_h)
             line[i] = cell(spec, width, legacy_h)
         end
         return line
-    elseif k == "item" then return UIK.row(item, w)
+    elseif k == "item" then return UIK.row(item.spec, w)
     elseif k == "section" then return UIK.section(item.text, w)
-    elseif k == "hero" then return V:new{ UIK.hero(item, w), UIK.vspace(px(12)) }
+    elseif k == "hero" then return V:new{ UIK.hero(item.spec, w), UIK.vspace(px(12)) }
     elseif k == "stats" then return V:new{ UIK.stats(item.list, w, item.columns), UIK.vspace(px(12)) }
     elseif k == "note" then return V:new{ UIK.vspace(px(8)), UIK.paragraph(item.text, 15, w, UIK.muted()), UIK.vspace(px(8)) }
     elseif k == "button" then
@@ -165,8 +165,11 @@ function Panel:build()
     end
     local built, heights = {}, {}
     for i, item in ipairs(self.rows) do
-        built[i] = self:buildItem(item, inner, legacy_h)
-        heights[i] = built[i]:getSize().h
+        -- Legacy lines have a known height: only the visible page gets built.
+        if legacy then heights[i] = legacy_h else
+            built[i] = self:buildItem(item, inner, legacy_h)
+            heights[i] = built[i]:getSize().h
+        end
     end
     local pages = UIK.paginate(heights, available)
     if #pages > 1 then pages = UIK.paginate(heights, available - UIK.PAGER_H) end
@@ -182,7 +185,7 @@ function Panel:build()
         used = used + available
     end
     for i = range[1], range[2] do
-        group[#group+1] = built[i]
+        group[#group+1] = built[i] or self:buildItem(self.rows[i], inner, legacy_h)
         used = used + heights[i]
     end
     used = used + bottom_h + (self.pages > 1 and UIK.PAGER_H or 0)

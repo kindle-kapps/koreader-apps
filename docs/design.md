@@ -61,7 +61,7 @@ competes with the text.
 section label 13 bold uppercase · button 18 bold (16 when small) · hero number 40 bold.
 
 **Spacing and size:** 16 px side margins; header 60 px (70 with subtitle); list row 68 px (76 in the store);
-buttons 52 px tall; small pills 36 px; icon buttons 48 × 48; tabs 44 px. Every tap target is at least 44 px
+buttons 52 px tall; small pills 36 px inside a 44 px touch area; icon buttons 48 × 48; tabs 48 px. Every tap target is at least 44 px
 high and usually 48 or more. Sizes always go through `Screen:scaleBySize()`.
 
 **Shape:** pills for buttons and tabs, 14 px radius for cards, icon tiles with radius = size / 4.5 (a phone

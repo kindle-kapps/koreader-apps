@@ -21,4 +21,5 @@ return {
     ["Show as QR"] = "Mostrar como QR",
     ["Tap to copy"] = "Toca para copiar",
     ["Update Apps to version 2.0 and restart KOReader."] = "Actualiza Apps a la versión 2.0 y reinicia KOReader.",
+    ["Pinned text"] = "Texto fijado",
 }

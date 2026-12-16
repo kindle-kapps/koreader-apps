@@ -47,7 +47,7 @@ UI.SIDE = px(16)         -- screen side margin
 UI.HEADER_H = px(60)
 UI.ROW_H = px(68)        -- list row, also the minimum tap target (48 px + air)
 UI.BUTTON_H = px(52)
-UI.TABS_H = px(44)
+UI.TABS_H = px(48)
 UI.PAGER_H = px(48)
 
 local function theme() return G_reader_settings:readSetting("kapps_style") or {} end
@@ -137,8 +137,19 @@ function Tap:init()
         self.ges_events.Hold = { GestureRange:new{ ges = "hold", range = function() return self.dimen end } }
     end
 end
-function Tap:onTap() if self.on_tap then self.on_tap() end return true end
-function Tap:onHold() if self.on_hold then self.on_hold() end return true end
+-- A parent InputContainer passes its own Tap/Hold events down to its children, so a
+-- nested target (a pill inside a row) checks that the touch is really on it.
+local function on(self, ges) return not (ges and ges.pos) or self.dimen:contains(ges.pos) end
+function Tap:onTap(_args, ges)
+    if not on(self, ges) then return false end
+    if self.on_tap then self.on_tap() end
+    return true
+end
+function Tap:onHold(_args, ges)
+    if not on(self, ges) then return false end
+    if self.on_hold then self.on_hold() end
+    return true
+end
 function UI.tap(child, on_tap, on_hold)
     if not (on_tap or on_hold) then return child end
     return Tap:new{ child, on_tap = on_tap, on_hold = on_hold }
@@ -167,14 +178,17 @@ end
 function UI.pill(text, callback, filled)
     local label = UI.text(text, 15, px(140), true, filled and UI.PAPER or UI.INK)
     local w = math.max(px(76), label:getSize().w + px(28))
-    return UI.button(text, w, callback, filled and "primary" or "quiet", px(36))
+    -- 36 px tall to look light, inside a 44 px touch target.
+    return UI.tap(CenterContainer:new{ dimen = Geom:new{ w = w, h = px(44) },
+        UI.button(text, w, nil, filled and "primary" or "quiet", px(36)) }, callback)
 end
 
--- Square icon button with a 48 px target.
-function UI.iconButton(spec, callback, size, glyph)
+-- Icon button with a 48 px target (`h` makes it shorter than it is wide).
+function UI.iconButton(spec, callback, size, glyph, h)
     size = size or px(48)
-    local inner = glyph and UI.text(glyph, 26, size, true) or UI.icon(spec, math.floor(size * 0.6))
-    return UI.tap(CenterContainer:new{ dimen = Geom:new{ w = size, h = size }, inner }, callback)
+    h = h or size
+    local inner = glyph and UI.text(glyph, 26, size, true) or UI.icon(spec, math.floor(math.min(size, h) * 0.6))
+    return UI.tap(CenterContainer:new{ dimen = Geom:new{ w = size, h = h }, inner }, callback)
 end
 
 -- ── Menus ──────────────────────────────────────────────────────────────────
@@ -235,12 +249,20 @@ end
 
 -- ── Content ────────────────────────────────────────────────────────────────
 
+-- Uppercase that also covers Latin-1 accented letters (á → Á, ñ → Ñ).
+function UI.upper(text)
+    return (tostring(text):upper():gsub("\195([\160-\190])", function(c)
+        if c == "\183" then return "\195\183" end -- ÷ has no uppercase
+        return "\195" .. string.char(c:byte() - 32)
+    end))
+end
+
 -- Small uppercase section label.
 function UI.section(text, w)
     return LeftContainer:new{
         dimen = Geom:new{ w = w, h = px(40) },
         VerticalGroup:new{ align = "left", UI.vspace(px(10)),
-            UI.text(tostring(text):upper():gsub("\195([\160-\190])", function(c) return "\195" .. string.char(c:byte() - 32) end), 13, w, true, muted()) },
+            UI.text(UI.upper(text), 13, w, true, muted()) },
     }
 end
 
@@ -419,16 +441,16 @@ function UI.pager(w, page, pages, go)
             local d = px(10)
             mid[#mid + 1] = i == page and UI.block(d, d, UI.INK)
                 or FrameContainer:new{ padding = 0, margin = 0, bordersize = Screen:scaleBySize(2), color = UI.INK,
-                    radius = math.floor(d / 2), UI.box(d - 2 * Screen:scaleBySize(2), d - 2 * Screen:scaleBySize(2), UI.vspace(0)) }
+                    radius = radius(math.floor(d / 2)), UI.box(d - 2 * Screen:scaleBySize(2), d - 2 * Screen:scaleBySize(2), UI.vspace(0)) }
         end
     else
         mid = UI.text(string.format("%d / %d", page, pages), 16, px(100), true)
     end
     local arrow = px(64)
     return HorizontalGroup:new{ align = "center",
-        page > 1 and UI.iconButton("chevron.left", function() go(-1) end, arrow) or UI.hspace(arrow),
+        page > 1 and UI.iconButton("chevron.left", function() go(-1) end, arrow, nil, UI.PAGER_H) or UI.hspace(arrow),
         UI.box(w - 2 * arrow, UI.PAGER_H, mid),
-        page < pages and UI.iconButton("chevron.right", function() go(1) end, arrow) or UI.hspace(arrow),
+        page < pages and UI.iconButton("chevron.right", function() go(1) end, arrow, nil, UI.PAGER_H) or UI.hspace(arrow),
     }
 end
 
@@ -446,7 +468,7 @@ end
 function UI.paginate(heights, available)
     local pages, first, used = {}, 1, 0
     for i, h in ipairs(heights) do
-        if used > 0 and used + h > available then
+        if i > first and used + h > available then
             pages[#pages + 1] = { first, i - 1 }
             first, used = i, 0
         end

@@ -264,14 +264,17 @@ function AppsScreen:searchBar(w)
         UIK.text(searching and self.query or _("Search apps"), 16, w - px(110), searching,
             searching and Blitbuffer.COLOR_BLACK or UIK.muted()),
     }
+    -- The search target stops where the clear button starts, so both taps work.
     local field = OverlapGroup:new{ dimen = Geom:new{ w = w, h = h },
-        LeftContainer:new{ dimen = Geom:new{ w = w, h = h }, UIK.tap(FrameContainer:new{
+        FrameContainer:new{
             padding = 0, margin = 0, bordersize = 0, radius = UIK.radius(math.floor(h / 2)), background = UIK.FILL,
             LeftContainer:new{ dimen = Geom:new{ w = w, h = h }, row },
-        }, function() self:askSearch() end) },
+        },
+        LeftContainer:new{ dimen = Geom:new{ w = w, h = h },
+            UIK.tap(UIK.box(w - (searching and h or 0), h, UIK.vspace(0)), function() self:askSearch() end) },
     }
     if searching then
-        field[2] = RightContainer:new{ dimen = Geom:new{ w = w, h = h },
+        field[3] = RightContainer:new{ dimen = Geom:new{ w = w, h = h },
             UIK.iconButton("close", function() self.query = ""; self.page = 1; self:refresh() end, h) }
     end
     return field

@@ -97,8 +97,12 @@ function App:onKAppLaunch()
     function p:render()
         self:widget(nav)
         local data = report(year)
-        self:empty(_("No reading statistics for this year"),self.icon)
-        if not data then return end
+        if not data then
+            -- Shown under the year switcher, so another year stays reachable.
+            local icon = self.icon
+            self:widget(function(w) return Panel.ui.empty(w,Panel.ui.px(420),_("No reading statistics for this year"),icon) end)
+            return
+        end
         self:hero{label=_("Reading time"),value=duration(data.total)}
         self:stats({
             {value=tostring(data.books),label=_("Books opened")},

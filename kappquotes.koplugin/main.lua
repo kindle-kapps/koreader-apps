@@ -11,6 +11,15 @@ local function _(s)
     return s
 end
 
+-- First `max` bytes of text without splitting a UTF-8 character.
+local function clip(text, max)
+    if #text <= max then return text end
+    local cut = text:sub(1, max)
+    local next_byte = text:byte(max + 1)
+    if next_byte >= 128 and next_byte < 192 then cut = cut:gsub("[\192-\255][\128-\191]*$", "") end
+    return cut
+end
+
 local App = Widget:extend{ name = "kappquotes", is_doc_only = false }
 
 function App:onKAppLaunch()
@@ -57,8 +66,8 @@ function App:onKAppLaunch()
                 local V = require("ui/widget/verticalgroup")
                 local inner = w-2*UI.px(18)
                 return V:new{ UI.card(V:new{ align="left",
-                    UI.text(_("Daily quote"):upper(),13,inner,true,UI.muted()), UI.vspace(UI.px(6)),
-                    UI.paragraph("“"..q.text:gsub("%s+"," "):sub(1,320):gsub("[\192-\255][\128-\191]*$","").."”",19,inner,nil,nil,UI.FILL), UI.vspace(UI.px(8)),
+                    UI.text(UI.upper(_("Daily quote")),13,inner,true,UI.muted()), UI.vspace(UI.px(6)),
+                    UI.paragraph("“"..clip(q.text:gsub("%s+"," "),320).."”",19,inner,nil,nil,UI.FILL), UI.vspace(UI.px(8)),
                     UI.text(q.title,15,inner,false,UI.muted()),
                 }, w, UI.px(18), function() show(q) end), UI.vspace(UI.px(12)) }
             end)
