@@ -28,7 +28,7 @@
    },
    {
     "path": "kapps_panel.lua",
-    "size": 13435
+    "size": 13647
    },
    {
     "path": "kapps_store.lua",
@@ -36,11 +36,11 @@
    },
    {
     "path": "kapps_ui.lua",
-    "size": 20362
+    "size": 21221
    },
    {
     "path": "main.lua",
-    "size": 25807
+    "size": 25963
    },
    {
     "path": "previews/kappbackup.png",
@@ -298,11 +298,11 @@
     },
     {
      "path": "kappclipboard_es.lua",
-     "size": 1216
+     "size": 1254
     },
     {
      "path": "main.lua",
-     "size": 4119
+     "size": 4134
     }
    ]
   },
@@ -702,7 +702,7 @@
     },
     {
      "path": "main.lua",
-     "size": 3422
+     "size": 3719
     }
    ]
   },
@@ -731,7 +731,7 @@
     },
     {
      "path": "main.lua",
-     "size": 4007
+     "size": 4019
     }
    ]
   },
@@ -904,7 +904,7 @@
     },
     {
      "path": "main.lua",
-     "size": 5405
+     "size": 5419
     }
    ]
   },
@@ -1024,7 +1024,7 @@
     },
     {
      "path": "main.lua",
-     "size": 5897
+     "size": 6089
     }
    ]
   }
