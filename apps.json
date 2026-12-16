@@ -56,15 +56,15 @@
    },
    {
     "path": "previews/kappcalendar.png",
-    "size": 12434
+    "size": 15453
    },
    {
     "path": "previews/kappclipboard.png",
-    "size": 12581
+    "size": 11884
    },
    {
     "path": "previews/kappdesk.png",
-    "size": 17970
+    "size": 15604
    },
    {
     "path": "previews/kappdiagnostics.png",
@@ -80,7 +80,7 @@
    },
    {
     "path": "previews/kappfonts.png",
-    "size": 23564
+    "size": 26328
    },
    {
     "path": "previews/kapphoy.png",
@@ -108,11 +108,11 @@
    },
    {
     "path": "previews/kappquotes.png",
-    "size": 10419
+    "size": 14933
    },
    {
     "path": "previews/kapprandom.png",
-    "size": 9953
+    "size": 12350
    },
    {
     "path": "previews/kappremote.png",
@@ -136,11 +136,11 @@
    },
    {
     "path": "previews/kappstudio.png",
-    "size": 14475
+    "size": 13384
    },
    {
     "path": "previews/kapptodo.png",
-    "size": 13117
+    "size": 11565
    },
    {
     "path": "previews/kapptransfer.png",
@@ -152,7 +152,7 @@
    },
    {
     "path": "previews/kappwrapped.png",
-    "size": 15480
+    "size": 13997
    }
   ]
  },
@@ -254,7 +254,7 @@
    "description": "Calendario mensual, eventos locales y sincronización manual desde documents/calendar.ics.",
    "name_en": "K-Calendar",
    "description_en": "Monthly calendar, local events and manual sync from documents/calendar.ics.",
-   "version": "1.0",
+   "version": "2.0",
    "author": "u0f",
    "icon": "icon.svg",
    "order": 140,
@@ -269,11 +269,11 @@
     },
     {
      "path": "kappcalendar_es.lua",
-     "size": 853
+     "size": 1013
     },
     {
      "path": "main.lua",
-     "size": 5473
+     "size": 8968
     }
    ]
   },
@@ -283,7 +283,7 @@
    "description": "Edita y fija textos, intercámbialos con el PC y comparte por QR.",
    "name_en": "K-Clipboard",
    "description_en": "Edit and pin text snippets, exchange text with a PC and share by QR.",
-   "version": "1.0",
+   "version": "2.0",
    "author": "u0f",
    "icon": "icon.svg",
    "order": 200,
@@ -298,11 +298,11 @@
     },
     {
      "path": "kappclipboard_es.lua",
-     "size": 982
+     "size": 1216
     },
     {
      "path": "main.lua",
-     "size": 3592
+     "size": 4119
     }
    ]
   },
@@ -312,7 +312,7 @@
    "description": "Lectura diaria, progreso del libro, reloj, tiempo y agenda.",
    "name_en": "K-Desk",
    "description_en": "Daily reading, book progress, clock, weather and agenda.",
-   "version": "1.1",
+   "version": "2.0",
    "author": "u0f",
    "icon": "icon.svg",
    "order": 90,
@@ -327,11 +327,11 @@
     },
     {
      "path": "kappdesk_es.lua",
-     "size": 666
+     "size": 843
     },
     {
      "path": "main.lua",
-     "size": 6139
+     "size": 7100
     }
    ]
   },
@@ -436,7 +436,7 @@
    "description": "Prueba fuentes instaladas, guarda favoritas y aplica una a los paneles.",
    "name_en": "K-Fonts",
    "description_en": "Preview installed fonts, save favorites and apply a panel font.",
-   "version": "1.0",
+   "version": "2.0",
    "author": "u0f",
    "icon": "icon.svg",
    "order": 190,
@@ -451,11 +451,11 @@
     },
     {
      "path": "kappfonts_es.lua",
-     "size": 622
+     "size": 725
     },
     {
      "path": "main.lua",
-     "size": 2889
+     "size": 3532
     }
    ]
   },
@@ -683,7 +683,7 @@
    "description": "Explora subrayados, busca notas y redescubre una cita al día.",
    "name_en": "K-Quotes",
    "description_en": "Browse saved highlights, search your notes and revisit a daily quote.",
-   "version": "1.0",
+   "version": "2.0",
    "author": "u0f",
    "icon": "icon.svg",
    "order": 150,
@@ -698,11 +698,11 @@
     },
     {
      "path": "kappquotes_es.lua",
-     "size": 516
+     "size": 681
     },
     {
      "path": "main.lua",
-     "size": 2411
+     "size": 3422
     }
    ]
   },
@@ -712,7 +712,7 @@
    "description": "Elige un libro al azar según estado, tema y tiempo restante estimado.",
    "name_en": "K-Random",
    "description_en": "Pick a book by reading status, topic and estimated time remaining.",
-   "version": "1.0",
+   "version": "2.0",
    "author": "u0f",
    "icon": "icon.svg",
    "order": 160,
@@ -727,11 +727,11 @@
     },
     {
      "path": "kapprandom_es.lua",
-     "size": 963
+     "size": 1043
     },
     {
      "path": "main.lua",
-     "size": 3698
+     "size": 4007
     }
    ]
   },
@@ -885,7 +885,7 @@
    "description": "Personaliza la cuadrícula, iconos, tipografía y contraste de K-Apps y comparte temas.",
    "name_en": "K-Studio",
    "description_en": "Style K-Apps with grid, icon, typography and contrast presets and share themes.",
-   "version": "1.0",
+   "version": "2.0",
    "author": "u0f",
    "icon": "icon.svg",
    "order": 240,
@@ -900,11 +900,11 @@
     },
     {
      "path": "kappstudio_es.lua",
-     "size": 1138
+     "size": 1514
     },
     {
      "path": "main.lua",
-     "size": 4915
+     "size": 5405
     }
    ]
   },
@@ -914,7 +914,7 @@
    "description": "Tareas, compra y hábitos diarios con filtros y edición.",
    "name_en": "K-Todo",
    "description_en": "Tasks, shopping and daily habits with filters and editing.",
-   "version": "1.0",
+   "version": "2.0",
    "author": "u0f",
    "icon": "icon.svg",
    "order": 130,
@@ -929,11 +929,11 @@
     },
     {
      "path": "kapptodo_es.lua",
-     "size": 589
+     "size": 767
     },
     {
      "path": "main.lua",
-     "size": 2601
+     "size": 3534
     }
    ]
   },
@@ -1005,7 +1005,7 @@
    "description": "Tu año lector con gráficas por mes, rachas, día récord y libros más leídos.",
    "name_en": "K-Wrapped",
    "description_en": "Year in reading with monthly charts, streaks, busiest day and top books.",
-   "version": "1.0",
+   "version": "2.0",
    "author": "u0f",
    "icon": "icon.svg",
    "order": 80,
@@ -1020,11 +1020,11 @@
     },
     {
      "path": "kappwrapped_es.lua",
-     "size": 497
+     "size": 573
     },
     {
      "path": "main.lua",
-     "size": 4573
+     "size": 5897
     }
    ]
   }
