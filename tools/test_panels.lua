@@ -10,10 +10,31 @@ package.loaded["ui/widget/container/widgetcontainer"]=Widget
 package.loaded["ui/uimanager"]={scheduleIn=function() end}
 local panel
 local Panel={documents="fixtures"}
+-- Pop-up menus (long-press) are recorded; choose() taps one of their items.
+Panel.ui={menu=function(title,items) panel.popup=items end}
+Panel.version=2.0
 function Panel.open(app,title)
-    panel={page=1}
+    panel={page=1,title=title}
     function panel:row(...) self.rows[#self.rows+1]={...} end
-    function panel:refresh() self.rows={}; self:render() end
+    -- Panel 2.0 content API: everything is recorded so tests can find it by label.
+    function panel:item(spec) spec.kind="item"; self.rows[#self.rows+1]=spec end
+    function panel:section(text) self.rows[#self.rows+1]={kind="section",title=text} end
+    function panel:hero(spec) spec.kind="hero"; self.rows[#self.rows+1]=spec end
+    function panel:stats(list) for _i,s in ipairs(list) do s.kind="stat"; self.rows[#self.rows+1]=s end end
+    function panel:note(text) self.rows[#self.rows+1]={kind="note",title=text} end
+    function panel:button(text,cb) self.rows[#self.rows+1]={kind="button",title=text,on_tap=cb} end
+    function panel:widget(build) self.rows[#self.rows+1]={kind="widget",build=build} end
+    function panel:empty(text,icon,button) self.empty_state={title=text,button=button} end
+    function panel:tabs(labels,selected,fn) self.top={labels=labels,selected=selected,on_select=fn} end
+    function panel:primary(text,cb) self.bottom={title=text,on_tap=cb} end
+    function panel:action(icon,cb) self.head_action={on_tap=cb} end
+    function panel:menu(items) self.menu_items=items end
+    function panel:back(fn) self.on_back=fn end
+    function panel:refresh()
+        self.rows,self.top,self.bottom,self.empty_state={},nil,nil,nil
+        self.head_action,self.menu_items,self.on_back=nil,nil,nil
+        self:render()
+    end
     panel.show=panel.refresh
     function panel:input(title,value,cancel,save,ok) ok("Test") end
     function panel:confirm(text,ok) ok() end
@@ -30,6 +51,40 @@ local function launch(id)
     assert(app:onKAppLaunch())
 end
 local function tap(row,col) panel.rows[row][col][2]() end
+-- Every tappable thing on screen with its label: rows, tabs, primary, menu, header action.
+local function targets()
+    local out={}
+    for _i,r in ipairs(panel.rows) do
+        for _j,label in ipairs({r.title or false,r.label or false,r.value or false}) do
+            if label then out[#out+1]={label=label,tap=r.on_tap,hold=r.on_hold,row=r} end
+        end
+    end
+    if panel.top then
+        for i,l in ipairs(panel.top.labels) do out[#out+1]={label=l,tap=function() panel.top.on_select(i) end} end
+    end
+    if panel.bottom then out[#out+1]={label=panel.bottom.title,tap=panel.bottom.on_tap} end
+    if panel.empty_state and panel.empty_state.button then
+        out[#out+1]={label=panel.empty_state.button.text,tap=panel.empty_state.button.callback}
+    end
+    local menu=panel.menu_items
+    if type(menu)=="function" then menu=menu() end
+    for _i,m in ipairs(menu or {}) do out[#out+1]={label=m.text,tap=m.callback} end
+    return out
+end
+local function find(label,need)
+    for _i,t in ipairs(targets()) do if t.label==label and (not need or t[need]) then return t end end
+    local all={}
+    for _i,t in ipairs(targets()) do all[#all+1]=tostring(t.label) end
+    error("no '"..tostring(label).."' on screen: "..table.concat(all," | "),2)
+end
+local function choose(label)
+    for _i,m in ipairs(panel.popup or {}) do if m.text==label then panel.popup=nil; return m.callback() end end
+    error("no '"..label.."' in the menu",2)
+end
+local function press(label) find(label,"tap").tap() end
+local function hold(label) find(label,"hold").hold() end
+local function shows(label) for _i,t in ipairs(targets()) do if t.label==label then return true end end
+    return panel.empty_state and panel.empty_state.title==label end
 local power={level=78,getCapacity=function(self) return self.level end,isCharging=function() return false end}
 package.loaded.device={getPowerDevice=function() return power end}
 settings.kappbattery_history={{level=80,charging=false,time=os.time()-3600}}
@@ -40,17 +95,21 @@ tap(1,1)
 assert(panel.rows[3][1][1]=="Learning your usage")
 
 launch("todo")
-tap(2,1)
-tap(3,2)
-assert(settings.kapptodo_items[1].done)
-tap(3,3)
+assert(panel.empty_state.title=="Nothing here yet")
+press("Add task")
+press("Test")
+assert(settings.kapptodo_items[1].done and panel.subtitle=="1 of 1 done")
+hold("Test")
+choose("Delete")
 assert(#settings.kapptodo_items==0)
-tap(1,3)
-tap(2,1)
-tap(3,2)
+press("Habits")
+press("Add habit")
+press("Test")
+assert(find("Test").row.check==true)
 settings.kapptodo_items[1].date="2000-01-01"
 panel:refresh()
-assert(panel.rows[3][2][1]=="Complete")
+-- Habits start unchecked again the next day.
+assert(find("Test").row.check==false)
 
 local open=io.open
 io.open=function(path)
@@ -59,13 +118,16 @@ io.open=function(path)
         close=function() end}
 end
 launch("calendar")
-tap(#panel.rows,2)
-tap(#panel.rows,2)
+press("Sync ICS")
+press("Sync ICS")
 local events=settings.kappcalendar_events
 assert(#events==1 and events[1].date=="2028-02-29" and events[1].text=="14:00 Test")
-tap(#panel.rows,1)
-tap(1,3)
-assert(#events==2)
+press("Today")
+assert(panel.empty_state.title=="No events")
+press("Add event")
+assert(#events==2 and shows("Test"))
+panel.on_back()
+assert(panel.title=="K-Calendar" and shows("Today"))
 io.open=open
 
 function Panel.books(fn)
@@ -73,16 +135,20 @@ function Panel.books(fn)
         annotations={{drawer="lighten",text="Quote"},{text="Bookmark"}}},{})
 end
 launch("quotes")
-assert(#panel.rows==2)
-tap(1,1)
+assert(panel.subtitle=="1 highlight")
+press("Quote")
 assert(panel.content:find("Quote"))
+panel.head_action.on_tap()
+assert(shows("No matches") and shows("Clear search"))
+press("Clear search")
+assert(shows("Quote"))
 launch("random")
-assert(panel.rows[4][1]=="Pages left: 10")
-tap(1,1)
-assert(panel.rows[3][1]=="No match. Try a broader filter.")
-tap(1,1)
-tap(1,2)
-assert(panel.rows[4][1]=="Pages left: 10")
+assert(shows("Example") and shows("Pages left: 10") and panel.bottom.title=="Read")
+press("Reading status")
+assert(shows("No match. Try a broader filter.") and not panel.bottom)
+press("Reading status")
+press("Length")
+assert(shows("Pages left: 10"))
 -- A link is only useful while its receiver is active. The receipt must
 -- also be visible without having to dismiss a QR overlay manually.
 local ui = package.loaded["ui/uimanager"]
@@ -119,19 +185,20 @@ assert(not visible and panel.rows[#panel.rows][1][1]==received)
 panel:cleanup()
 assert(not running)
 -- Store identifiers must survive the rename to keep installed data and pins.
-Panel.version=1.4
 for id, title in pairs({battery="K-System", storage="K-Explorer", hoy="K-Dashboard",
         calc="K-Calculator", doom="K-DOOM", mines="K-Minesweeper", prensa="K-Newsstand", reposo="K-Sleep"}) do
     local meta=dofile("kapp"..id..".koplugin/_meta.lua")
     assert(meta.fullname==title and meta.kapp_name_en==title)
 end
 launch("studio")
-tap(1,2)
+press("Compact")
 assert(settings.kapps_prefs.columns==4 and not settings.kapps_prefs.show_version)
-tap(7,2)
-assert(settings.kapps_hidden_widgets.book)
-tap(8,1)
-assert(settings.kapps_prefs.columns==3 and not settings.kapps_hidden_widgets.book)
+press("Columns")
+assert(settings.kapps_prefs.columns==3)
+press("Book")
+assert(settings.kapps_hidden_widgets.book and find("Book").row.check==false)
+press("Restore defaults")
+assert(settings.kapps_prefs.columns==4 and not settings.kapps_hidden_widgets.book)
 
 -- K-Magic migrates old totals without touching the card library.
 local match=dofile("kappmagic.koplugin/kappmagic_match.lua")
@@ -175,13 +242,14 @@ local clip="Sample"
 package.loaded.device.input={getClipboardText=function() return clip end,setClipboardText=function(v) clip=v end}
 package.loaded.datastorage={getSettingsDir=function() return "fixtures" end}
 launch("clipboard")
-tap(2,2)
-tap(2,2)
+press("Pin")
+press("Pin")
 assert(#settings.kappclipboard_saved==1)
-tap(2,3)
-assert(clip=="")
-tap(5,1)
+press("Clear")
+assert(clip=="" and not panel.bottom)
+press("Sample")
 assert(clip=="Sample")
-tap(5,2)
+hold("Sample")
+choose("Unpin")
 assert(#settings.kappclipboard_saved==0)
 print("Panel tests passed")

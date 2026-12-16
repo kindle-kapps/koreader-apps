@@ -15,8 +15,8 @@ local App = Widget:extend{ name = "kapprandom", is_doc_only = false }
 
 function App:onKAppLaunch()
     local ok, Panel = pcall(require, "kapps_panel")
-    if not ok then
-        UIManager:show(require("ui/widget/infomessage"):new{ text = _("Update Apps to version 1.3 and restart KOReader.") })
+    if not ok or (Panel.version or 0) < 2 then
+        UIManager:show(require("ui/widget/infomessage"):new{ text = _("Update Apps to version 2.0 and restart KOReader.") })
         return true
     end
     local p = Panel.open(self, "K-Random")
@@ -49,30 +49,34 @@ function App:onKAppLaunch()
     local function again() pick(); p:refresh() end
     pick()
     function p:render()
-        self:row({labels[status],function() status=status%4+1; again() end,_("Reading status")},
-            {minutes==0 and _("Any length") or minutes.." min",function()
-                minutes=({[0]=30,[30]=60,[60]=120,[120]=240})[minutes] or 0
-                again()
-            end,_("At 2 min per page")})
-        self:row({topic=="" and _("Topic, author or folder") or topic,function()
-            if topic~="" then topic=""; again(); return end
-            self:input(_("Topic, author or folder"),"",_("Cancel"),_("Filter"),function(s) topic=s:lower(); again() end)
-        end,topic~="" and _("Tap to clear") or nil})
         if choice then
-            self:row({choice.title,function() self:view(choice.title,choice.path) end,choice.authors})
-            if choice.left then self:row(string.format(_("Pages left: %d"),choice.left)) end
-            self:row({_("Pick again"),again},{_("Read"),function()
+            self:hero{label=_("Your next book"),value=choice.title,value_size=26,
+                caption=(choice.authors~="" and choice.authors or nil),on_tap=function() self:view(choice.title,choice.path) end}
+            if choice.left then self:note(string.format(_("Pages left: %d"),choice.left)) end
+            self:button(_("Pick again"),again)
+            self:primary(_("Read"),function()
                 local path=choice.path
                 self:onClose()
                 UIManager:nextTick(function()
                     local reader=require("apps/reader/readerui")
                     if reader.instance then reader.instance:switchDocument(path) else reader:showReader(path) end
                 end)
-            end})
+            end)
         else
-            self:row(_("No match. Try a broader filter."))
+            self:hero{label=_("Your next book"),value=_("No match. Try a broader filter."),value_size=20}
         end
-        if minutes>0 then self:row(_("Only books with known page counts")) end
+        self:section(_("Filters"))
+        self:item{title=_("Reading status"),value=labels[status],on_tap=function() status=status%4+1; again() end}
+        self:item{title=_("Length"),subtitle=_("At 2 min per page"),value=minutes==0 and _("Any length") or minutes.." min",
+            on_tap=function()
+                minutes=({[0]=30,[30]=60,[60]=120,[120]=240})[minutes] or 0
+                again()
+            end}
+        self:item{title=_("Topic, author or folder"),value=topic~="" and topic or _("Any"),on_tap=function()
+            if topic~="" then topic=""; again(); return end
+            self:input(_("Topic, author or folder"),"",_("Cancel"),_("Filter"),function(s) topic=s:lower(); again() end)
+        end}
+        if minutes>0 then self:note(_("Only books with known page counts")) end
     end
     p:show()
     return true

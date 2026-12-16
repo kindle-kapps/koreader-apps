@@ -59,8 +59,8 @@ end
 
 function App:onKAppLaunch()
     local ok, Panel = pcall(require, "kapps_panel")
-    if not ok then
-        UIManager:show(require("ui/widget/infomessage"):new{ text = _("Update Apps to version 1.3 and restart KOReader.") })
+    if not ok or (Panel.version or 0) < 2 then
+        UIManager:show(require("ui/widget/infomessage"):new{ text = _("Update Apps to version 2.0 and restart KOReader.") })
         return true
     end
     local p = Panel.open(self, "K-Wrapped")
@@ -70,23 +70,54 @@ function App:onKAppLaunch()
         year, p.page = year+n, 1
         p:refresh()
     end
-    function p:render()
-        self:row({"‹", function() change(-1) end}, tostring(year), {"›", function() change(1) end})
-        local data = report(year)
-        if not data then self:row(_("No reading statistics for this year")); return end
-        self:row({duration(data.total),nil,_("Reading time")},{data.books,nil,_("Books opened")})
-        self:row({data.days,nil,_("Days read")},{data.streak,nil,_("Longest streak (days)")})
-        self:row({data.bestDay.." · "..duration(data.best),nil,_("Best day")},
-            {string.format("%02d:00",tonumber(data.hour)),nil,_("Favorite hour")})
-        for i,title in ipairs(data.top[1]) do
-            self:row({i..". "..title, function() self:message(title) end, duration(data.top[2][i])})
-        end
-        local names = isSpanish() and months.es or months.en
-        for i=1,12 do
-            local seconds = data.month[i] or 0
-            self:row({names[i].."    "..duration(seconds),nil,nil,false,18,seconds/data.peak})
+    local function nav(w)
+        local UI = Panel.ui
+        local H = require("ui/widget/horizontalgroup")
+        local arrow = UI.px(56)
+        return H:new{ align="center",
+            UI.iconButton("chevron.left",function() change(-1) end,arrow),
+            UI.box(w-2*arrow,UI.px(52),UI.text(tostring(year),22,w-2*arrow,true)),
+            year<tonumber(os.date("%Y")) and UI.iconButton("chevron.right",function() change(1) end,arrow) or UI.hspace(arrow),
+        }
+    end
+    -- One line per month: name, bar and time.
+    local function month(name, seconds, peak)
+        return function(w)
+            local UI = Panel.ui
+            local H = require("ui/widget/horizontalgroup")
+            local label, value = UI.px(100), UI.px(110)
+            return H:new{ align="center",
+                UI.box(label,UI.px(34),UI.text(name,15,label,false),"left"),
+                UI.progress(w-label-value-UI.px(12),seconds/peak),
+                UI.hspace(UI.px(12)),
+                UI.box(value,UI.px(34),UI.text(duration(seconds),15,value,false,UI.muted()),"right"),
+            }
         end
     end
+    function p:render()
+        self:widget(nav)
+        local data = report(year)
+        self:empty(_("No reading statistics for this year"),self.icon)
+        if not data then return end
+        self:hero{label=_("Reading time"),value=duration(data.total)}
+        self:stats({
+            {value=tostring(data.books),label=_("Books opened")},
+            {value=tostring(data.days),label=_("Days read")},
+            {value=tostring(data.streak),label=_("Longest streak (days)")},
+            {value=string.format("%02d:00",tonumber(data.hour)),label=_("Favorite hour")},
+        })
+        self:item{title=_("Best day"),subtitle=data.bestDay,value=duration(data.best),value_bold=true,chevron=false}
+        self:section(_("Most read"))
+        for i,title in ipairs(data.top[1]) do
+            self:item{title=i..". "..title,value=duration(data.top[2][i]),on_tap=function() self:message(title) end,chevron=false}
+        end
+        self:section(_("Month by month"))
+        local names = isSpanish() and months.es or months.en
+        for i=1,12 do
+            self:widget(month(names[i],data.month[i] or 0,data.peak))
+        end
+    end
+    p.icon = self.path and self.path.."/icon.svg"
     p:show()
     return true
 end

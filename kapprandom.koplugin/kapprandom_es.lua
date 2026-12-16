@@ -1,5 +1,4 @@
 return {
-    ["Update Apps to version 1.3 and restart KOReader."] = "Actualiza Apps a la versión 1.3 y reinicia KOReader.",
     ["Unfinished"] = "Sin terminar",
     ["Not started"] = "Sin empezar",
     ["In progress"] = "En curso",
@@ -12,10 +11,14 @@ return {
     ["Topic, author or folder"] = "Tema, autor o carpeta",
     ["Cancel"] = "Cancelar",
     ["Filter"] = "Filtrar",
-    ["Tap to clear"] = "Toca para quitar el filtro",
     ["Pages left: %d"] = "Páginas restantes: %d",
     ["Pick again"] = "Otro libro",
     ["Read"] = "Leer",
     ["No match. Try a broader filter."] = "Sin resultados. Prueba otro filtro.",
     ["Only books with known page counts"] = "Solo libros con paginación conocida",
+    ["Any"] = "Cualquiera",
+    ["Filters"] = "Filtros",
+    ["Length"] = "Duración",
+    ["Update Apps to version 2.0 and restart KOReader."] = "Actualiza Apps a la versión 2.0 y reinicia KOReader.",
+    ["Your next book"] = "Tu próximo libro",
 }

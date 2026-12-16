@@ -60,8 +60,8 @@ end
 
 function App:onKAppLaunch()
     local ok, Panel = pcall(require, "kapps_panel")
-    if not ok then
-        UIManager:show(require("ui/widget/infomessage"):new{ text = _("Update Apps to version 1.3 and restart KOReader.") })
+    if not ok or (Panel.version or 0) < 2 then
+        UIManager:show(require("ui/widget/infomessage"):new{ text = _("Update Apps to version 2.0 and restart KOReader.") })
         return true
     end
     local p = Panel.open(self, "K-Desk")
@@ -69,6 +69,12 @@ function App:onKAppLaunch()
     if ui.document and ui.statistics and ui.statistics.insertDB then pcall(ui.statistics.insertDB,ui.statistics) end
     local hasBook,book=pcall(currentBook,ui)
     local goal = G_reader_settings:readSetting("kappdesk_goal") or 30
+    -- Other K-Apps' icons, when they are installed next to this one.
+    local function icon(app, fallback)
+        local file = self.path and self.path:gsub("[^/]+/?$","")..app..".koplugin/icon.svg"
+        if file and lfs.attributes(file,"mode")=="file" then return file end
+        return fallback
+    end
     local function weather()
         p:input(_("Send city to wttr.in"), G_reader_settings:readSetting("kappdesk_city"), _("Cancel"), _("Get weather"), function(city)
             if p:busy(_("Getting weather…"), function()
@@ -84,22 +90,30 @@ function App:onKAppLaunch()
             end, _("Weather unavailable")) then p:refresh() end
         end)
     end
+    local function changeGoal()
+        goal = ({[15]=30,[30]=45,[45]=60,[60]=90})[goal] or 15
+        G_reader_settings:saveSetting("kappdesk_goal",goal)
+        p:refresh()
+    end
     function p:render()
         local power = require("device"):getPowerDevice()
         local level = power and power:getCapacity()
         local date = os.date("%Y-%m-%d")
-        self:row({os.date("%H:%M"), nil, date.."   ·   "..(level or "—").." %", false, 38})
+        self:hero{value=os.date("%H:%M"),caption=string.format(_("%s · battery %s %%"),os.date("%d/%m/%Y"),level or "—")}
         local hidden=G_reader_settings:readSetting("kapps_hidden_widgets") or {}
-        if not hidden.weather then self:row({G_reader_settings:readSetting("kappdesk_forecast") or _("Get weather"), weather, "wttr.in"}) end
         local min,pages = reading()
-        self:row({string.format(_("%s / %d min · %s pages"), min or "—", goal, pages or "—"), function()
-            goal = ({[15]=30,[30]=45,[45]=60,[60]=90})[goal] or 15
-            G_reader_settings:saveSetting("kappdesk_goal",goal)
-            self:refresh()
-        end, _("Reading today · tap to change goal"),false,19,math.min(1,(min or 0)/goal)})
+        self:item{title=string.format(_("%s of %d min · %s pages"), min or "—", goal, pages or "—"),
+            subtitle=_("Reading today · tap to change the goal"),icon=icon("kappwrapped","book.opened"),
+            value=string.format("%d %%",math.min(100,math.floor(100*(min or 0)/goal))),value_bold=true,
+            on_tap=changeGoal,chevron=false}
         if not hidden.book and hasBook and book then
-            self:row({book.title,function() self:view(book.title,book.authors or "") end,
-                string.format(_("Reading · %d %%"),(book.percent or 0)*100),false,18,book.percent})
+            self:item{title=book.title,subtitle=string.format(_("Reading · %d %%"),(book.percent or 0)*100),
+                icon="book.opened",on_tap=function() self:view(book.title,book.authors or "") end}
+        end
+        if not hidden.weather then
+            local forecast = G_reader_settings:readSetting("kappdesk_forecast")
+            self:item{title=forecast or _("Get weather"),subtitle=forecast and "wttr.in" or _("Asks wttr.in for your city"),
+                icon=icon("kappdesk","appbar.contrast"),on_tap=weather}
         end
         local events = {}
         for _i,e in ipairs(G_reader_settings:readSetting("kappcalendar_events") or {}) do
@@ -110,11 +124,13 @@ function App:onKAppLaunch()
         for _i,t in ipairs(G_reader_settings:readSetting("kapptodo_items") or {}) do
             if not t.done or (t.list==3 and t.date~=date) then tasks[#tasks+1]=t.text end
         end
-        local function list(title, entries)
-            self:row({entries[1] or "—", function() self:view(title,table.concat(entries,"\n")) end, title})
+        local function list(title, entries, file)
+            self:item{title=entries[1] or _("Nothing pending"),subtitle=title,icon=file,
+                value=#entries>0 and tostring(#entries) or nil,
+                on_tap=#entries>0 and function() self:view(title,table.concat(entries,"\n")) end or nil}
         end
-        if not hidden.events then list(_("Upcoming events"),events) end
-        if not hidden.tasks then list(_("Pending tasks"),tasks) end
+        if not hidden.events then list(_("Upcoming events"),events,icon("kappcalendar","bookmark")) end
+        if not hidden.tasks then list(_("Pending tasks"),tasks,icon("kapptodo","check")) end
     end
     local function tick()
         if p.closed then return end
