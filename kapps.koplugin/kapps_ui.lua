@@ -240,7 +240,7 @@ function UI.section(text, w)
     return LeftContainer:new{
         dimen = Geom:new{ w = w, h = px(40) },
         VerticalGroup:new{ align = "left", UI.vspace(px(10)),
-            UI.text(tostring(text):upper(), 13, w, true, muted()) },
+            UI.text(tostring(text):upper():gsub("\195([\160-\190])", function(c) return "\195" .. string.char(c:byte() - 32) end), 13, w, true, muted()) },
     }
 end
 
