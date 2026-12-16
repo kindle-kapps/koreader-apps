@@ -27,7 +27,7 @@ local ES = require("kappdoom_es")
 local function isSpanish()
     local pref = G_reader_settings:readSetting("kapps_language") or "auto"
     if pref == "es" or pref == "en" then return pref == "es" end
-    local lang = G_reader_settings:readSetting("language") or "en"
+    local lang = G_reader_settings:readSetting("language") or require("gettext").current_lang or "en"
     return lang:sub(1, 2) == "es"
 end
 local function _(s)

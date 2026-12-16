@@ -3,7 +3,7 @@ return {
     description = [[Tareas, compra y hábitos diarios con filtros y edición.]],
     kapp = true,
     kapp_order = 130,
-    kapp_version = "2.0",
+    kapp_version = "2.1",
     kapp_author = "u0f",
     kapp_icon = "icon.svg",
     kapp_name_en = "K-Todo",
