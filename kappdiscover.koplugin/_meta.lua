@@ -3,7 +3,7 @@ return {
     description = [[Explora libros en Open Library, lee sinopsis y guarda tu lista de deseos.]],
     kapp = true,
     kapp_order = 250,
-    kapp_version = "1.1",
+    kapp_version = "1.2",
     kapp_author = "u0f",
     kapp_icon = "icon.svg",
     kapp_name_en = "K-Discover",
